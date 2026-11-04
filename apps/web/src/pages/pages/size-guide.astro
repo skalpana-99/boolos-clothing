@@ -1,0 +1,45 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SizeGuide from '../../components/SizeGuide.astro';
+import { sizeGuide, sizeCharts } from '../../content/size-guide.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+---
+<Shop title={sizeGuide.seo.title} description={sizeGuide.seo.description}>
+  <PageHeader title={sizeGuide.title} intro={sizeGuide.intro} rule tight tag={tag}>
+    <nav class="anchors" aria-label={sizeGuide.navLabel} data-sc-id={tag('size-guide__nav')}>
+      {sizeCharts.map((c) => <a href={`#${c.id}`} data-sc-id={tag(`size-guide__nav-${c.id}`)}>{c.heading}</a>)}
+    </nav>
+  </PageHeader>
+  {sizeCharts.map((c) => (
+    <section id={c.id} class="chart" data-sc-id={tag(`size-guide__section-${c.id}`)}>
+      <div class="page-container row">
+        <div class="side">
+          <h2>{c.heading}</h2>
+          <p>{c.intro}</p>
+          <a class="link-line" href={c.shopLink.href} data-sc-id={tag(`size-guide__shop-${c.id}`)}>{c.shopLink.label}</a>
+        </div>
+        <SizeGuide category={c.id} tag={tag} />
+      </div>
+    </section>
+  ))}
+  <div class="page-container foot" data-sc-id={tag("size-guide__footnote")}><p>{sizeGuide.footnote}</p></div>
+</Shop>
+<style>
+  .anchors { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .anchors a { text-decoration: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: 1rem; border: 1px solid var(--sc-color-border-strong); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; transition: border-color 0.2s; }
+  .anchors a:hover { border-color: var(--sc-color-text); }
+  .chart { scroll-margin-top: 7rem; padding-block: 2.5rem; border-bottom: 1px solid var(--sc-color-border); }
+  .row { display: grid; gap: 1.5rem; }
+  .side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  h2 { margin: 0; font-size: var(--sc-text-h2); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
+  .side p { margin: 0; max-width: 28ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .foot { padding-block: 2.5rem 5rem; }
+  .foot p { margin: 0; max-width: 60ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  @media (min-width: 768px) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem; }
+    .chart { padding-block: 3.5rem; }
+  }
+</style>

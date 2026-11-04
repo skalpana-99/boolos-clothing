@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Notebook">
+<rect width="600" height="600" fill="#d6d9e4"/>
+<circle cx="300" cy="270" r="140" fill="#4f5a80" opacity="0.85"/>
+<text x="300" y="500" font-family="system-ui, sans-serif" font-size="44" text-anchor="middle" fill="#4f5a80">Notebook</text>
+</svg>

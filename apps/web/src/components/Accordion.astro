@@ -1,0 +1,32 @@
+---
+/* Native <details> accordion (recipe 28, FAQ variant). Answers are inline-markdown. No JS. */
+import Icon from './Icon.astro';
+import { inline } from '../lib/inline-md.ts';
+interface Props { items: { q: string; a: string }[]; name: string; tag?: (part: string) => string | undefined }
+const { items, name, tag = () => undefined } = Astro.props;
+---
+<div class="acc" data-sc-id={tag(name)}>
+  {items.map((it, i) => (
+    <details data-sc-id={tag(`${name}__item-${i + 1}`)}>
+      <summary data-sc-id={tag(`${name}__toggle-${i + 1}`)}>
+        <span>{it.q}</span>
+        <Icon name="plus" size={16} class="plus" />
+      </summary>
+      <div class="answer" set:html={inline(it.a)} />
+    </details>
+  ))}
+</div>
+<style>
+  .acc { border-top: 1px solid var(--sc-color-border); }
+  details { border-bottom: 1px solid var(--sc-color-border); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.5rem; padding-block: 0.75rem; cursor: pointer; list-style: none; font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  /* Opening and closing slide the answer's height (golden a0d53bd); a browser without ::details-content opens and closes at once. */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height var(--sc-duration-slow) var(--sc-ease), content-visibility var(--sc-duration-slow) allow-discrete; }
+  details[open]::details-content { height: auto; }
+  .acc :global(.plus) { transition: transform var(--sc-duration-slow) var(--sc-ease); }
+  details[open] :global(.plus) { transform: rotate(45deg); }
+  .answer { padding-bottom: 1.25rem; max-width: 60ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-ink-soft); }
+  .answer :global(a) { text-decoration: underline; text-underline-offset: 4px; }
+</style>

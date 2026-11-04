@@ -1,0 +1,66 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import AccountAuth from '../../components/account/AccountAuth.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { site } from '../../lib/site.ts';
+import { field, fromThisSite, passwordAccounts, safeNext } from '../../lib/account.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+// Sign in with the email and a password (DN-15: mobile sign-in is off in the ports for now; a mobile typed here gets the
+// same "not right" answer as a wrong password). Sites on email-code sign-in keep using /account; guest-only sites have none.
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+if (!passwordAccounts()) return redirect('/account');
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const copy = account.signin;
+let next = safeNext(Astro.url.searchParams.get('next'));
+const values = { login: '' };
+const errors: { login?: string; password?: string } = {};
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  values.login = field(f, 'login');
+  const password = field(f, 'password', 1000, false);
+  next = safeNext(f.get('next'));
+  if (!values.login) errors.login = account.errors.login;
+  if (!password) errors.password = account.errors.password;
+  if (!errors.login && !errors.password) {
+    try {
+      await shop().signIn(ctx, { method: 'password', login: values.login, password });
+      return redirect(next);
+    } catch (err) {
+      const reason = reasonOf(err);
+      // Too many tries: the ports' own words (says how long). Anything else about the login: one neutral message.
+      error = reason === 'too_many_tries' ? (err as Error).message : reason === 'invalid_input' ? messageFor('login_invalid') : messageFor(reason);
+    }
+  }
+} else if (await shop().getCustomer(ctx)) {
+  return redirect(next);
+}
+---
+<Shop title={account.seo.title} description={account.seo.description} noindex>
+  <AccountAuth active="signin" next={next} tag={tag}>
+    <form method="post" action="/account/login" class="form-stack auth-form" data-sc-id={tag('sign-in-form')}>
+      {error && <Notice tone="error" name="sign-in-form__error" tag={tag}>{error}</Notice>}
+      <input type="hidden" name="next" value={next} />
+      <Field name="login" label={copy.login} type="email" required autocomplete="username" value={values.login} error={errors.login} tag={tag} tagName="sign-in-form__login" />
+      <Field name="password" label={copy.password} type="password" required autocomplete="current-password" error={errors.password} tag={tag} tagName="sign-in-form__password" />
+      <button type="submit" class="form-submit" data-pending={copy.pending} data-sc-id={tag('sign-in-form__submit')}>{copy.submit}</button>
+      <a class="link-line forgot" href={copy.forgot.href} data-sc-id={tag('sign-in-form__forgot')}>{copy.forgot.label}</a>
+    </form>
+  </AccountAuth>
+  <PendingSubmit />
+</Shop>
+<style>
+  .auth-form { margin-top: 2.5rem; }
+  .forgot { align-self: flex-start; margin-top: 0.75rem; }
+</style>

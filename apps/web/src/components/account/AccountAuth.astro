@@ -1,0 +1,48 @@
+---
+/*
+ * Sign in / Create account layout (design recipe 39, tabs): the page header on the left, the tabs and the form on the
+ * right. The tabs are plain links (/account/login and /account/register), so they work without JavaScript.
+ */
+import { account } from '../../content/account.ts';
+
+interface Props { active: 'signin' | 'register'; next?: string; tag?: (part: string) => string | undefined }
+const { active, next, tag = () => undefined } = Astro.props;
+const q = next && next !== '/account' ? `?next=${encodeURIComponent(next)}` : '';
+const tabs = [
+  { id: 'signin', label: account.tabs.signin, href: `/account/login${q}` },
+  { id: 'register', label: account.tabs.register, href: `/account/register${q}` },
+] as const;
+---
+<div class="page-container auth">
+  <header class="lead" data-sc-id={tag('account-header')}>
+    <h1>{account.title}</h1>
+    <p class="intro">{account.intro}</p>
+    <p class="guest">{account.guest.before} <a href={account.guest.href}>{account.guest.link}</a> {account.guest.after}</p>
+  </header>
+  <div class="panel">
+    <nav class="tabs" aria-label={account.tabs.label} data-sc-id={tag('account-tabs')}>
+      {tabs.map((t) => (
+        <a class="label tab" href={t.href} aria-current={t.id === active ? 'page' : undefined} data-sc-id={tag(`account-tabs__${t.id === 'signin' ? 'sign-in' : 'register'}`)}>{t.label}</a>
+      ))}
+    </nav>
+    <slot />
+  </div>
+</div>
+<style>
+  .auth { display: grid; gap: 2.5rem; padding-block: 2.5rem 5rem; }
+  .lead { display: flex; flex-direction: column; gap: 1.25rem; }
+  h1 { margin: 0; font-size: var(--sc-text-display); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1; }
+  .intro { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  .guest { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .guest a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+  .guest a:hover { color: var(--sc-color-text); }
+  .panel { width: 100%; max-width: 28rem; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--sc-color-border); }
+  .tab { margin-bottom: -1px; padding-block: 1rem; border-bottom: 2px solid transparent; text-align: center; text-decoration: none; color: var(--sc-color-muted); transition: color 0.2s, border-color 0.2s; }
+  .tab:hover { color: var(--sc-color-text); }
+  .tab[aria-current='page'] { border-bottom-color: var(--sc-color-text); color: var(--sc-color-text); }
+  @media (min-width: 768px) {
+    .auth { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; padding-block: 5rem 6rem; }
+    .intro { font-size: var(--sc-font-size-base); }
+  }
+</style>

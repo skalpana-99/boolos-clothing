@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_blocks_cta_band",
+  "info": {
+    "displayName": "Call to action band",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string",
+      "required": true,
+      "maxLength": 160
+    },
+    "ctaLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "ctaHref": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

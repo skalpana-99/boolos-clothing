@@ -1,0 +1,25 @@
+---
+import ProductCard from './commerce/ProductCard.astro';
+import { prepareProductCards } from '../features/products/products.service.ts';
+import { indexedTag } from '../features/dev-tags/dev-tags.ts';
+import type { ProductCardSource } from '../features/products/products.types.ts';
+/** A titled grid of products. The cards are prepared once for the whole list; dev tags number them (product-card-1, -2…). */
+interface Props {
+  title?: string | null;
+  products: ProductCardSource[];
+  format: (minor: number) => string;
+  devTag?: (component: string) => string;
+}
+const { title, products, format, devTag } = Astro.props;
+const cards = prepareProductCards(products, format);
+---
+<section class="sc-section">
+  <div class="sc-container">
+    {title && <h2>{title}</h2>}
+    {cards.length ? (
+      <div class="sc-grid">{cards.map((p, i) => <ProductCard product={p} devTag={indexedTag(devTag, i + 1)} />)}</div>
+    ) : (
+      <p class="sc-muted">Nothing here yet.</p>
+    )}
+  </div>
+</section>

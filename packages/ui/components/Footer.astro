@@ -1,0 +1,35 @@
+---
+/** Site footer: link columns, contact line, small print. */
+interface Props {
+  siteName: string;
+  text?: string | null;
+  columns: { title: string; links: { label: string; href: string }[] }[];
+  email?: string | null;
+  phone?: string | null;
+}
+const { siteName, text, columns, email, phone } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="sc-footer">
+  <div class="sc-container sc-footer__grid">
+    <div>
+      <strong>{siteName}</strong>
+      {text && <p class="sc-muted">{text}</p>}
+      {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
+      {phone && <p><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></p>}
+    </div>
+    {columns.map((c) => (
+      <nav aria-label={c.title}>
+        <strong>{c.title}</strong>
+        <ul>{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+  <div class="sc-container sc-muted sc-footer__small">© {year} {siteName}</div>
+</footer>
+<style>
+  .sc-footer { margin-top: var(--sc-space-16); border-top: 1px solid var(--sc-color-border); background: var(--sc-color-surface); padding-top: var(--sc-space-8); }
+  .sc-footer__grid { display: grid; gap: var(--sc-space-8); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .sc-footer ul { list-style: none; padding: 0; margin: var(--sc-space-2) 0 0; display: grid; gap: var(--sc-space-1); }
+  .sc-footer__small { font-size: 0.85rem; padding-block: var(--sc-space-6); }
+</style>

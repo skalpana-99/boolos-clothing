@@ -1,0 +1,38 @@
+---
+/**
+ * Add, edit, save and clear a note on the current basket (copied onto the order by the backend). Saving goes to the
+ * site's same-origin route; shown as saved only when the server confirms the exact text. When the shop's ports layer
+ * has no order notes, the field says so and stays off. From the SC-component library (OrderNoteField); brand tokens only.
+ */
+import type { OrderNoteFieldProps as Props } from '../../features/order-note/order-note.types.ts';
+const { id, data, label = 'Order note (optional)', endpoint = '/api/cart/order-note', devTag } = Astro.props;
+---
+<form class="sc-order-note" data-order-note data-endpoint={endpoint} data-available={String(data.available)} data-max-length={data.maxLength} data-state="idle" data-sc-id={devTag?.('order-note')}>
+  <label for={id}>{label}</label>
+  <p id={`${id}-help`} class="note-help">Add instructions for this order. Up to {data.maxLength} characters. Saving an empty note clears it.</p>
+  <textarea id={id} name="order_note" rows="5" aria-describedby={`${id}-help ${id}-count ${id}-status`} aria-invalid="false" disabled data-sc-id={devTag?.('order-note__text')}>{data.note}</textarea>
+  <div class="note-actions"><button type="submit" disabled data-sc-id={devTag?.('order-note__save')}>Save note</button><span id={`${id}-count`} data-note-count class="note-count"></span></div>
+  <p id={`${id}-status`} role="status" aria-label="Order note status" aria-live="polite" aria-atomic="true">{data.message}</p>
+  <noscript><p class="note-help">Enable JavaScript to edit and save your order note.</p></noscript>
+</form>
+<script>
+  import { initOrderNoteFields } from '../../features/order-note/order-note.browser.ts';
+  initOrderNoteFields();
+</script>
+<style>
+  .sc-order-note { max-width: 37.5rem; }
+  label { display: block; margin-bottom: var(--sc-space-2); font-size: var(--sc-font-size-base); line-height: var(--sc-line-height); font-weight: 600; }
+  .note-help { margin: 0 0 var(--sc-space-4); max-width: 60ch; color: var(--sc-color-muted); font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height); }
+  textarea { display: block; width: 100%; min-height: 10rem; padding: var(--sc-space-3); border: 1px solid var(--sc-color-border-strong); border-radius: var(--sc-radius-small); resize: vertical; background: var(--sc-color-surface); color: var(--sc-color-text); font: inherit; font-size: var(--sc-font-size-base); line-height: var(--sc-line-height); }
+  textarea:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 2px; }
+  textarea[aria-invalid="true"] { border-color: var(--sc-color-error); }
+  textarea:disabled { background: var(--sc-color-bg); color: var(--sc-color-muted); }
+  .note-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sc-space-5); margin-top: var(--sc-space-5); }
+  button { min-height: var(--sc-control-size); padding: var(--sc-space-3) var(--sc-space-6); border: 1px solid var(--sc-color-accent); border-radius: var(--sc-radius-small); background: var(--sc-color-accent); color: var(--sc-color-accent-text); font: inherit; font-size: var(--sc-font-size-sm); font-weight: 600; line-height: var(--sc-line-height); cursor: pointer; }
+  button:hover:not(:disabled) { filter: brightness(1.12); }
+  button:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 4px; }
+  button:disabled { background: var(--sc-color-border); border-color: var(--sc-color-border); color: var(--sc-color-muted); cursor: not-allowed; }
+  .note-count { color: var(--sc-color-muted); font-size: var(--sc-font-size-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  [role="status"] { min-height: var(--sc-space-6); margin: var(--sc-space-4) 0 0; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height); color: var(--sc-color-muted); }
+  [data-state="error"] [role="status"], [data-state="uncertain"] [role="status"] { color: var(--sc-color-error); }
+</style>

@@ -1,0 +1,59 @@
+---
+/**
+ * One product: photo (or a placeholder), stock label, title, summary, price and the old price when it was higher.
+ * Takes a prepared card (toProductCard in features/products). Ships no browser JavaScript. The SC-component library
+ * ProductCard merged with ours: its structure and edge cases, our link, summary and stock bands; brand tokens only
+ * (the photo shape is --sc-product-image-ratio).
+ */
+import type { ProductCardProps as Props } from '../../features/products/products.types.ts';
+const { product, headingLevel = 'h3', devTag } = Astro.props;
+const Heading = headingLevel;
+const Link = product.href ? 'a' : 'div';
+---
+<article class="sc-product-card" data-testid="product-card" data-sc-id={devTag?.('product-card')}>
+  <Link class="card-link" href={product.href}>
+    <div class="product-image" data-sc-id={devTag?.('product-card__image')}>
+      {product.image ? (
+        <img src={product.image.src} alt={product.image.alt} width={product.image.width} height={product.image.height} loading="lazy" decoding="async" />
+      ) : (
+        <div class="image-placeholder" role="img" aria-label={`Image unavailable for ${product.title}`}>
+          <span class="placeholder-mark" aria-hidden="true">Image</span>
+          <span>Photography coming soon</span>
+        </div>
+      )}
+      {product.stockLabel && <span class:list={['stock-label', product.stockBand]} data-sc-id={devTag?.('product-card__stock')}>{product.stockLabel}</span>}
+    </div>
+    <Heading data-sc-id={devTag?.('product-card__title')}>{product.title}</Heading>
+  </Link>
+  {product.summary && <p class="summary">{product.summary}</p>}
+  <p class="product-price" data-sc-id={devTag?.('product-card__price')}>
+    <span><span class="sc-visually-hidden">Current price: </span>{product.price}</span>
+    {product.comparisonPrice && <del><span class="sc-visually-hidden">Comparison price: </span>{product.comparisonPrice}</del>}
+  </p>
+</article>
+
+<style>
+  .sc-product-card { display: grid; gap: var(--sc-space-2); align-content: start; min-width: 0; color: var(--sc-color-text); }
+  .card-link { display: block; color: inherit; text-decoration: none; }
+  a.card-link:hover h2, a.card-link:hover h3 { text-decoration: underline; }
+  a.card-link:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 4px; }
+  .product-image { position: relative; aspect-ratio: var(--sc-product-image-ratio); overflow: hidden; border-radius: var(--sc-radius); background: var(--sc-color-surface); border: 1px solid var(--sc-color-border); }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .stock-label {
+    position: absolute; top: var(--sc-space-3); right: var(--sc-space-3); padding: var(--sc-space-1) var(--sc-space-2);
+    border-radius: var(--sc-radius-small); background: var(--sc-color-surface); color: var(--sc-color-text);
+    font-size: var(--sc-font-size-xs); line-height: 1.2; box-shadow: var(--sc-shadow);
+  }
+  .stock-label.low { color: var(--sc-color-warning); }
+  .stock-label.out { color: var(--sc-color-error); }
+  h2, h3 { margin: var(--sc-space-3) 0 0; font-size: var(--sc-font-size-base); line-height: var(--sc-line-height); font-weight: 600; overflow-wrap: anywhere; }
+  .summary { margin: 0; color: var(--sc-color-muted); font-size: var(--sc-font-size-sm); overflow-wrap: anywhere; }
+  .product-price { display: flex; flex-wrap: wrap; gap: var(--sc-space-1) var(--sc-space-3); margin: 0; font-weight: 600; line-height: var(--sc-line-height); }
+  .product-price > * { white-space: nowrap; }
+  del { color: var(--sc-color-muted); font-weight: 400; }
+  .image-placeholder {
+    display: flex; flex-direction: column; gap: var(--sc-space-3); align-items: center; justify-content: center;
+    height: 100%; padding: var(--sc-space-6); text-align: center; color: var(--sc-color-muted); font-size: var(--sc-font-size-xs);
+  }
+  .placeholder-mark { font-size: var(--sc-font-size-xl); font-weight: 300; letter-spacing: -1px; }
+</style>

@@ -1,0 +1,212 @@
+---
+/*
+ * Product page: breadcrumb, gallery, buy box (price, instalments, deal, stock, options, add to cart), accordions,
+ * size guide popup, and four more from the same collection. Data from the ports (product, deals, related);
+ * fabric and fit from src/content/products.ts until the CMS step.
+ */
+import Shop from '../../layouts/Shop.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import GaEvent from '../../components/GaEvent.astro';
+import { gaItem, gaValue } from '../../lib/ga.ts';
+import { breadcrumbLd, ld, productLd } from '../../lib/schema.ts';
+import { shopper } from '../../lib/session.ts';
+import Gallery from '../../components/product/Gallery.astro';
+import BuyBox from '../../components/product/BuyBox.astro';
+import ProductAccordion from '../../components/product/ProductAccordion.astro';
+import SizeGuideDialog from '../../components/product/SizeGuideDialog.astro';
+import { shop } from '../../lib/shop.ts';
+import { messageFor } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { dealFor } from '../../lib/listing.ts';
+import { collectionCopy } from '../../content/collections.ts';
+import { contentFor, productInfo } from '../../content/products.ts';
+import Icon from '../../components/Icon.astro';
+import { blocksToHtml } from '../../lib/product-story.ts';
+import { cms, mediaUrl } from '../../lib/cms.ts';
+import { whatsapp } from '../../content/shell.ts';
+import type { SizeCategory } from '../../content/size-guide.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+const product = await shop().getProduct(Astro.params.handle ?? '');
+if (!product) return Astro.rewrite('/404');
+
+const [deals, pool] = await Promise.all([shop().getDeals(), (async () => {
+  const sale = product.collections.includes('sale');
+  const collection = sale ? 'sale' : product.productType ?? 'all';
+  return (await shop().browse({ collection, limit: 8 })).products;
+})()]);
+const deal = dealFor(product, deals);
+const related = pool.filter((r) => r.uid !== product.uid).slice(0, 4);
+
+const isSale = product.collections.includes('sale');
+const type = product.productType ?? '';
+const category = isSale
+  ? { label: 'Sale', href: '/collections/sale' }
+  : { label: collectionCopy[type]?.title ?? (type ? type[0]!.toUpperCase() + type.slice(1) : 'Shop'), href: `/collections/${type || 'all'}` };
+const moreLabel = isSale ? 'More Sale' : `More ${category.label}`;
+const eyebrow = [product.vendor, isSale ? 'Sale' : null].filter(Boolean).join(' · ');
+
+// The CMS's Product story (words, facts, tiles, SEO); without one, the ERP's text and the sample fabric and fit.
+const story = (await cms.productStories()).get(product.uid) ?? null;
+const sample = contentFor(product.handle);
+const facts = story?.facts?.length ? story.facts : sample ? [{ label: 'Fabric', value: sample.fabric }, { label: 'Fit', value: sample.fit }] : [];
+const descriptionHtml = blocksToHtml(story?.longDescription);
+const preOrderHtml = blocksToHtml(story?.preOrderNote);
+const tiles = story?.featureTiles ?? [];
+const sizeCategory = (['underwear', 'vests', 'socks'] as const).includes(type as SizeCategory) ? (type as SizeCategory) : undefined;
+const soldOut = !product.purchasable || product.availability === 'out';
+
+// Messages from a no-JavaScript round trip.
+const q = Astro.url.searchParams;
+const errorCode = q.get('error');
+const notice = errorCode === 'choose_size'
+  ? { kind: 'error' as const, text: '', sizeMissing: true }
+  : errorCode
+    ? { kind: 'error' as const, text: messageFor(errorCode) ?? '' }
+    : q.has('added')
+      ? { kind: 'success' as const, text: 'Added to your cart.' }
+      : null;
+const sizeOnly = notice?.sizeMissing ? { ...notice, text: '' } : notice;
+
+// JSON-LD: one offer per variant, plus the price range.
+// Structured data: the product (a group with one entry per variant) with delivery and returns, and its breadcrumb.
+const delivery = (await shop().getDeliveryOptions(shopper(Astro.cookies)).catch(() => []))[0] ?? null;
+const structured = [productLd(product, delivery), breadcrumbLd([{ label: 'Home', href: '/' }, { label: category.label, href: category.href }, { label: product.title }], `/products/${product.handle}`)];
+---
+<Shop title={story?.seo?.metaTitle || product.title} description={story?.seo?.metaDescription || product.summary}>
+  <GaEvent name="view_item" params={{ currency: product.currency, value: gaValue(product.priceMinor), items: [gaItem(product, { dealId: deal?.id })] }} />
+  <div class="page-container page">
+    <div class="gallery-col" data-stick>
+      <Gallery images={product.images} title={product.title} soldOut={soldOut} tag={tag} />
+    </div>
+    <div class="info-col" data-stick>
+    <div class="info-stick">
+      <nav aria-label="Breadcrumb" data-sc-id={tag('breadcrumb')}>
+        <ol class="crumbs">
+          <li><a href="/">Home</a><span aria-hidden="true">/</span></li>
+          <li><a href={category.href}>{category.label}</a></li>
+        </ol>
+      </nav>
+      <header class="head">
+        {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
+        <h1>{product.title}</h1>
+        <p class="summary">{story?.tagline || product.summary}</p>
+      </header>
+      <BuyBox product={product} deal={deal} notice={sizeOnly} tag={tag} />
+      {preOrderHtml && <div class="rich pre-order" data-sc-id={tag('pre-order-note')} set:html={preOrderHtml} />}
+      <div class="accordions">
+        {descriptionHtml && (
+          <ProductAccordion id="accordion-description" title="Description" open tag={tag}>
+            <div class="rich" set:html={descriptionHtml} />
+          </ProductAccordion>
+        )}
+        <ProductAccordion id="accordion-fabric" title="Fabric & fit" open={!descriptionHtml} tag={tag}>
+          {facts.length > 0 && (
+            <dl class="spec">
+              {facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}
+            </dl>
+          )}
+          <p><a class="link-line" href="/pages/size-guide" data-size-guide-open>Size guide</a></p>
+        </ProductAccordion>
+        <ProductAccordion id="accordion-delivery" title="Delivery" tag={tag}>
+          {productInfo.delivery.map((t) => <p>{t}</p>)}
+        </ProductAccordion>
+        <ProductAccordion id="accordion-returns" title="Returns" tag={tag}>
+          {productInfo.returns.map((t) => <p>{t}</p>)}
+          <p>{productInfo.returnsWhatsapp.before}<a href={whatsapp.link(`Hi, my order of ${product.title} arrived wrong or damaged.`)} target="_blank" rel="noopener">{productInfo.returnsWhatsapp.link}</a>{productInfo.returnsWhatsapp.after}</p>
+        </ProductAccordion>
+      </div>
+      {tiles.length > 0 && (
+        <ul class="tiles" data-sc-id={tag('feature-tiles')}>
+          {tiles.map((t) => {
+            const src = mediaUrl(t.image?.file);
+            return (
+              <li class="tile">
+                {src ? <img src={src} alt={t.image?.alt ?? ''} loading="lazy" /> : t.lucide && <Icon name={t.lucide} size={22} />}
+                <span>{t.title}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <section class="page-container related" aria-labelledby="related-h" data-sc-id={tag('related-products')}>
+      <div class="related-head">
+        <h2 id="related-h">You may also like</h2>
+        <a class="link-line" href={category.href}>{moreLabel}</a>
+      </div>
+      <ul class="related-grid">
+        {related.map((r, i) => <li><ProductCard product={r} deals={deals} tag={tag(`related-products__card-${i + 1}`)} listName="You may also like" index={i} /></li>)}
+      </ul>
+    </section>
+  )}
+
+  <SizeGuideDialog category={sizeCategory} tag={tag} />
+  <script type="application/ld+json" set:html={ld(structured)} />
+</Shop>
+<script>
+  // Where each sticky column stops: under the header, or higher when the column is taller than the screen.
+  const columns = [...document.querySelectorAll<HTMLElement>('[data-stick]')];
+  const place = () => {
+    for (const c of columns) {
+      const base = parseFloat(getComputedStyle(c).getPropertyValue('--stick-base')) || 0;
+      c.style.setProperty('--stick-top', `${Math.min(base, innerHeight - c.offsetHeight - 24)}px`);
+    }
+  };
+  new ResizeObserver(place).observe(document.documentElement);
+  columns.forEach((c) => new ResizeObserver(place).observe(c));
+  addEventListener('resize', place);
+</script>
+
+<style>
+  .page { display: grid; gap: 1.5rem; padding-top: 1rem; align-items: start; }
+  .gallery-col { min-width: 0; }
+  .info-col { min-width: 0; padding-block: 0 4rem; }
+  .info-stick { display: flex; flex-direction: column; gap: 2rem; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; font-size: var(--sc-text-meta); text-transform: uppercase; letter-spacing: var(--sc-tracking-label); color: var(--sc-color-muted); }
+  .crumbs li { display: flex; align-items: center; gap: 0.5rem; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--sc-color-text); }
+  .crumbs [aria-current] { color: var(--sc-color-text); }
+  .head { display: flex; flex-direction: column; gap: 0.75rem; }
+  .head p { margin: 0; }
+  .eyebrow { color: var(--sc-color-muted); }
+  h1 { margin: 0; font-size: var(--sc-text-h1); line-height: 1; letter-spacing: var(--sc-tracking-heading); }
+  .summary { font-size: var(--sc-font-size-sm); color: var(--sc-color-ink-soft); max-width: 46ch; }
+  .accordions { border-top: 1px solid var(--sc-color-border); }
+  .spec { display: grid; grid-template-columns: 6rem 1fr; gap: 0.5rem 0; margin: 0 0 1rem; }
+  .spec dt { color: var(--sc-color-muted); }
+  .spec dd { margin: 0; }
+  .rich { font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-ink-soft); }
+  .rich :global(p) { margin: 0 0 0.75rem; }
+  .rich :global(:is(ul, ol)) { margin: 0 0 0.75rem; padding-left: 1.25rem; list-style: revert; }
+  .rich :global(a) { text-decoration: underline; text-underline-offset: 4px; }
+  .rich :global(:is(h3, h4, h5, h6)) { margin: 1rem 0 0.5rem; font-size: var(--sc-font-size-base); }
+  .pre-order { padding: 0.75rem 1rem; background: var(--sc-color-sand); }
+  .pre-order :global(p:last-child) { margin-bottom: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .tile { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--sc-color-sand); font-size: var(--sc-font-size-sm); }
+  .tile img { width: 2.5rem; height: 2.5rem; object-fit: cover; flex: none; }
+  .related { padding-block: 0 6rem; }
+  .related::before { content: ''; display: block; margin-bottom: 4rem; border-top: 1px solid var(--sc-color-border); }
+  .related-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  .related-head .link-line { padding-bottom: 0.375rem; }
+  h2 { margin: 0; font-size: var(--sc-text-h2); line-height: 1.02; letter-spacing: -0.035em; }
+  .related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0.75rem; }
+  @media (min-width: 768px) {
+    .page { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2.5rem; padding-top: 1.5rem; }
+    .info-col { padding-top: 1rem; }
+    /* Both columns stick; the shorter one stays in view while the other scrolls. --stick-top comes from the
+       script below: just under the header, or, for a column taller than the screen, its bottom on the screen's
+       bottom (so all of it can still be seen). */
+    .gallery-col, .info-col { --stick-base: 156px; position: sticky; top: var(--stick-top, var(--stick-base)); }
+    .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1rem; }
+    .related-head { margin-bottom: 2rem; }
+  }
+  @media (min-width: 1024px) { .page { column-gap: 3.5rem; } .gallery-col, .info-col { --stick-base: 100px; } }
+</style>

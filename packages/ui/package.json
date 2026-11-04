@@ -1,0 +1,19 @@
+{
+  "name": "@surge/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable shop components (structure and behaviour). The look comes from a brand kit's tokens.",
+  "exports": {
+    "./components/*": "./components/*",
+    "./brands/*": "./brands/*",
+    "./styles/*": "./styles/*",
+    "./features/*": "./features/*"
+  },
+  "peerDependencies": {
+    "astro": "7.3.8"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  }
+}

@@ -1,0 +1,18 @@
+---
+/**
+ * Text from the CMS. Strapi's markdown-like "rich text" is shown as plain paragraphs: no raw HTML is
+ * ever injected, so an editor cannot break the page or add scripts.
+ */
+interface Props { heading?: string | null; body?: string | null }
+const { heading, body } = Astro.props;
+const paragraphs = (body ?? '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+---
+<section class="sc-section">
+  <div class="sc-container sc-rich-text">
+    {heading && <h2>{heading}</h2>}
+    {paragraphs.map((p) => <p>{p}</p>)}
+  </div>
+</section>
+<style>
+  .sc-rich-text { max-width: 44rem; }
+</style>

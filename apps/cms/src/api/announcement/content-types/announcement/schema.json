@@ -1,0 +1,28 @@
+{
+  "kind": "singleType",
+  "collectionName": "announcements",
+  "info": {
+    "singularName": "announcement",
+    "pluralName": "announcements",
+    "displayName": "Announcement bar",
+    "description": "A short message above the header, for example a sale."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

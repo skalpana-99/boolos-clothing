@@ -1,0 +1,38 @@
+---
+/**
+ * Questions and answers on native <details> (opens without JavaScript). Content is supplied (the CMS) and prepared with
+ * prepareAccordion (features/accordion). From the SC-component library; colours and sizes are brand tokens.
+ */
+import type { AccordionProps as Props } from '../../features/accordion/accordion.types.ts';
+const { data, devTag } = Astro.props;
+---
+<div class="sc-accordion" data-sc-id={devTag?.('accordion')}>
+  {data.items.length === 0 ? <p class="empty">No questions available yet.</p> : data.items.map((item, n) => (
+    <details data-sc-id={devTag?.(`accordion__item-${n + 1}`)}>
+      <summary><span>{item.title}</span><span class="toggle" aria-hidden="true"></span></summary>
+      <div class="answer">{item.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </details>
+  ))}
+</div>
+<style>
+  .sc-accordion { min-width: 0; border-top: 1px solid var(--sc-color-border); }
+  details { border-bottom: 1px solid var(--sc-color-border); }
+  summary {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--sc-space-6);
+    padding: var(--sc-space-5) 0; list-style: none; cursor: pointer;
+    font-size: var(--sc-font-size-base); line-height: var(--sc-line-height); font-weight: 500;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  summary:hover { color: var(--sc-color-muted); }
+  summary:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 4px; }
+  .toggle { position: relative; flex: 0 0 14px; height: 14px; align-self: center; }
+  .toggle::before, .toggle::after { content: ''; position: absolute; background: currentColor; }
+  .toggle::before { width: 14px; height: 1px; top: 6px; left: 0; }
+  .toggle::after { width: 1px; height: 14px; left: 6px; top: 0; }
+  details[open] .toggle::after { display: none; }
+  .answer { padding: 0 var(--sc-space-8) var(--sc-space-6) 0; color: var(--sc-color-muted); font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); overflow-wrap: anywhere; }
+  .answer p { margin: 0 0 var(--sc-space-3); white-space: pre-line; }
+  .answer p:last-child { margin-bottom: 0; }
+  .empty { margin: 0; padding: var(--sc-space-6) 0; color: var(--sc-color-muted); font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
+</style>

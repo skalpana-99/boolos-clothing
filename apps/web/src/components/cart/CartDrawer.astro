@@ -1,0 +1,164 @@
+---
+/*
+ * The cart drawer (recipe 8, right side, 440px; full width on phones). Mounted once in the Shop layout.
+ *
+ * Events (shared with the product page):
+ *   document 'cart:open'                      open the drawer with fresh content
+ *   document 'cart:changed' {itemCount}       update every [data-cart-count]; refresh the drawer when it is open
+ * The drawer sends 'cart:changed' itself after a quantity change or a removal.
+ * Content comes from POST /api/cart/drawer-view (same origin), so amounts are always the server's.
+ * Without JavaScript the header's Cart link goes to /cart and the forms post to /api/cart.
+ */
+import type { Cart } from '@surge/ports';
+import CartDrawerContent from './CartDrawerContent.astro';
+import { tagger } from '../../lib/dev-tags.ts';
+
+interface Props { cart: Cart | null }
+const { cart } = Astro.props;
+const tag = tagger(Astro.cookies, '/cart-drawer') ?? (() => undefined);
+const back = Astro.url.pathname;
+---
+<div class="cart-drawer" data-cart-drawer aria-hidden="true">
+  <div class="scrim" data-cart-scrim></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" tabindex="-1" inert data-cart-panel data-sc-id={tag('cart-drawer')}>
+    <div class="content" data-cart-content><CartDrawerContent cart={cart} tag={tag} back={back} /></div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cart-drawer]');
+  const panel = root?.querySelector<HTMLElement>('[data-cart-panel]');
+  const content = root?.querySelector<HTMLElement>('[data-cart-content]');
+
+  const setCount = (n: number) => {
+    if (!Number.isFinite(n) || n < 0) return;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-cart-count]')) {
+      el.textContent = String(n);
+      el.classList.toggle('text-steel', n > 0);
+    }
+    for (const el of document.querySelectorAll<HTMLElement>('[data-cart-open]')) {
+      el.setAttribute('aria-label', `Cart, ${n} ${n === 1 ? 'item' : 'items'}`);
+    }
+  };
+
+  if (root && panel && content) {
+    let opener: HTMLElement | null = null;
+    let seq = 0;
+    const isOpen = () => root.classList.contains('is-open');
+
+    /** Fetch the drawer's inside from the server; the newest request wins. */
+    async function refresh() {
+      const mine = ++seq;
+      root!.setAttribute('data-busy', '');
+      try {
+        const res = await fetch('/api/cart/drawer-view', { method: 'POST', headers: { Accept: 'text/html' }, credentials: 'same-origin' });
+        if (!res.ok || mine !== seq) return;
+        const html = await res.text();
+        if (mine !== seq) return;
+        const hadFocus = panel!.contains(document.activeElement);
+        content!.innerHTML = html;
+        const n = Number(content!.querySelector<HTMLElement>('[data-cart-count-value]')?.dataset.cartCountValue);
+        setCount(n);
+        if (hadFocus && isOpen()) panel!.focus();
+      } catch {
+        /* keep what is shown; the next change tries again */
+      } finally {
+        if (mine === seq) root!.removeAttribute('data-busy');
+      }
+    }
+
+    function open() {
+      if (!isOpen()) {
+        opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        root!.classList.add('is-open');
+        root!.setAttribute('aria-hidden', 'false');
+        panel!.removeAttribute('inert');
+        document.documentElement.style.overflow = 'hidden';
+        panel!.focus();
+      }
+      void refresh();
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      root!.classList.remove('is-open');
+      root!.setAttribute('aria-hidden', 'true');
+      panel!.setAttribute('inert', '');
+      document.documentElement.style.overflow = '';
+      opener?.focus();
+    }
+
+    document.addEventListener('cart:open', open);
+    document.addEventListener('cart:changed', (e) => {
+      const n = Number((e as CustomEvent<{ itemCount?: number }>).detail?.itemCount);
+      setCount(n);
+      if (isOpen()) void refresh();
+    });
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-cart-open]')) {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        open();
+      });
+    }
+
+    root.querySelector('[data-cart-scrim]')?.addEventListener('click', close);
+    content.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('[data-cart-close]')) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab') {
+        // Keep focus inside the open drawer.
+        const items = [...panel!.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([type=hidden])')];
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    // Quantity and Remove: take over the plain forms, change the line on the server, then refresh.
+    content.addEventListener('submit', async (e) => {
+      const form = (e.target as Element).closest<HTMLFormElement>('form[data-cart-line-form]');
+      if (!form) return;
+      e.preventDefault();
+      const kind = form.dataset.cartLineForm;
+      const lineId = (form.elements.namedItem('lineId') as HTMLInputElement | null)?.value ?? '';
+      const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      for (const b of form.querySelectorAll('button')) b.disabled = true;
+      root.setAttribute('data-busy', '');
+      try {
+        const res = kind === 'remove'
+          ? await fetch('/api/cart/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itemId: lineId }), credentials: 'same-origin' })
+          : await fetch('/api/cart/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lineId, qty: Number(submitter?.value ?? 0) }), credentials: 'same-origin' });
+        const body = (await res.json().catch(() => ({}))) as { itemCount?: number };
+        // GA4: the change in units for this line (add_to_cart / remove_from_cart).
+        const gaLine = form.closest<HTMLElement>('[data-ga-line]')?.dataset.gaLine;
+        if (res.ok && gaLine) {
+          const item = JSON.parse(gaLine);
+          const diff = kind === 'remove' ? -item.quantity : Number(submitter?.value ?? 0) - item.quantity;
+          if (diff) (window as unknown as { coGa?: (n: string, p: unknown) => void }).coGa?.(diff > 0 ? 'add_to_cart' : 'remove_from_cart', { currency: 'LKR', value: Math.abs(diff) * item.price, items: [{ ...item, quantity: Math.abs(diff) }] });
+        }
+        document.dispatchEvent(new CustomEvent('cart:changed', { detail: { itemCount: body.itemCount } }));
+        if (!isOpen()) void refresh();
+      } catch {
+        void refresh();
+      }
+    });
+  }
+</script>
+
+<style>
+  .cart-drawer { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+  .cart-drawer.is-open { pointer-events: auto; }
+  .scrim { position: absolute; inset: 0; background: var(--sc-color-backdrop); opacity: 0; transition: opacity var(--sc-duration-slow) var(--sc-ease); }
+  .is-open .scrim { opacity: 1; }
+  .panel { position: absolute; inset-block: 0; right: 0; display: flex; width: 100%; max-width: var(--sc-drawer-width); flex-direction: column; background: var(--sc-color-surface); outline: none; transform: translateX(100%); transition: transform var(--sc-duration-slow) var(--sc-ease); }
+  .is-open .panel { transform: none; }
+  .content { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+  .content > :global(*) { flex: 1; min-height: 0; }
+</style>

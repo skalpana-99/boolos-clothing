@@ -1,0 +1,63 @@
+{
+  "kind": "collectionType",
+  "collectionName": "product_contents",
+  "info": {
+    "singularName": "product-content",
+    "pluralName": "product-contents",
+    "displayName": "Product story",
+    "description": "The marketing half of a product: words, photos and SEO. Name, price, stock and sizes always come from the ERP, never from here. Pick the product from the list; its ERP photos are added to the gallery, where you can hide them, move them or add your own."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "storefrontUid": {
+      "type": "customField",
+      "customField": "global::product",
+      "required": true,
+      "unique": true
+    },
+    "productName": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "handle": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "longDescription": {
+      "type": "blocks"
+    },
+    "facts": {
+      "type": "component",
+      "component": "shared.fact",
+      "repeatable": true,
+      "max": 20
+    },
+    "featureTiles": {
+      "type": "component",
+      "component": "shared.feature-tile",
+      "repeatable": true,
+      "max": 8
+    },
+    "gallery": {
+      "type": "component",
+      "component": "shared.gallery-item",
+      "repeatable": true,
+      "max": 24
+    },
+    "preOrderNote": {
+      "type": "blocks"
+    },
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    }
+  }
+}

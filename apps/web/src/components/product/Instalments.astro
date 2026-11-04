@@ -1,0 +1,20 @@
+---
+/* "or with 3 instalments of LKR x" (price / count, 2 decimals) with the providers' logos (from content). */
+import { instalments as I } from '../../content/products.ts';
+interface Props { minor: number; currency: string; tag?: (part: string) => string | undefined }
+const { minor, currency, tag = () => undefined } = Astro.props;
+const amount = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100 / I.count);
+---
+<div class="inst" data-sc-id={tag('instalments')}>
+  <p class="line">{I.lead.replace('{count}', String(I.count))} <strong class="tabular">{currency} {amount}</strong></p>
+  <div class="logos" role="group" aria-label={I.label}>
+    {I.logos.map((l) => <img src={l.src} alt={l.name} width={l.width} height={l.height} loading="lazy" />)}
+  </div>
+</div>
+<style>
+  .inst { display: flex; flex-direction: column; gap: 0.5rem; }
+  .line { margin: 0; font-size: var(--sc-font-size-sm); color: var(--sc-color-ink-soft); }
+  .line strong { font-weight: 600; color: var(--sc-color-text); }
+  .logos { display: flex; align-items: center; gap: 1rem; height: 1.5rem; }
+  .logos img { height: 1.5rem; width: auto; display: block; }
+</style>

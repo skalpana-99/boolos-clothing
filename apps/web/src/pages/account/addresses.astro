@@ -1,0 +1,172 @@
+---
+/*
+ * Saved addresses (/account/addresses): list (defaults first, with badges), edit, delete (a second step inside
+ * <details>, then a POST), "Use for shipping" / "Use for billing" (each role has its own default, DN-15), and add new.
+ * A signed-in customer needs a billing and a shipping address to check out; one address can be both. Every action is a same-origin form POST back to this page
+ * (works without JavaScript), answered with a redirect (?done=…) or the form again with inline errors.
+ * The ports save the change and send it on to the ERP Customer; the shopper never waits on the ERP.
+ */
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Notice from '../../components/Notice.astro';
+import AddressForm from '../../components/account/AddressForm.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { site } from '../../lib/site.ts';
+import { addressLines, addressValuesOf, blankAddress, checkAddress, field, fromThisSite, passwordAccounts, readAddressForm, toAddressInput, type AddressErrors } from '../../lib/account.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { toLocal } from '../../lib/checkout.ts';
+import { LIMITS, PortsError } from '@surge/ports';
+
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const customer = await shop().getCustomer(ctx);
+if (!customer) return redirect(passwordAccounts() ? '/account/login' : '/account');
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const copy = account.addresses;
+let values = blankAddress();
+let errors: AddressErrors = {};
+let error: string | null = null;
+let editing = false;
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  const action = field(f, 'action', 20);
+  try {
+    if (action === 'delete') {
+      await shop().deleteAddress(ctx, field(f, 'id', 64));
+      return redirect('/account/addresses?done=removed');
+    }
+    if (action === 'default') {
+      const role = field(f, 'role', 10);
+      await shop().setDefaultAddress(ctx, field(f, 'id', 64), role === 'shipping' || role === 'billing' ? role : 'both');
+      return redirect('/account/addresses?done=default');
+    }
+    values = readAddressForm(f);
+    editing = !!values.id;
+    errors = checkAddress(values);
+    if (!Object.keys(errors).length) {
+      await shop().saveAddress(ctx, toAddressInput(values));
+      return redirect(`/account/addresses?done=${editing ? 'updated' : 'added'}`);
+    }
+  } catch (err) {
+    const reason = reasonOf(err);
+    const at = err instanceof PortsError ? err.field : undefined;
+    if (reason === 'invalid_input' && at && at in values) errors = { ...errors, [at]: (account.errors as Record<string, string>)[at === 'phone' ? 'mobile' : at] ?? messageFor(reason)! };
+    else error = reason === 'address_book_full' ? copy.full : messageFor(reason);
+  }
+} else {
+  const editId = Astro.url.searchParams.get('edit');
+  if (editId) {
+    const found = (await shop().listAddresses(ctx)).find((a) => a.id === editId);
+    if (found) {
+      values = addressValuesOf(found);
+      editing = true;
+    }
+  }
+}
+
+const list = await shop().listAddresses(ctx);
+const done = Astro.url.searchParams.get('done');
+const notice = Astro.request.method === 'GET' && done && done in copy.saved ? copy.saved[done as keyof typeof copy.saved] : null;
+const full = list.length >= LIMITS.MAX_ADDRESSES;
+if (!editing && !values.name && Astro.request.method === 'GET') {
+  // A new address starts with the account's own name and mobile.
+  values.name = customer.name ?? [customer.firstName, customer.lastName].filter(Boolean).join(' ');
+  values.phone = customer.phone ? toLocal(customer.phone) : '';
+}
+---
+<Shop title={copy.seo.title} description={copy.seo.description} noindex>
+  <PageHeader title={copy.title} intro={copy.intro} tag={tag}>
+    <a class="link-line back" href={copy.back.href} data-sc-id={tag('addresses-back')}>{copy.back.label}</a>
+  </PageHeader>
+  <div class="page-container book">
+    <section class="block" aria-labelledby="addresses-h" data-sc-id={tag('addresses-list')}>
+      <h2 id="addresses-h" class="sr-only">{copy.title}</h2>
+      {notice && <Notice name="addresses-list__notice" tag={tag}>{notice}</Notice>}
+      {error && <Notice tone="error" name="addresses-list__error" tag={tag}>{error}</Notice>}
+      {list.length === 0 ? (
+        <p class="muted">{copy.empty} {copy.needBoth}</p>
+      ) : (
+        <ul class="cards">
+          {list.map((a, i) => {
+            const n = `address-${i + 1}`;
+            return (
+              <li class:list={['card', { on: a.defaultShipping || a.defaultBilling }]} data-sc-id={tag(n)} data-testid="saved-address">
+                <p class="top">
+                  <span class="label">{a.label || a.city}</span>
+                  {(a.defaultShipping || a.defaultBilling) && (
+                    <span class="badges" data-sc-id={tag(`${n}__default`)}>
+                      {a.defaultShipping && <span class="badge label" data-testid="badge-shipping">{copy.shippingBadge}</span>}
+                      {a.defaultBilling && <span class="badge label" data-testid="badge-billing">{copy.billingBadge}</span>}
+                    </span>
+                  )}
+                </p>
+                <address>{addressLines(a).map((l) => <span>{l}</span>)}</address>
+                <div class="actions">
+                  <a class="text-button" href={`/account/addresses?edit=${encodeURIComponent(a.id)}`} data-sc-id={tag(`${n}__edit`)}>{copy.edit}</a>
+                  {([['shipping', a.defaultShipping, copy.useForShipping], ['billing', a.defaultBilling, copy.useForBilling]] as const).map(([role, on, label]) => !on && (
+                    <form method="post" action="/account/addresses">
+                      <input type="hidden" name="action" value="default" />
+                      <input type="hidden" name="role" value={role} />
+                      <input type="hidden" name="id" value={a.id} />
+                      <button type="submit" class="text-button" data-sc-id={tag(`${n}__default-${role}`)}>{label}</button>
+                    </form>
+                  ))}
+                  <details class="confirm" data-sc-id={tag(`${n}__delete`)}>
+                    <summary class="text-button">{copy.remove}</summary>
+                    <form method="post" action="/account/addresses">
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="id" value={a.id} />
+                      <p>{copy.removeConfirm}</p>
+                      <button type="submit" class="form-submit form-submit--ghost" data-sc-id={tag(`${n}__delete-confirm`)}>{copy.removeYes}</button>
+                    </form>
+                  </details>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+    <section class="block" aria-label={editing ? copy.editTitle : copy.add}>
+      {!editing && full ? (
+        <p class="muted" data-sc-id={tag('address-form')}>{copy.full}</p>
+      ) : (
+        <AddressForm values={values} errors={errors} tag={tag} editing={editing} />
+      )}
+    </section>
+  </div>
+  <PendingSubmit />
+</Shop>
+<style>
+  .back { align-self: flex-start; margin-top: 0.5rem; }
+  .book { display: grid; gap: 3rem; padding-bottom: 5rem; }
+  .block { display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--sc-color-text); padding-top: 1.5rem; }
+  .muted { margin: 0; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .cards { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--sc-color-border); }
+  .card.on { border-color: var(--sc-color-text); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; }
+  .badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
+  .badge { padding: 0.25rem 0.5rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); font-size: var(--sc-text-micro); }
+  address { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--sc-font-size-sm); font-style: normal; line-height: var(--sc-line-height-relaxed); overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem 1.5rem; }
+  .actions form { margin: 0; }
+  .text-button { padding: 0; border: 0; background: none; font: inherit; font-size: var(--sc-font-size-sm); color: var(--sc-color-text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .text-button:hover { color: var(--sc-color-ink-soft); }
+  .confirm summary { list-style: none; }
+  .confirm summary::-webkit-details-marker { display: none; }
+  .confirm form { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-top: 0.75rem; }
+  .confirm p { margin: 0; font-size: var(--sc-font-size-sm); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 768px) {
+    .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4rem; }
+  }
+</style>

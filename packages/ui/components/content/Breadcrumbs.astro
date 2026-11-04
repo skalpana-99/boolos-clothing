@@ -1,0 +1,28 @@
+---
+/**
+ * Breadcrumb trail: parent pages are links, the current page is not. The page supplies the trail and prepares it with
+ * prepareBreadcrumbs (features/breadcrumbs). From the SC-component library; colours and sizes are brand tokens.
+ */
+import type { BreadcrumbsProps as Props } from '../../features/breadcrumbs/breadcrumbs.types.ts';
+const { breadcrumbs, label = 'Breadcrumb', devTag } = Astro.props;
+---
+{breadcrumbs.items.length > 0 && <nav class="sc-breadcrumbs" aria-label={label} data-sc-id={devTag?.('breadcrumbs')}>
+  <ol role="list">
+    {breadcrumbs.items.map((item, index) => <li>
+      {index > 0 && <span class="separator" aria-hidden="true">/</span>}
+      {item.current
+        ? <span aria-current="page" data-sc-id={devTag?.('breadcrumbs__current')}>{item.label}</span>
+        : <a href={item.href} data-sc-id={devTag?.(`breadcrumbs__link-${index + 1}`)}>{item.label}</a>}
+    </li>)}
+  </ol>
+</nav>}
+<style>
+  ol { display: flex; flex-wrap: wrap; row-gap: var(--sc-space-2); list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: baseline; gap: var(--sc-space-2); max-width: 100%; min-width: 0; font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height); }
+  a, [aria-current] { min-width: 0; overflow-wrap: anywhere; }
+  a { color: var(--sc-color-muted); text-decoration: none; text-underline-offset: 4px; }
+  a:hover { color: var(--sc-color-text); text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 4px; }
+  [aria-current] { color: var(--sc-color-text); font-weight: 500; }
+  .separator { flex-shrink: 0; margin-inline-start: var(--sc-space-2); color: var(--sc-color-muted); user-select: none; }
+</style>

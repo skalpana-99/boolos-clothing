@@ -1,0 +1,197 @@
+---
+/**
+ * Component library preview (dev only): each @surge/ui component from the SC-component library, with sample and edge-case
+ * data, so it can be checked by eye, by QA (axe, console, phone and desktop) and with dev tags. Never on live.
+ */
+import Shop from '../layouts/Shop.astro';
+import Breadcrumbs from '@surge/ui/components/content/Breadcrumbs.astro';
+import { prepareBreadcrumbs } from '@surge/ui/features/breadcrumbs/breadcrumbs.service.ts';
+import Accordion from '@surge/ui/components/content/Accordion.astro';
+import Faq from '@surge/ui/components/Faq.astro';
+import { prepareAccordion } from '@surge/ui/features/accordion/accordion.service.ts';
+import accordionDemo from '@surge/ui/features/accordion/accordion.demo.json';
+import QuantityStepper from '@surge/ui/components/commerce/QuantityStepper.astro';
+import { prepareQuantityStepper } from '@surge/ui/features/quantity-stepper/quantity-stepper.service.ts';
+import ProductCard from '@surge/ui/components/commerce/ProductCard.astro';
+import { prepareProductCards, toProductCard } from '@surge/ui/features/products/products.service.ts';
+import { indexedTag } from '@surge/ui/features/dev-tags/dev-tags.ts';
+import RelatedProducts from '@surge/ui/components/commerce/RelatedProducts.astro';
+import { prepareRelatedProducts } from '@surge/ui/features/related-products/related-products.service.ts';
+import AddToCartButton from '@surge/ui/components/commerce/AddToCartButton.astro';
+import CartItem from '@surge/ui/components/commerce/CartItem.astro';
+import { toCartItem } from '@surge/ui/features/cart-item/cart-item.service.ts';
+import CartDrawer from '@surge/ui/components/commerce/CartDrawer.astro';
+import { prepareDrawer } from '@surge/ui/features/cart-drawer/cart-drawer.service.ts';
+import OrderNote from '@surge/ui/components/commerce/OrderNote.astro';
+import { getOrderNoteField } from '@surge/ui/features/order-note/order-note.service.ts';
+import { loadOrderNote } from '@surge/ui/features/order-note/order-note.server.ts';
+import { previewNotePorts } from '../lib/library-preview.ts';
+import { shop } from '../lib/shop.ts';
+import { shopper } from '../lib/session.ts';
+import { money } from '../lib/site.ts';
+import { env } from '../lib/env.ts';
+import { tagger } from '../lib/dev-tags.ts';
+
+if (env.appEnv === 'live') return Astro.rewrite('/404');
+// The showcase exercises the shared components with the template's built-in test catalogue (single-item products).
+// A shop running its own sample catalogue (MOCK_CATALOGUE) uses its own components, so the page is off there.
+if (env.mockCatalogue) return Astro.rewrite('/404');
+const devTag = tagger(Astro.cookies, '/library');
+const steppers = [
+  { id: 'everyday', title: 'Everyday quantity', value: 1, min: 1, max: 10 },
+  { id: 'upper-limit', title: 'At the upper limit', value: 5, min: 1, max: 5 },
+  { id: 'zero', title: 'Zero is allowed', value: 0, min: 0, max: 3 },
+  { id: 'fixed', title: 'A fixed quantity', value: 2, min: 2, max: 2 },
+  { id: 'disabled', title: 'Disabled control', value: 3, min: 1, max: 8, disabled: true },
+  { id: 'long-label', title: 'A longer label', label: 'Quantity for a lightweight everyday jacket with a longer product name', value: 4, min: 2, max: 6 },
+].map((x) => ({ ...x, quantity: prepareQuantityStepper(x) }));
+const catalogue = await shop().getProducts();
+const cards = prepareProductCards(catalogue.slice(0, 4), money);
+// Related: IDs as a page would supply them, with the current product, a repeat and an unknown ID mixed in.
+const allCards = prepareProductCards(catalogue, money);
+const ids = catalogue.map((p) => p.uid);
+const related = prepareRelatedProducts(allCards, { productIds: [ids[3]!, ids[0]!, ids[3]!, 'not-in-the-catalogue', ids[1]!, ids[2]!], currentProductId: ids[0] });
+const base = catalogue[0]!;
+const edgeCards = [
+  toProductCard({ ...base, uid: 'edge-no-image', images: [], title: 'No photo yet: the placeholder shows instead' }, money),
+  toProductCard({ ...base, uid: 'edge-long', title: 'A really long product title that keeps going to show how the card wraps it across several lines', summary: '' }, money),
+  toProductCard({ ...base, uid: 'edge-out', availability: 'out', title: 'Sold out product' }, money),
+  toProductCard({ ...base, uid: 'edge-pre', availability: 'preorder', compareAtMinor: null, title: 'Pre-order, no old price' }, money),
+  { ...toProductCard({ ...base, uid: 'edge-nolink', title: 'A card without a link' }, money), href: undefined },
+];
+const buyable = catalogue.find((p) => p.purchasable && p.availability !== 'out')!;
+const soldOut = catalogue.find((p) => p.availability === 'out');
+const qty1 = prepareQuantityStepper({ value: 1, min: 1, max: 99 });
+const basket = await shop().getCart(shopper(Astro.cookies));
+const sampleLine = { lineId: 'sample-1', title: buyable.title, qty: 2, unitMinor: buyable.priceMinor, image: buyable.images[0] ?? null, options: [{ name: 'Size', value: 'L' }, { name: 'Colour', value: 'Olive' }] };
+const sampleItems = [
+  toCartItem(sampleLine, money),
+  toCartItem({ ...sampleLine, lineId: 'sample-2', image: null, options: [], qty: 1, title: 'A line with no photo and a deliberately long product title that wraps on smaller screens' }, money),
+];
+const drawerView = prepareDrawer(basket, money, '/checkout');
+const noteShop = await getOrderNoteField(() => loadOrderNote({}, shopper(Astro.cookies)));
+const notePreview = await getOrderNoteField(() => loadOrderNote(previewNotePorts, shopper(Astro.cookies)));
+const faqItems = [{ question: 'Can an answer have two paragraphs?', answer: 'Yes. A blank line starts a new paragraph.\n\nLike this one.' }];
+const crumbs = prepareBreadcrumbs({ ancestors: [{ label: 'Home', href: '/' }, { label: 'Collections', href: '/collections' }], currentPage: 'Everyday tote' });
+const longCrumbs = prepareBreadcrumbs({
+  ancestors: [{ label: 'Home', href: '/' }, { label: 'A collection with a very long name that has to wrap on a phone', href: '/collections' }],
+  currentPage: 'A product title that is also rather long, to show wrapping',
+});
+---
+<Shop title="Component library" description="Preview of the shared shop components.">
+  <section class="sc-section">
+    <div class="sc-container library">
+      <h1>Component library</h1>
+      <p class="sc-muted">Shared components from <code>@surge/ui</code>, with sample data. Not shown on live.</p>
+
+      <h2 id="breadcrumbs">Breadcrumbs</h2>
+      <Breadcrumbs breadcrumbs={crumbs} devTag={devTag} />
+      <h3>Long labels</h3>
+      <Breadcrumbs breadcrumbs={longCrumbs} label="Breadcrumb (long)" devTag={devTag} />
+      <h3>Root page (only the current item)</h3>
+      <Breadcrumbs breadcrumbs={prepareBreadcrumbs({ ancestors: [], currentPage: 'Home' })} label="Breadcrumb (root)" devTag={devTag} />
+
+      <h2 id="product-card">ProductCard</h2>
+      <div class="sc-grid" data-testid="cards">{cards.map((c, i) => <ProductCard product={c} devTag={indexedTag(devTag, i + 1)} />)}</div>
+      <h3>Edge cases</h3>
+      <div class="sc-grid" data-testid="card-edges">{edgeCards.map((c) => <ProductCard product={c} />)}</div>
+
+      <h2 id="related-products">RelatedProducts</h2>
+      <RelatedProducts id="related" data={related} devTag={devTag} />
+      <h3>Nothing related yet</h3>
+      <RelatedProducts id="related-empty" heading="Related products (none)" data={{ products: [] }} />
+
+      <h2 id="add-to-cart">AddToCartButton</h2>
+      <p class="sc-muted">These really add to this demo shop's basket (mock adapter).</p>
+      <div class="lib-grid">
+        <form id="atc-form" data-testid="atc-ok">
+          <h3>{buyable.title}</h3>
+          <input type="hidden" name="handle" value={buyable.handle} />
+          <QuantityStepper id="atc-qty" quantity={qty1} name="qty" />
+          <AddToCartButton id="atc" formId="atc-form" devTag={devTag} />
+        </form>
+        <form id="atc-missing-form" data-testid="atc-missing">
+          <h3>A product that no longer exists</h3>
+          <input type="hidden" name="handle" value="no-such-product" />
+          <input type="hidden" name="qty" value="1" />
+          <AddToCartButton id="atc-missing" formId="atc-missing-form" />
+        </form>
+        {soldOut && (
+          <form id="atc-out-form" data-testid="atc-out">
+            <h3>{soldOut.title} (sold out)</h3>
+            <input type="hidden" name="handle" value={soldOut.handle} />
+            <input type="hidden" name="qty" value="1" />
+            <AddToCartButton id="atc-out" formId="atc-out-form" />
+          </form>
+        )}
+        <form id="atc-variant-form" data-testid="atc-variant">
+          <h3>Needs an option first</h3>
+          <input type="hidden" name="handle" value={buyable.handle} />
+          <input type="hidden" name="qty" value="1" />
+          <fieldset data-cart-selection>
+            <legend>Size</legend>
+            <label><input type="radio" name="variant" value="SIZE-M" /> Medium</label>
+          </fieldset>
+          <AddToCartButton id="atc-variant" formId="atc-variant-form" requiresVariant />
+        </form>
+        <form id="atc-off-form" data-testid="atc-off">
+          <h3>Switched off by the page</h3>
+          <input type="hidden" name="handle" value={buyable.handle} />
+          <input type="hidden" name="qty" value="1" />
+          <AddToCartButton id="atc-off" formId="atc-off-form" disabled />
+        </form>
+      </div>
+
+      <h2 id="cart-item">CartItem</h2>
+      <h3>Your basket in this demo shop (Remove really removes)</h3>
+      <div data-testid="basket-lines">
+        {basket.lines.length ? basket.lines.map((l, i) => <CartItem item={toCartItem(l, money)} devTag={indexedTag(devTag, i + 1)} />) : <p class="sc-muted" data-testid="basket-empty">Your basket is empty. Add something above first.</p>}
+      </div>
+      <h3>Samples: options, no photo, long title</h3>
+      <div data-testid="cart-item-samples">
+        <CartItem item={sampleItems[0]!} disabled />
+        <CartItem item={sampleItems[1]!} endpoint="/api/cart/not-a-route" />
+      </div>
+
+      <h2 id="cart-drawer">CartDrawer</h2>
+      <p class="sc-muted">The Basket button in the bottom corner opens it. Adding something above opens it too.</p>
+      <p><button type="button" class="sc-button" data-open-cart="library-drawer" aria-controls="library-drawer" aria-haspopup="dialog" aria-expanded="false" disabled>Open the basket from another button</button></p>
+
+      <h2 id="order-note">OrderNote</h2>
+      <h3>With this shop's ports layer (no order notes yet)</h3>
+      <div data-testid="note-shop"><OrderNote id="note-shop" data={noteShop} devTag={devTag} /></div>
+      <h3>Preview store (kept in this server's memory, never sent to the ERP)</h3>
+      <div data-testid="note-preview"><OrderNote id="note-preview" data={notePreview} endpoint="/api/library/order-note" /></div>
+
+      <h2 id="quantity-stepper">QuantityStepper</h2>
+      <form id="quantity-form" class="lib-grid">
+        {steppers.map((x) => (
+          <div>
+            <h3>{x.title}</h3>
+            <p class="sc-muted">Minimum {x.min} · Maximum {x.max}</p>
+            <QuantityStepper id={x.id} quantity={x.quantity} label={x.label ?? 'Quantity'} name={`quantity-${x.id}`} devTag={devTag} />
+          </div>
+        ))}
+        <p><button class="sc-button sc-button--ghost" type="reset">Reset the steppers</button></p>
+      </form>
+
+      <h2 id="accordion">Accordion</h2>
+      <Accordion data={prepareAccordion(accordionDemo)} devTag={devTag} />
+      <h3>Edge cases: Unicode, markup shown as text, a very long word</h3>
+      <div data-testid="accordion-edges"><Accordion data={prepareAccordion({ items: [
+        { question: 'ExampleEditorialReferenceWithoutAnySpacesForSmallScreenLayoutChecks1234567890?', answer: 'ExampleEditorialReferenceWithoutAnySpacesForSmallScreenLayoutChecks1234567890' },
+        { question: 'ඔව්: Unicode text is preserved', answer: 'Markup is shown as text: <strong>sample</strong>' },
+      ] })} /></div>
+      <h3>No questions yet</h3>
+      <Accordion data={prepareAccordion({ items: [] })} />
+      <h3>Faq (the CMS block) draws the same Accordion</h3>
+    </div>
+  </section>
+  <Faq heading="Questions" items={faqItems} devTag={devTag} />
+  <CartDrawer id="library-drawer" initialView={drawerView} devTag={devTag} />
+</Shop>
+<style>
+  .library h2 { margin-top: var(--sc-space-12); padding-top: var(--sc-space-4); border-top: 1px solid var(--sc-color-border); }
+  .lib-grid { display: grid; gap: var(--sc-space-8); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  .library h3 { font-size: var(--sc-font-size-base); color: var(--sc-color-muted); margin-top: var(--sc-space-6); }
+</style>

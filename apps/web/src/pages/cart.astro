@@ -1,0 +1,104 @@
+---
+/*
+ * The cart page: lines with quantity steppers, Continue shopping, and the summary (items, one saving per deal,
+ * delivery chosen at checkout, total, Checkout). Works without JavaScript: every control is a form posting to
+ * /api/cart, which comes back here. Deal savings are worked out by the ports layer on the server.
+ */
+import Shop from '../layouts/Shop.astro';
+import CartLineItem from '../components/cart/CartLineItem.astro';
+import Notice from '../components/Notice.astro';
+import { shop } from '../lib/shop.ts';
+import { shopper } from '../lib/session.ts';
+import { money } from '../lib/site.ts';
+import { messageFor } from '../lib/messages.ts';
+import { tagger } from '../lib/dev-tags.ts';
+import GaEvent from '../components/GaEvent.astro';
+import { gaCartItem, gaValue } from '../lib/ga.ts';
+import { cartPage, emptyLinks } from '../content/cart.ts';
+
+const cart = await shop().getCart(shopper(Astro.cookies));
+const error = messageFor(Astro.url.searchParams.get('error'));
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const discounts = cart.discounts ?? [];
+const total = cart.totalMinor ?? cart.subtotalMinor;
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+<Shop title="Cart" noindex>
+  {cart.lines.length > 0 && <GaEvent name="view_cart" params={{ currency: cart.currency, value: gaValue(cart.totalMinor ?? cart.subtotalMinor), items: cart.lines.map(gaCartItem) }} />}
+  <section class="page-container cart" data-sc-id={tag('cart-page')}>
+    <div class="main">
+      <h1>{cartPage.title}<sup class="count tabular">({cart.itemCount})</sup></h1>
+      {error && <Notice tone="error" tag={tag} name="cart-page__error">{error}</Notice>}
+      {!cart.editable && <Notice tag={tag} name="cart-page__being-paid">{cartPage.beingPaid} <a href="/checkout">{cartPage.backToCheckout}</a></Notice>}
+      {cart.lines.length === 0 ? (
+        <div class="empty" data-sc-id={tag('cart-page__empty')}>
+          <p class="empty-heading">{cartPage.empty.heading}</p>
+          <p class="empty-body">{cartPage.empty.body}</p>
+          <div class="buttons">
+            {emptyLinks.map((b, i) => <a class:list={['btn label', i === 0 ? 'primary' : 'secondary']} href={b.href} data-sc-id={tag(`cart-page__empty-${i + 1}`)}>{b.label}</a>)}
+          </div>
+        </div>
+      ) : (
+        <>
+          <ul class="lines" data-testid="cart-table">
+            {cart.lines.map((l, i) => <CartLineItem line={l} name={`cart-page__item-${i + 1}`} tag={tag} editable={cart.editable} back="/cart" size="page" />)}
+          </ul>
+          <a class="link-line continue" href={cartPage.continueShopping.href} data-sc-id={tag('cart-page__continue')}>{cartPage.continueShopping.label}</a>
+        </>
+      )}
+    </div>
+
+    {cart.lines.length > 0 && (
+      <aside class="summary" aria-labelledby="cart-summary-title" data-sc-id={tag('cart-summary')}>
+        <h2 class="label" id="cart-summary-title">{cartPage.summary}</h2>
+        <dl class="rows">
+          <div class="row"><dt>{cartPage.items}</dt><dd class="tabular" data-testid="cart-subtotal">{money(cart.subtotalMinor)}</dd></div>
+          {discounts.map((d) => <div class="row steel" data-sc-id={tag(`cart-summary__discount-${d.dealId}`)}><dt>{d.title}</dt><dd class="tabular">−{money(d.amountMinor)}</dd></div>)}
+          <div class="row muted"><dt>{cartPage.delivery}</dt><dd>{cartPage.deliveryValue}</dd></div>
+        </dl>
+        <div class="total"><span class="label">{cartPage.total}</span><span class="tabular" data-testid="cart-total">{money(total)}</span></div>
+        <a class="btn label primary wide" href="/checkout" data-testid="go-to-checkout" data-sc-id={tag('cart-summary__checkout')}>{cartPage.checkout}</a>
+        <p class="note">{cartPage.paymentNote}</p>
+      </aside>
+    )}
+  </section>
+</Shop>
+<style>
+  .cart { display: grid; gap: 2.5rem; padding-block: 2rem 5rem; }
+  .main { display: flex; min-width: 0; flex-direction: column; gap: 1.5rem; }
+  h1 { margin: 0 0 0.5rem; font-size: var(--sc-text-display); letter-spacing: -0.045em; line-height: 1; }
+  .count { margin-left: 0.25rem; font-size: 0.35em; vertical-align: super; letter-spacing: 0; }
+  .lines { border-top: 1px solid var(--sc-color-border); border-bottom: 1px solid var(--sc-color-border); }
+  .lines > :global(li + li) { border-top: 1px solid var(--sc-color-border); }
+  .continue { align-self: flex-start; }
+
+  .summary { display: flex; flex-direction: column; gap: 1.5rem; align-self: start; padding: 2rem; background: var(--sc-color-sand); }
+  .summary h2 { margin: 0 0 0.5rem; }
+  .rows { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--sc-color-border); font-size: var(--sc-font-size-sm); }
+  .row { display: flex; justify-content: space-between; gap: 1rem; }
+  .row dt, .row dd { margin: 0; }
+  .row dd { text-align: right; }
+  .muted { color: var(--sc-color-muted); }
+  .steel { color: var(--sc-color-steel); }
+  .total { display: flex; align-items: baseline; justify-content: space-between; }
+  .total .tabular { font-size: var(--sc-font-size-xl); font-weight: 500; }
+  .note { margin: 0; font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+
+  .btn { display: inline-flex; height: 2.75rem; align-items: center; justify-content: center; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .primary { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .primary:hover { background: var(--sc-color-ink-soft); }
+  .secondary { color: var(--sc-color-text); }
+  .secondary:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .wide { width: 100%; height: 3.25rem; }
+
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 2rem 4rem; border-top: 1px solid var(--sc-color-border); }
+  .empty-heading { margin: 0; font-size: var(--sc-font-size-xl); font-weight: 500; }
+  .empty-body { margin: 0; color: var(--sc-color-muted); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  @media (min-width: 768px) { .cart { padding-block: 3rem 6rem; } }
+  @media (min-width: 1024px) {
+    .cart { grid-template-columns: minmax(0, 1fr) 400px; gap: 3.5rem; }
+    .summary { position: sticky; top: calc(var(--sc-header-height) + 2rem); }
+  }
+</style>

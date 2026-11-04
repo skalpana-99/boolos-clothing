@@ -1,0 +1,84 @@
+---
+/*
+ * One cart line (recipe 11): thumbnail, name, line total, "BRAND · Colour · Size", quantity stepper (1-12; minus at 1
+ * removes the line) and Remove. Plain forms posting to /api/cart, so it works without JavaScript; the cart drawer's
+ * script takes these forms over (data-cart-line-form) and refreshes the drawer instead of reloading the page.
+ */
+import { gaCartItem, gaId } from '../../lib/ga.ts';
+import type { CartLine } from '@surge/ports';
+import Icon from '../Icon.astro';
+import { money } from '../../lib/site.ts';
+import { MAX_LINE_QTY, lineControls, lineMeta } from '../../content/cart.ts';
+
+interface Props {
+  line: CartLine;
+  /** Dev-tag name for this row, e.g. cart-drawer__item-1. */
+  name: string;
+  tag?: (part: string) => string | undefined;
+  editable?: boolean;
+  /** Where the no-JavaScript forms come back to. */
+  back: string;
+  size?: 'drawer' | 'page';
+}
+const { line: l, name, tag = () => undefined, editable = true, back, size = 'drawer' } = Astro.props;
+const meta = lineMeta(l);
+const atMax = l.qty >= MAX_LINE_QTY;
+const ga = gaId() ? JSON.stringify(gaCartItem(l)) : undefined;
+---
+<li class:list={['line', size]} data-line-id={l.lineId} data-ga-line={ga} data-sc-id={tag(name)}>
+  <a class="thumb" href={`/products/${l.handle}`} tabindex="-1" aria-hidden="true">
+    {l.image ? <img src={l.image.url} alt="" width="90" height="120" loading="lazy" decoding="async" /> : <span class="ph"></span>}
+  </a>
+  <div class="body">
+    <div class="top">
+      <div class="text">
+        <a class="name" href={`/products/${l.handle}`}>{l.title}</a>
+        {meta && <p class="meta">{meta}</p>}
+      </div>
+      <p class="price tabular">{money(l.lineMinor)}</p>
+    </div>
+    <div class="bottom">
+      <form class="stepper" method="post" action="/api/cart" data-cart-line-form="update" aria-label={`Quantity for ${l.title}`}>
+        <input type="hidden" name="op" value="update" />
+        <input type="hidden" name="lineId" value={l.lineId} />
+        <input type="hidden" name="back" value={back} />
+        <button type="submit" name="qty" value={l.qty - 1} aria-label={l.qty <= 1 ? `${lineControls.remove} ${l.title}` : lineControls.decrease} disabled={!editable} data-sc-id={tag(`${name}__decrease`)}>
+          <Icon name="minus" size={14} />
+        </button>
+        <span class="qty tabular" aria-live="polite">{l.qty}</span>
+        <button type="submit" name="qty" value={Math.min(l.qty + 1, MAX_LINE_QTY)} aria-label={lineControls.increase} disabled={!editable || atMax} data-sc-id={tag(`${name}__increase`)}>
+          <Icon name="plus" size={14} />
+        </button>
+      </form>
+      <form method="post" action="/api/cart" data-cart-line-form="remove">
+        <input type="hidden" name="op" value="remove" />
+        <input type="hidden" name="lineId" value={l.lineId} />
+        <input type="hidden" name="back" value={back} />
+        <button class="remove" type="submit" disabled={!editable} data-sc-id={tag(`${name}__remove`)}>{lineControls.remove}<span class="sr-only"> {l.title}</span></button>
+      </form>
+    </div>
+  </div>
+</li>
+<style>
+  .line { display: flex; gap: 1rem; padding-block: 1.25rem; }
+  .thumb { position: relative; flex: none; width: 90px; height: 120px; overflow: hidden; background: var(--sc-color-sand); }
+  .thumb img, .ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .body { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0.25rem; }
+  .top { display: flex; justify-content: space-between; gap: 1rem; }
+  .text { display: flex; min-width: 0; flex-direction: column; gap: 0.25rem; }
+  .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sc-font-size-sm); font-weight: 500; text-decoration: none; }
+  .name:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .meta { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .price { margin: 0; flex: none; font-size: var(--sc-font-size-sm); font-weight: 500; text-align: right; }
+  .bottom { display: flex; margin-top: auto; align-items: center; justify-content: space-between; padding-top: 0.5rem; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--sc-color-border); }
+  .stepper button { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+  .stepper button:hover:not(:disabled) { background: var(--sc-color-sand); }
+  .stepper button:disabled { opacity: 0.4; cursor: default; }
+  .qty { width: 1.5rem; text-align: center; font-size: var(--sc-font-size-sm); }
+  .remove { padding: 0; border: 0; background: none; cursor: pointer; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); text-decoration: underline; text-underline-offset: 4px; }
+  .remove:hover:not(:disabled) { color: var(--sc-color-text); }
+  .remove:disabled { opacity: 0.4; cursor: default; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :global([data-busy]) .line { opacity: 0.6; }
+</style>

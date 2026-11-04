@@ -1,0 +1,56 @@
+---
+/* Home: eleven sections in the demo's order. Copy from content/home.ts; products and prices from shop(). */
+import { ld, storeLd, websiteLd } from '../lib/schema.ts';
+import Shop from '../layouts/Shop.astro';
+import BannerPair from '../components/home/BannerPair.astro';
+import Banner from '../components/home/Banner.astro';
+import QuickLinks from '../components/home/QuickLinks.astro';
+import ProductRow from '../components/home/ProductRow.astro';
+import CategoryTiles from '../components/home/CategoryTiles.astro';
+import TrustStrip from '../components/home/TrustStrip.astro';
+import { home as H } from '../content/home.ts';
+import { shop } from '../lib/shop.ts';
+import { tagger } from '../lib/dev-tags.ts';
+import type { Product } from '@surge/ports';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const byHandle = async (handles: string[]) =>
+  (await Promise.all(handles.map((h) => shop().getProduct(h)))).filter((p): p is Product => !!p);
+
+const [deals, dealProducts, highest, featured] = await Promise.all([
+  shop().getDeals(),
+  byHandle(H.dealsRow.handles),
+  shop().browse({ collection: 'sale', sort: 'discount', limit: H.highestRow.limit }),
+  byHandle(H.featuredRow.handles),
+]);
+// Category tiles show the photo of the biggest saving in each category.
+const tiles = await Promise.all(H.categoryTiles.tiles.map(async (t) => {
+  const category = new URL(t.href, 'http://x').searchParams.get('category');
+  const top = category ? (await shop().browse({ collection: 'sale', productType: [category], sort: 'discount', limit: 1 })).products[0] : undefined;
+  const img = top?.images[0];
+  return img ? { ...t, image: { url: img.url, alt: '' } } : t;
+}));
+---
+<Shop title={H.title} description={H.description}>
+  <h1 class="sr-only">{H.heading}</h1>
+  <script type="application/ld+json" set:html={ld([storeLd(), websiteLd()])} />
+  <BannerPair first label={H.heroPair.label} banners={H.heroPair.banners} name="banner-pair-1" tag={tag} />
+  <QuickLinks label={H.quickLinks.label} items={H.quickLinks.items} tag={tag} />
+  <ProductRow id={H.dealsRow.id} heading={H.dealsRow.heading} viewAll={H.dealsRow.viewAll} products={dealProducts} deals={deals} name="product-row-innerwear-deals" tag={tag} />
+  <BannerPair label={H.innerwearPair.label} banners={H.innerwearPair.banners} stackOnMobile name="banner-pair-2" tag={tag} />
+  <ProductRow id={H.highestRow.id} heading={H.highestRow.heading} viewAll={H.highestRow.viewAll} products={highest.products} deals={deals} name="product-row-highest-discounts" tag={tag} />
+  <section class="page-container solo" aria-label={H.topsBanner.label} data-sc-id={tag('banner-1')}>
+    <Banner banner={H.topsBanner.banner} wide tag={tag('banner-1__banner-1')} />
+  </section>
+  <CategoryTiles id={H.categoryTiles.id} heading={H.categoryTiles.heading} viewAll={H.categoryTiles.viewAll} tiles={tiles} tag={tag} />
+  <section class="page-container solo" aria-label={H.collectionBanner.label} data-sc-id={tag('collection-banner')}>
+    <Banner banner={H.collectionBanner.banner} wide tag={tag('collection-banner__banner-1')} />
+  </section>
+  <ProductRow id={H.featuredRow.id} heading={H.featuredRow.heading} viewAll={H.featuredRow.viewAll} products={featured} deals={deals} name="product-row-featured-on-sale" tag={tag} />
+  <BannerPair label={H.morePair.label} banners={H.morePair.banners} stackOnMobile name="banner-pair-3" tag={tag} />
+  <TrustStrip label={H.trust.label} items={H.trust.items} tag={tag} />
+</Shop>
+<style>
+  .solo { padding-top: 3rem; }
+  @media (min-width: 768px) { .solo { padding-top: 4rem; } }
+</style>

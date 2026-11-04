@@ -1,0 +1,23 @@
+---
+/* A product row: section header, then cards. Two across on phones, four across from tablet width. */
+import type { Deal, Product } from '@surge/ports';
+import ProductCard from '../ProductCard.astro';
+import SectionHeader from './SectionHeader.astro';
+interface Props { id: string; heading: string; viewAll: { label: string; href: string }; products: Product[]; deals: Deal[]; name: string; tag?: (part: string) => string | undefined }
+const { id, heading, viewAll, products, deals, name, tag = () => undefined } = Astro.props;
+---
+<section class="page-container wrap" aria-labelledby={id} data-sc-id={tag(name)}>
+  <SectionHeader id={id} heading={heading} viewAll={viewAll} tag={tag(`${name}__header`)} />
+  <ul class="row">
+    {products.map((p, i) => <li><ProductCard product={p} deals={deals} tag={tag(`${name}__card-${i + 1}`)} listName={heading} index={i} /></li>)}
+  </ul>
+</section>
+<style>
+  .wrap { padding-top: 3rem; }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0.75rem; }
+  .row li { min-width: 0; }
+  @media (min-width: 768px) {
+    .wrap { padding-top: 4rem; }
+    .row { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1rem; }
+  }
+</style>

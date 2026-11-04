@@ -1,0 +1,16 @@
+{
+  "name": "@surge/site-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The per-site settings file: its rules, and how to load it.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

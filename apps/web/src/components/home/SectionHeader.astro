@@ -1,0 +1,15 @@
+---
+/* Section header (demo component 15): title left, "View all" link right. */
+interface Props { id?: string; heading: string; viewAll: { label: string; href: string }; tag?: string }
+const { id, heading, viewAll, tag } = Astro.props;
+---
+<div class="head" data-sc-id={tag}>
+  <h2 id={id}>{heading}</h2>
+  <a class="link-line view-all" href={viewAll.href}>{viewAll.label}</a>
+</div>
+<style>
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  h2 { margin: 0; font-size: var(--sc-text-h2); letter-spacing: -0.035em; line-height: 1.02; }
+  .view-all { flex-shrink: 0; padding-bottom: 0.375rem; }
+  @media (min-width: 768px) { .head { margin-bottom: 2rem; } }
+</style>

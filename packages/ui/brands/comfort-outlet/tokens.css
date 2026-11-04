@@ -1,0 +1,98 @@
+/*
+ * Brand kit "comfort-outlet". Values come from the approved design (charcoal, steel blue, light grey, white, black;
+ * Poppins, with Fredoka for small warm moments). Square corners everywhere.
+ * Steel (#677a82 on the brand board) and the faint grey are one shade darker here so small text meets WCAG AA (4.5:1).
+ * Fonts are served from apps/web/public/fonts (SIL Open Font License).
+ */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/fonts/fredoka-var.woff2") format("woff2"); }
+/* Metric-matched fallbacks, so the page doesn't jump while the fonts load. */
+@font-face { font-family: "Poppins Fallback"; src: local("Arial"); ascent-override: 93.62%; descent-override: 31.21%; line-gap-override: 8.92%; size-adjust: 112.16%; }
+@font-face { font-family: "Fredoka Fallback"; src: local("Arial"); ascent-override: 95.64%; descent-override: 23.17%; line-gap-override: 0%; size-adjust: 101.84%; }
+
+:root {
+  --sc-font-body: "Poppins", "Poppins Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sc-font-heading: var(--sc-font-body);
+  --sc-font-warm: "Fredoka", "Fredoka Fallback", var(--sc-font-body);
+  --sc-font-size-base: 1rem;
+  --sc-font-size-xs: 0.75rem;
+  --sc-font-size-sm: 0.875rem;
+  --sc-font-size-lg: 1.125rem;
+  --sc-font-size-xl: 1.5rem;
+  --sc-line-height: 1.5;
+  --sc-line-height-relaxed: 1.625;
+
+  --sc-color-bg: #ffffff;
+  --sc-color-surface: #ffffff;
+  --sc-color-text: #000000;
+  --sc-color-muted: #6b6b69;
+  --sc-color-border: #e8e8e6;
+  --sc-color-border-strong: #d9d9d6;
+  --sc-color-hover: #efefed;
+  --sc-color-pressed: #e8e8e6;
+  --sc-color-disabled: #767674;
+  --sc-color-backdrop: rgb(0 0 0 / 40%);
+  --sc-color-accent: #000000;
+  --sc-color-accent-text: #ffffff;
+  --sc-color-sale: #667981;
+  --sc-color-error: #b3262e;
+  --sc-color-success: #2e6f4f;
+  --sc-color-warning: #9a5b0c;
+  --sc-color-focus: #667981;
+
+  --sc-radius: 0;
+  --sc-radius-small: 0;
+  --sc-control-size: 3rem;
+  --sc-product-image-ratio: 3 / 4;
+  --sc-space-1: 0.25rem;
+  --sc-space-2: 0.5rem;
+  --sc-space-3: 0.75rem;
+  --sc-space-4: 1rem;
+  --sc-space-5: 1.25rem;
+  --sc-space-6: 1.5rem;
+  --sc-space-8: 2rem;
+  --sc-space-12: 3rem;
+  --sc-space-16: 4rem;
+  --sc-max-width: 81rem;
+  --sc-shadow: none;
+
+  /* This shop's extra tokens */
+  --sc-color-ink-soft: #272727;
+  --sc-color-faint: #767674;
+  --sc-color-sand: #efefed;
+  --sc-color-steel: #667981;
+  --sc-color-steel-soft: #e6eaec;
+  --sc-color-low: #9a5b0c;
+  --sc-color-low-soft: #f8ecd6;
+  --sc-color-on-dark: #ffffff;
+  --sc-color-on-dark-muted: rgb(255 255 255 / 60%);
+  --sc-color-on-dark-faint: rgb(255 255 255 / 50%);
+  --sc-color-line-on-dark: rgb(255 255 255 / 15%);
+
+  --sc-text-display: clamp(2.75rem, 7vw, 6rem);
+  --sc-text-h1: clamp(2.25rem, 5vw, 4rem);
+  --sc-text-h2: clamp(1.75rem, 3.4vw, 2.75rem);
+  --sc-text-tile: clamp(1.75rem, 4.4vw, 4rem);
+  --sc-text-tile-sm: clamp(1.6rem, 3vw, 2.5rem);
+  --sc-text-product: 0.8125rem;
+  --sc-text-meta: 0.6875rem;
+  --sc-text-micro: 0.625rem;
+  --sc-tracking-heading: -0.04em;
+  --sc-tracking-title: -0.02em;
+  --sc-tracking-label: 0.08em;
+  --sc-tracking-eyebrow: 0.14em;
+
+  --sc-gutter: 1rem;
+  --sc-gutter-md: 2rem;
+  --sc-header-height: 4rem;
+  --sc-announcement-height: 2.25rem;
+  --sc-drawer-width: 440px;
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out: every transition uses it */
+  --sc-duration-fast: 150ms; /* press states */
+  --sc-duration: 200ms; /* hovers, menus */
+  --sc-duration-slow: 250ms; /* drawers, image and list fade-ins */
+  --sc-shadow-hover: 0 6px 16px -10px rgb(0 0 0 / 35%);
+  --sc-marquee-duration: 38s;
+}

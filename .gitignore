@@ -1,0 +1,60 @@
+# Read-only reference copies of other repos
+/reference/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.cache/
+.tmp/
+coverage/
+*.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Strapi build output and local uploads
+apps/cms/build/
+apps/cms/.strapi/
+apps/cms/public/uploads/*
+!apps/cms/public/uploads/.gitkeep
+apps/cms/types/generated/
+
+# Sites made by the spin-up script (each is its own repo)
+# Anchored to the repo root, so it does not hide dashboard/src/pages/sites/.
+/sites/
+
+# Walkthrough video tool (its own install; renders are large)
+tools/video/node_modules/
+tools/video/renders/
+tools/video/walkthrough/voice/
+tools/video/walkthrough/clips/*-last.png
+tools/video/**/.hyperframes/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local connector harness keys (public halves; private halves are in .env)
+.connector-harness/
+
+# QA reports (made by scripts/qa.mjs)
+qa-reports/
+
+# Dashboard build output
+dashboard/dist/
+dashboard/.astro/
+
+# Design reference for the dashboard redesign (DC, 29 Oct): kept on this PC, not in git (~21 MB)
+brand/surge-cloud/extra - from surge cloud erp system/
+
+# Dashboard redesign handoff (DC, 29 Oct): design reference, kept on this PC, not in git
+dashboard/design/

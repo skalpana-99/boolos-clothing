@@ -1,0 +1,193 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { money, site } from '../../lib/site.ts';
+import { codeOf, messageFor, redirect } from '../../lib/messages.ts';
+import { addressLines, passwordAccounts } from '../../lib/account.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { cms } from '../../lib/cms.ts';
+import { orderCopy } from '../../lib/order-copy.ts';
+import VerifyNotice from '../../components/account/VerifyNotice.astro';
+import Notice from '../../components/Notice.astro';
+
+/*
+ * The account page.
+ *   password sites (this one):  signed in, the account dashboard; signed out, a redirect to /account/login.
+ *   email-code sites:           the older sign-in with a code sent by email (or a mock code in demo), kept as it was.
+ * Guest checkout never needs either.
+ */
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+const ctx = shopper(Astro.cookies);
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+// ---- email-code sites (unchanged behaviour)
+let sentTo: string | null = null;
+let devCode: string | null = null;
+let error = messageFor(Astro.url.searchParams.get('error'));
+if (!passwordAccounts() && Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = String(f.get('action') ?? '');
+  try {
+    if (action === 'sign-out') {
+      await shop().signOut(ctx);
+      return redirect('/account');
+    }
+    const email = String(f.get('email') ?? '');
+    const code = String(f.get('code') ?? '') || undefined;
+    const res = await shop().signIn(ctx, { method: 'email-code', email, code });
+    if (res.status === 'signed_in') return redirect('/account');
+    sentTo = res.email;
+    devCode = res.devCode ?? null;
+  } catch (err) {
+    error = messageFor(codeOf(err));
+    sentTo = String(f.get('code') ?? '') ? String(f.get('email') ?? '') : null;
+  }
+}
+
+const customer = await shop().getCustomer(ctx);
+// ---- password sites
+if (passwordAccounts() && !customer) return redirect('/account/login');
+const d = account.dashboard;
+const firstName = customer?.firstName ?? customer?.name ?? customer?.email ?? '';
+// Orders placed while signed in (newest first). The order page opens for the signed-in owner.
+const orders = customer ? await shop().getMyOrders(ctx, { limit: 20 }) : [];
+const w = orderCopy(await cms.orderCopy());
+const orderStatus = { awaiting_payment: w.statusAwaitingPayment, paid: w.statusPaid, confirmed: w.statusConfirmed, declined: w.statusDeclined, expired: w.statusExpired, needs_review: w.statusNeedsReview };
+const addresses = passwordAccounts() && customer ? await shop().listAddresses(ctx) : [];
+const shippingAddress = addresses.find((a) => a.defaultShipping) ?? null;
+const billingAddress = addresses.find((a) => a.defaultBilling) ?? null;
+const verifyStatus = Astro.url.searchParams.get('verify');
+// After "Set password" on /account/setup (DN-16). Only a flag in the URL, never text.
+const ready = Astro.url.searchParams.get('ready') === '1';
+if (passwordAccounts() && customer) Astro.response.headers.set('Cache-Control', 'no-store');
+const dateOf = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: site().locale.timeZone }).format(new Date(iso));
+---
+{passwordAccounts() && customer ? (
+  <Shop title={account.seo.title} description={account.seo.description} noindex>
+    <PageHeader title={account.title} intro={`${d.greeting(firstName)} ${d.intro}`} tag={tag} />
+    <div class="page-container dash">
+      {ready && <div class="wide"><Notice name="account-ready" tag={tag}>{d.ready}</Notice></div>}
+      {!customer.emailVerified && (
+        <div class="wide"><VerifyNotice email={customer.email} back="/account" status={verifyStatus} tag={tag} /></div>
+      )}
+      <section class="block" aria-labelledby="orders-h" data-sc-id={tag('account-orders')}>
+        <h2 id="orders-h" class="label">{d.orders.heading}</h2>
+        {orders.length > 0 && (
+          <ul class="orders">
+            {orders.map((o, i) => (
+              <li>
+                <a href={`/orders/${o.orderId}`} data-sc-id={tag(`account-orders__order-${i + 1}`)}>
+                  <span class="num tabular">{o.number}</span>
+                  <span class="muted">{dateOf(o.createdAt)}</span>
+                  <span class="status label">{orderStatus[o.status]}</span>
+                  <span class="total tabular">{money(o.totalMinor)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {orders.length === 0 && (
+          <div class="empty">
+            <p>{d.orders.empty}</p>
+            <a class="link-line" href={d.orders.track.href} data-sc-id={tag('account-orders__track')}>{d.orders.track.label}</a>
+          </div>
+        )}
+      </section>
+      <section class="block" aria-labelledby="profile-h" data-sc-id={tag('account-profile')}>
+        <h2 id="profile-h" class="label">{d.profile.heading}</h2>
+        <dl class="profile">
+          <div><dt>{d.profile.name}</dt><dd data-testid="profile-name">{customer.name ?? ([customer.firstName, customer.lastName].filter(Boolean).join(' ') || '–')}</dd></div>
+          <div><dt>{d.profile.email}</dt><dd data-testid="signed-in-email">{customer.email}</dd></div>
+          <div><dt>{d.profile.mobile}</dt><dd class="tabular" data-testid="profile-mobile">{customer.phone ?? '–'}</dd></div>
+        </dl>
+        <a class="link-line" href={d.profile.edit.href} data-sc-id={tag('account-profile__edit')}>{d.profile.edit.label}</a>
+        <form method="post" action="/api/account/sign-out" data-sc-id={tag('sign-out')}>
+          <button type="submit" class="form-submit form-submit--ghost" data-sc-id={tag('sign-out__submit')}>{d.signOut}</button>
+        </form>
+      </section>
+      <section class="block" aria-labelledby="addresses-h" data-sc-id={tag('account-addresses')}>
+        <h2 id="addresses-h" class="label">{d.addresses.heading}</h2>
+        {shippingAddress ? (
+          <>
+            <p class="role label">{d.roles.shipping}</p>
+            <address class="address" data-testid="default-address">{addressLines(shippingAddress).map((l) => <span>{l}</span>)}</address>
+            {billingAddress && billingAddress.id === shippingAddress.id ? (
+              <p class="hint">{d.roles.same}</p>
+            ) : billingAddress && (
+              <>
+                <p class="role label">{d.roles.billing}</p>
+                <address class="address" data-testid="billing-address">{addressLines(billingAddress).map((l) => <span>{l}</span>)}</address>
+              </>
+            )}
+            <p class="hint">{d.addresses.count(addresses.length)}</p>
+          </>
+        ) : (
+          <p class="hint">{d.addresses.empty} {account.addresses.needBoth}</p>
+        )}
+        <a class="link-line" href={d.addresses.manage.href} data-sc-id={tag('account-addresses__manage')}>{d.addresses.manage.label}</a>
+      </section>
+    </div>
+  </Shop>
+) : (
+  <Shop title="Account" noindex>
+    <section class="sc-section" data-sc-id={tag('account-email-code')}>
+      <div class="sc-container" style="max-width:30rem">
+        <h1>Account</h1>
+        {error && <div class="sc-notice sc-notice--error" role="alert">{error}</div>}
+        {customer ? (
+          <div class="sc-card">
+            <p>Signed in as <strong data-testid="signed-in-email">{customer.email}</strong>.</p>
+            <form method="post"><input type="hidden" name="action" value="sign-out" /><button class="sc-button sc-button--ghost">Sign out</button></form>
+          </div>
+        ) : sentTo ? (
+          <form method="post" class="sc-card">
+            <p>We sent a 6-digit code to {sentTo}.</p>
+            {devCode && <p class="sc-notice sc-notice--dev">Demo shop: your code is <strong data-testid="dev-code">{devCode}</strong></p>}
+            <input type="hidden" name="email" value={sentTo} />
+            <div class="sc-field"><label for="code">Code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" /></div>
+            <button class="sc-button sc-button--block">Sign in</button>
+          </form>
+        ) : (
+          <form method="post" class="sc-card">
+            <p class="sc-muted">No password needed. We will email you a code.</p>
+            <div class="sc-field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+            <button class="sc-button sc-button--block">Send code</button>
+          </form>
+        )}
+      </div>
+    </section>
+  </Shop>
+)}
+<style>
+  .dash { display: grid; gap: 3rem; padding-bottom: 5rem; }
+  .block { display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--sc-color-text); padding-top: 1.5rem; }
+  h2 { margin: 0; }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .empty p { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .orders { border-top: 1px solid var(--sc-color-border); }
+  .orders a { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--sc-color-border); text-decoration: none; }
+  .orders a:hover .num { text-decoration: underline; text-underline-offset: 4px; }
+  .num { font-weight: 500; }
+  .total { text-align: right; }
+  .muted { font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .status { color: var(--sc-color-ink-soft); }
+  .profile { display: grid; gap: 1rem; margin: 0; }
+  .profile div { display: grid; gap: 0.25rem; }
+  dt { font-size: var(--sc-font-size-xs); font-weight: 500; color: var(--sc-color-muted); }
+  dd { margin: 0; font-size: var(--sc-font-size-base); overflow-wrap: anywhere; }
+  .hint { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .role { margin: 0; color: var(--sc-color-muted); }
+  .wide { grid-column: 1 / -1; }
+  .block form { margin-top: 0.5rem; }
+  .block > .link-line { align-self: flex-start; }
+  .address { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--sc-font-size-sm); font-style: normal; line-height: var(--sc-line-height-relaxed); overflow-wrap: anywhere; }
+  @media (min-width: 768px) {
+    .dash > section.block:first-of-type { grid-row: span 2; }
+  }
+  @media (min-width: 768px) {
+    .dash { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4rem; }
+  }
+</style>

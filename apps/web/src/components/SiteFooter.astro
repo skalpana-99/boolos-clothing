@@ -1,0 +1,85 @@
+---
+/* Dark footer: three service links, brand blurb, link columns, address and opening hours, legal line. */
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { footer } from '../content/shell.ts';
+
+interface Props { tag?: (part: string) => string | undefined }
+const { tag = () => undefined } = Astro.props;
+const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
+---
+<footer class="site-footer" data-sc-id={tag('footer')}>
+  <div class="page-container">
+    <ul class="service" data-sc-id={tag('footer__service-links')}>
+      {footer.serviceLinks.map((l) => (
+        <li>
+          <a href={l.href} {...ext(l.external)}>
+            <span><span class="label">{l.label}</span><span class="sub">{l.sub}</span></span>
+            <Icon name="arrow-up-right" size={18} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="page-container columns">
+    <div class="brand-block">
+      <a class="footer-logo" href="/" aria-label="Comfort Outlet home"><Logo /></a>
+      <p class="blurb">{footer.blurb}</p>
+    </div>
+    {footer.columns.map((c) => (
+      <nav aria-label={c.title} data-sc-id={tag(`footer__column-${c.title.toLowerCase()}`)}>
+        <h2 class="eyebrow heading">{c.title}</h2>
+        <ul class="links">{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </nav>
+    ))}
+    <div data-sc-id={tag('footer__visit')}>
+      <h2 class="eyebrow heading">{footer.visit.title}</h2>
+      <address>{footer.visit.address.map((line) => <>{line}<br /></>)}</address>
+      <dl class="hours">
+        {footer.visit.hours.map((h) => <><dt>{h.days}</dt><dd>{h.time}</dd></>)}
+      </dl>
+    </div>
+  </div>
+  <div class="page-container">
+    <div class="legal">{footer.legal.map((l) => <p>{l}</p>)}</div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .service { display: grid; border-bottom: 1px solid var(--sc-color-line-on-dark); }
+  .service a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid var(--sc-color-line-on-dark); text-decoration: none; transition: color 0.2s; }
+  .service a:hover { color: rgb(255 255 255 / 80%); }
+  .service .label { display: block; }
+  .sub { display: block; margin-top: 0.25rem; font-size: var(--sc-font-size-xs); color: rgb(255 255 255 / 55%); }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 1.5rem; padding-block: 3.5rem; }
+  .brand-block { grid-column: span 2; }
+  .footer-logo { display: block; width: 140px; }
+  .blurb { max-width: 30ch; margin-top: 1.25rem; font-size: var(--sc-font-size-sm); line-height: 1.625; color: rgb(255 255 255 / 65%); }
+  .heading { margin: 0 0 1.25rem; color: var(--sc-color-on-dark-faint); }
+  .links { display: flex; flex-direction: column; gap: 0.625rem; font-size: var(--sc-font-size-sm); }
+  .links a { color: rgb(255 255 255 / 85%); text-decoration: none; }
+  .links a:hover { color: var(--sc-color-on-dark); text-decoration: underline; text-underline-offset: 4px; }
+  address { font-size: var(--sc-font-size-sm); font-style: normal; line-height: 1.625; color: rgb(255 255 255 / 85%); }
+  .hours { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 1rem 0 0; font-size: var(--sc-font-size-sm); }
+  .hours dt { color: rgb(255 255 255 / 55%); }
+  .hours dd { margin: 0; color: rgb(255 255 255 / 85%); }
+  .legal { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--sc-color-line-on-dark); font-size: var(--sc-text-meta); text-transform: uppercase; letter-spacing: var(--sc-tracking-label); color: rgb(255 255 255 / 50%); }
+  .legal p { margin: 0; }
+
+  @media (min-width: 640px) {
+    .service { grid-template-columns: repeat(3, 1fr); }
+    .service li + li a { padding-left: 1.5rem; }
+    .service a { border-bottom: 0; padding-right: 1.5rem; }
+    .service li:not(:last-child) a { border-right: 1px solid var(--sc-color-line-on-dark); }
+  }
+  @media (min-width: 768px) {
+    .columns { grid-template-columns: repeat(4, 1fr); padding-block: 5rem; }
+    .brand-block { grid-column: span 4; }
+    .legal { flex-direction: row; justify-content: space-between; }
+  }
+  @media (min-width: 1024px) {
+    .columns { grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr; }
+    .brand-block { grid-column: auto; }
+  }
+</style>

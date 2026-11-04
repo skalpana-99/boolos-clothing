@@ -1,0 +1,53 @@
+---
+/* One numbered deal on the Innerwear Deals page: index, end date, copy and a sideways strip of product cards. */
+import type { Deal, Product } from '@surge/ports';
+import ProductCard from '../ProductCard.astro';
+import { dealsPage as T } from '../../content/deals-page.ts';
+import { money } from '../../lib/site.ts';
+interface Props { deal: Deal; number: string; products: Product[]; deals: Deal[]; tag?: (part: string) => string | undefined }
+const { deal, number, products, deals, tag = () => undefined } = Astro.props;
+const ends = deal.validTo ? new Date(`${deal.validTo}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null;
+const how = deal.kind === 'bundle' && deal.quantity && deal.priceMinor !== null
+  ? `Add any ${deal.quantity} to your cart, pay ${money(deal.priceMinor)}. Applied automatically.`
+  : T.packNote;
+const link = T.links[deal.id];
+const name = `deal-section-${deal.id}`;
+---
+<li class="deal" id={deal.id} data-sc-id={tag(name)}>
+  <div class="copy">
+    <div class="index"><span class="num tabular">{number}</span>{ends && <span class="ends tabular">{T.endsLabel} {ends}</span>}</div>
+    <p class="eyebrow">{deal.title}</p>
+    <h2>{deal.headline}</h2>
+    <p class="desc">{deal.description}</p>
+    <p class="note">{how}</p>
+    {link && <a class="link-line self" href={link.href}>{link.label}</a>}
+  </div>
+  {products.length > 0 ? (
+    <ul class="strip" data-sc-id={tag(`${name}__products`)}>
+      {products.map((p, i) => <li><ProductCard product={p} deals={deals} tag={tag(`${name}__card-${i + 1}`)} listName={deal.title} index={i} /></li>)}
+    </ul>
+  ) : <p class="empty">{T.empty}</p>}
+</li>
+<style>
+  .deal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem; border-top: 1px solid var(--sc-color-border); scroll-margin-top: 9rem; }
+  .deal:first-child { border-top: 0; }
+  .copy { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+  .index { display: flex; align-items: baseline; justify-content: space-between; font-size: var(--sc-font-size-xs); }
+  .num { color: var(--sc-color-faint); }
+  .ends { color: var(--sc-color-muted); }
+  .eyebrow { margin: 0; }
+  h2 { margin: 0; font-size: var(--sc-text-h1); letter-spacing: var(--sc-tracking-heading); line-height: 1; }
+  .desc { margin: 0; max-width: 38ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-ink-soft); }
+  .note { margin: 0; max-width: 38ch; padding-left: 0.75rem; border-left: 2px solid var(--sc-color-text); font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  .self { align-self: flex-start; }
+  .strip { display: flex; gap: 0.75rem; min-width: 0; margin-inline: calc(var(--sc-gutter) * -1); padding-inline: var(--sc-gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--sc-gutter); scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip li { flex: 0 0 62%; scroll-snap-align: start; }
+  .empty { margin: 0; color: var(--sc-color-muted); }
+  @media (min-width: 640px) { .strip li { flex-basis: calc((100% - 1.5rem) / 3); } }
+  @media (min-width: 768px) { .deal { padding-block: 3.5rem; scroll-margin-top: 10rem; } .strip { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
+  @media (min-width: 1024px) {
+    .deal { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; scroll-margin-top: 6rem; }
+    .copy { position: sticky; top: 6.25rem; align-self: start; }
+  }
+</style>

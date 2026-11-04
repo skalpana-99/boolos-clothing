@@ -1,0 +1,30 @@
+---
+/* Value-prop grid (demo component 42): numbered cells with an icon, title and line, collapsed borders. */
+import Icon from '../Icon.astro';
+interface Item { number: string; title: string; body: string; icon: string }
+interface Props { label: string; items: Item[]; tag?: (part: string) => string | undefined }
+const { label, items, tag = () => undefined } = Astro.props;
+---
+<section class="page-container wrap" aria-label={label} data-sc-id={tag('trust-strip')}>
+  <ul class="grid" style={`--cols:${items.length}`}>
+    {items.map((it, i) => (
+      <li class="cell" data-sc-id={tag(`trust-strip__cell-${i + 1}`)}>
+        <span class="index tabular">{it.number}</span>
+        <Icon name={it.icon} size={28} class="ico" />
+        <span class="title">{it.title}</span>
+        <span class="text">{it.body}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .wrap { padding-block: 3rem 4rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; border-left: 1px solid var(--sc-color-border); border-top: 1px solid var(--sc-color-border); }
+  .cell { display: flex; flex-direction: column; gap: 0.5rem; padding: 2rem 1rem; border-right: 1px solid var(--sc-color-border); border-bottom: 1px solid var(--sc-color-border); }
+  .index { font-size: var(--sc-text-meta); color: var(--sc-color-faint); }
+  .cell :global(.ico) { width: 1.75rem; height: 1.75rem; color: var(--sc-color-steel); }
+  .title { font-weight: 500; }
+  .text { font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  @media (min-width: 768px) { .cell { padding: 2.5rem 1.5rem; } .wrap { padding-block: 4rem 6rem; } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(var(--cols), 1fr); } }
+</style>

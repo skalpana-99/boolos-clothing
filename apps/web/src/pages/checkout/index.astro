@@ -1,0 +1,465 @@
+---
+/*
+ * One-step checkout (DC's decision, like Shopify's): contact, delivery, payment and notes on one page, with the order
+ * summary beside it and one Place order button. The form posts back here. On a clean post, in order:
+ *   setContact -> setFulfilment (the one delivery option) -> quoteCheckout -> /checkout/pay (startPayment, the gateway).
+ * Field errors come back inline; nothing is sent to the ERP while a required field is blank.
+ *
+ * Signed-in customers (DN-15): an unconfirmed email sees "Email not confirmed yet" and "Send the link again" instead of
+ * the form (the ports refuse with 'email_unverified'). Otherwise the form has a billing address and a shipping address
+ * ("Shipping address is the same as billing", checked by default; still open with DC). Addresses added here are saved
+ * to the account before the price check (an account with none must have them: the ports refuse 'address_missing').
+ * Guests: unchanged (whether guests need billing is still open).
+ */
+import Shop from '../../layouts/Shop.astro';
+import Field from '../../components/Field.astro';
+import Icon from '../../components/Icon.astro';
+import Notice from '../../components/Notice.astro';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { money, site } from '../../lib/site.ts';
+import { codeOf, messageFor, reasonOf } from '../../lib/messages.ts';
+import { tagger, devTagsOn } from '../../lib/dev-tags.ts';
+import GaEvent from '../../components/GaEvent.astro';
+import { gaCartItem, gaId, gaValue } from '../../lib/ga.ts';
+import { LIMITS, blankValues, fromContact, fromProfile, isSavedAddress, isSavedBilling, readForm, shipToBilling, toContact, toSavedAddress, toSavedBilling, validate, withAddress, withBilling, type CheckoutErrors, type CheckoutValues } from '../../lib/checkout.ts';
+import VerifyNotice from '../../components/account/VerifyNotice.astro';
+import { checkout as copy, districts, emptyLinks, lineMeta, paymentMethods } from '../../content/cart.ts';
+import { account } from '../../content/account.ts';
+
+const ctx = shopper(Astro.cookies);
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const options = await shop().getDeliveryOptions(ctx);
+const delivery = options.find((o) => o.kind === 'delivery') ?? null;
+
+let values: CheckoutValues = blankValues();
+let errors: CheckoutErrors = {};
+let failure: string | null = messageFor(Astro.url.searchParams.get('error'));
+let quoteId: string | null = null;
+
+// Signed-in shoppers: contact from the profile, the default billing and shipping addresses, and "save this address".
+const customer = await shop().getCustomer(ctx).catch(() => null);
+const member = !!customer; // the billing + shipping rules apply to every signed-in customer (DN-15)
+const unverified = !!customer && !customer.emailVerified;
+const verifyStatus = Astro.url.searchParams.get('verify');
+const savedAddresses = customer ? await shop().listAddresses(ctx).catch(() => []) : [];
+const defaultShipping = savedAddresses.find((a) => a.defaultShipping) ?? null;
+const defaultBilling = savedAddresses.find((a) => a.defaultBilling) ?? null;
+const hadAddresses = savedAddresses.length > 0;
+let saveAddress = true;
+
+/**
+ * Keep the checkout's billing and shipping addresses on the account (DN-15). With none saved yet they must be saved
+ * (the first becomes the default for both; a different shipping address then takes the shipping role). With some saved,
+ * a new one is saved when "save this address" is ticked; a full address book never stops the order then.
+ */
+async function saveToAccount(v: CheckoutValues) {
+  const optional = <T,>(p: Promise<T>) => (hadAddresses ? p.catch(() => null) : p);
+  if (!hadAddresses || saveAddress) {
+    if (!savedAddresses.some((a) => isSavedBilling(a, v))) await optional(shop().saveAddress(ctx, { ...toSavedBilling(v), ...(hadAddresses ? {} : { defaultBilling: true }) }));
+    if (!v.sameAsBilling && !savedAddresses.some((a) => isSavedAddress(a, v))) {
+      await optional(shop().saveAddress(ctx, { ...toSavedAddress(v), ...(hadAddresses ? {} : { defaultShipping: true }) }));
+    }
+  }
+}
+
+if (Astro.request.method === 'POST' && !unverified) {
+  const form = await Astro.request.formData();
+  values = readForm(form);
+  saveAddress = form.get('saveAddress') === '1';
+  failure = null;
+  const action = String(form.get('action') ?? '');
+  const chosen = action === 'use-address' ? savedAddresses.find((a) => a.id === form.get('savedAddress')) : undefined;
+  const chosenBilling = action === 'use-billing' ? savedAddresses.find((a) => a.id === form.get('savedBilling')) : undefined;
+  if (chosen) {
+    // Without JavaScript, "Use this address" posts here: fill the delivery fields from it and show the form again.
+    values = { ...withAddress(values, chosen), sameAsBilling: false };
+  } else if (chosenBilling) {
+    values = withBilling(values, chosenBilling);
+  } else {
+    if (values.sameAsBilling) values = shipToBilling(values);
+    errors = validate(values, { billing: true }); // everyone gives a billing address (DC, 4 Nov)
+    if (Object.keys(errors).length === 0) {
+      try {
+        if (!delivery) throw new Error('no delivery option configured');
+        await shop().setContact(ctx, toContact(values, { billing: true }));
+        await shop().setFulfilment(ctx, { optionId: delivery.id });
+        if (member) await saveToAccount(values);
+        // TODO: tell PAYable which method was chosen (card, Koko or Mintpay) once the ports contract carries it. Today all
+        // three open the same PAYable payment page, where the shopper picks.
+        quoteId = (await shop().quoteCheckout(ctx)).quoteId;
+      } catch (err) {
+        const reason = reasonOf(err);
+        failure = reason === 'invalid_input' ? copy.banner : messageFor(codeOf(err));
+      }
+    } else {
+      failure = copy.banner;
+    }
+  }
+} else if (!unverified) {
+  const saved = await shop().getContact(ctx);
+  if (saved) {
+    values = fromContact(saved);
+    if (member && !saved.billingAddress && defaultBilling) values = { ...withBilling(values, defaultBilling), sameAsBilling: !defaultShipping || defaultShipping.id === defaultBilling.id };
+  } else if (customer) values = fromProfile(customer, defaultShipping, defaultBilling);
+}
+
+const cart = await shop().getCart(ctx);
+if (Astro.request.method !== 'POST' && !values.email && customer) values.email = customer.email;
+const selectedAddress = savedAddresses.find((a) => isSavedAddress(a, values))?.id ?? '';
+const selectedBilling = savedAddresses.find((a) => isSavedBilling(a, values))?.id ?? '';
+// Step numbers: a billing step comes after contact.
+const num = (n: number) => String(n >= 2 ? n + 1 : n).padStart(2, '0');
+const optionLabel = (a: (typeof savedAddresses)[number]) => [a.label, a.line1, a.city].filter(Boolean).join(' · ');
+const signIn = site().commerce.signIn !== 'none';
+const discounts = cart.discounts ?? [];
+const fee = delivery?.feeMinor ?? 0;
+const total = (cart.totalMinor ?? cart.subtotalMinor) + fee;
+const err = (k: keyof CheckoutValues) => errors[k];
+// GA4: begin_checkout when the page opens with items; delivery and payment steps on the hand-off to the payment page.
+const gaItems = cart.lines.map(gaCartItem);
+const gaBase = { currency: cart.currency, value: gaValue(total), items: gaItems };
+const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
+  ? JSON.stringify([['add_shipping_info', { ...gaBase, shipping_tier: delivery?.label ?? 'Delivery' }], ['add_payment_info', { ...gaBase, payment_type: values.payment || 'card' }]])
+  : '';
+---
+{quoteId ? (
+  <Shop title={copy.title} noindex>
+    <section class="page-container handoff" data-sc-id={tag('checkout-handoff')}>
+      <h1>{copy.toPayment}</h1>
+      <form method="post" action="/checkout/pay" id="to-payment">
+        <input type="hidden" name="quoteId" value={quoteId} />
+        <button class="place label" type="submit" data-testid="pay" data-sc-id={tag('checkout-handoff__continue')}>{copy.toPaymentButton}</button>
+      </form>
+    </section>
+    <script is:inline data-ga-steps={gaHandoff}>
+      // Go on to the payment page; with GA on, first send the delivery and payment steps (at most 1.2 s wait).
+      (function () {
+        var form = document.getElementById('to-payment');
+        var done = false;
+        var go = function () { if (!done) { done = true; form.requestSubmit(); } };
+        var steps = document.currentScript.getAttribute('data-ga-steps');
+        if (!steps || !window.gtag) return go();
+        var list = JSON.parse(steps);
+        list.forEach(function (s, i) { window.gtag('event', s[0], Object.assign({}, s[1], i === list.length - 1 ? { event_callback: go } : {})); });
+        setTimeout(go, 1200);
+      })();
+    </script>
+  </Shop>
+) : (
+<Shop title={copy.title} noindex>
+  {cart.lines.length > 0 && Astro.request.method !== 'POST' && <GaEvent name="begin_checkout" params={gaBase} />}
+  {cart.lines.length === 0 ? (
+    <section class="page-container empty" data-sc-id={tag('checkout-empty')}>
+      <h1>{copy.title}</h1>
+      <p class="empty-heading">{copy.empty.heading}</p>
+      <p class="muted">{copy.empty.body}</p>
+      <div class="buttons">
+        {emptyLinks.map((b, i) => <a class:list={['btn label', i === 0 ? 'primary' : 'secondary']} href={b.href} data-sc-id={tag(`checkout-empty__button-${i + 1}`)}>{b.label}</a>)}
+      </div>
+    </section>
+  ) : unverified ? (
+    <section class="page-container verify-first" data-sc-id={tag('checkout-verify')}>
+      <h1>{copy.title}</h1>
+      <VerifyNotice email={customer!.email} back="/checkout" status={verifyStatus} note={account.verify.checkoutNote} tag={tag} />
+    </section>
+  ) : (
+    <form method="post" class="page-container checkout" data-testid="checkout-details" data-sc-id={tag('checkout')}>
+      <div class="form">
+        <header class="head">
+          <h1>{copy.title}</h1>
+          {customer ? (
+            <p class="intro">{copy.signedIn(customer.firstName ?? customer.email)}</p>
+          ) : (
+            <p class="intro">{copy.guestIntro}{signIn && <> {copy.signInPrompt.before} <a href={site().commerce.signIn === 'password' ? '/account/login?next=/checkout' : '/account'}>{copy.signInPrompt.link}</a> {copy.signInPrompt.after}</>}</p>
+          )}
+        </header>
+        {failure && <Notice tone="error" tag={tag} name="checkout__error">{failure}</Notice>}
+
+        <section class="step" aria-labelledby="step-contact" data-sc-id={tag('checkout-contact')}>
+          <h2 id="step-contact"><span class="num tabular">{num(1)}</span>{copy.sections.contact}</h2>
+          <div class="grid">
+            <Field name="name" label={copy.fields.name} value={values.name} autocomplete="name" required wide error={err('name')} tag={tag} tagName="checkout-contact__name" />
+            <Field name="mobile" label={copy.fields.mobile} type="tel" value={values.mobile} placeholder="077 123 4567" autocomplete="tel" inputmode="tel" required hint={copy.fields.mobileHint} error={err('mobile')} tag={tag} tagName="checkout-contact__mobile" />
+            {/* TODO(DC): Email is required for now (receipts and PAYable use it); the design had it optional, pending a PAYable check. */}
+            <Field name="email" label={copy.fields.email} type="email" value={values.email} autocomplete="email" required hint={copy.fields.emailHint} error={err('email')} tag={tag} tagName="checkout-contact__email" />
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="step-billing" data-sc-id={tag('checkout-billing')}>
+          <h2 id="step-billing"><span class="num tabular">02</span>{account.checkout.billingHeading}</h2>
+          {savedAddresses.length > 1 && (
+            <div class="field" data-sc-id={tag('checkout-saved-billing')}>
+              <label for="f-saved-billing">{account.checkout.savedBilling}</label>
+              <div class="saved">
+                <div class="select">
+                  <select id="f-saved-billing" name="savedBilling" data-saved-billing data-sc-id={tag('checkout-saved-billing__select')}>
+                    {savedAddresses.map((a) => (
+                      <option value={a.id} selected={selectedBilling === a.id} data-line1={a.line1} data-line2={a.line2} data-city={a.city} data-district={a.district}>{optionLabel(a)}</option>
+                    ))}
+                    <option value="" selected={!selectedBilling}>{account.checkout.newAddress}</option>
+                  </select>
+                  <Icon name="chevron-down" size={16} class="chev" />
+                </div>
+                <noscript><button class="use" type="submit" name="action" value="use-billing" formnovalidate data-sc-id={tag('checkout-saved-billing__use')}>{account.checkout.use}</button></noscript>
+              </div>
+            </div>
+          )}
+          <div class="grid">
+            <Field name="billLine1" label={copy.fields.line1} value={values.billLine1} autocomplete="billing address-line1" required wide error={err('billLine1')} tag={tag} tagName="checkout-billing__line1" />
+            <Field name="billLine2" label={copy.fields.line2} value={values.billLine2} autocomplete="billing address-line2" wide error={err('billLine2')} tag={tag} tagName="checkout-billing__line2" />
+            <Field name="billCity" label={copy.fields.city} value={values.billCity} autocomplete="billing address-level2" required error={err('billCity')} tag={tag} tagName="checkout-billing__city" />
+            <div class="field">
+              <label for="f-billDistrict">{copy.fields.district}</label>
+              <div class="select">
+                <select id="f-billDistrict" name="billDistrict" required aria-invalid={err('billDistrict') ? 'true' : undefined} aria-describedby={err('billDistrict') ? 'f-billDistrict-e' : undefined} class:list={{ bad: !!err('billDistrict') }} data-sc-id={tag('checkout-billing__district')}>
+                  <option value="" selected={!values.billDistrict}>{copy.fields.districtPlaceholder}</option>
+                  {districts.map((d) => <option value={d} selected={values.billDistrict === d}>{d}</option>)}
+                </select>
+                <Icon name="chevron-down" size={16} class="chev" />
+              </div>
+              {err('billDistrict') && <p class="err" id="f-billDistrict-e">{err('billDistrict')}</p>}
+            </div>
+          </div>
+          {member && !hadAddresses && <p class="note">{account.checkout.savedToAccount}</p>}
+        </section>
+
+        <section class="step" aria-labelledby="step-delivery" data-sc-id={tag('checkout-delivery')}>
+          <h2 id="step-delivery"><span class="num tabular">{num(2)}</span>{account.checkout.shippingHeading}</h2>
+          {delivery && (
+            <div class="option is-on" data-sc-id={tag('checkout-delivery__option')}>
+              <Icon name="truck" size={18} />
+              <span><span class="opt-title">{delivery.label}</span><span class="opt-sub">{delivery.feeMinor ? money(delivery.feeMinor) : 'Free'}{delivery.etaDays ? ` · about ${delivery.etaDays} working days` : ''}</span></span>
+            </div>
+          )}
+          <label class="check" data-sc-id={tag('checkout-same-as-billing')}>
+            <input type="checkbox" name="sameAsBilling" value="1" checked={values.sameAsBilling} data-same-as-billing />
+            <span>{account.checkout.sameAsBilling}</span>
+          </label>
+          <div class="ship" data-shipping-fields>
+          {savedAddresses.length > 1 && (
+            <div class="field" data-sc-id={tag('checkout-saved-address')}>
+              <label for="f-saved">{account.checkout.savedLabel}</label>
+              <div class="saved">
+                <div class="select">
+                  <select id="f-saved" name="savedAddress" aria-label={account.checkout.savedAria} data-saved-address data-sc-id={tag('checkout-saved-address__select')}>
+                    {savedAddresses.map((a) => (
+                      <option value={a.id} selected={selectedAddress === a.id} data-line1={a.line1} data-line2={a.line2} data-city={a.city} data-district={a.district}>{optionLabel(a)}</option>
+                    ))}
+                    <option value="" selected={!selectedAddress}>{account.checkout.newAddress}</option>
+                  </select>
+                  <Icon name="chevron-down" size={16} class="chev" />
+                </div>
+                <noscript><button class="use" type="submit" name="action" value="use-address" formnovalidate data-sc-id={tag('checkout-saved-address__use')}>{account.checkout.use}</button></noscript>
+              </div>
+            </div>
+          )}
+          <div class="grid">
+            <Field name="line1" label={copy.fields.line1} value={values.line1} autocomplete="address-line1" required wide error={err('line1')} tag={tag} tagName="checkout-delivery__line1" />
+            <Field name="line2" label={copy.fields.line2} value={values.line2} autocomplete="address-line2" wide error={err('line2')} tag={tag} tagName="checkout-delivery__line2" />
+            <Field name="city" label={copy.fields.city} value={values.city} autocomplete="address-level2" required error={err('city')} tag={tag} tagName="checkout-delivery__city" />
+            <div class="field">
+              <label for="f-district">{copy.fields.district}</label>
+              <div class="select">
+                <select id="f-district" name="district" required aria-invalid={err('district') ? 'true' : undefined} aria-describedby={err('district') ? 'f-district-e' : undefined} class:list={{ bad: !!err('district') }} data-sc-id={tag('checkout-delivery__district')}>
+                  <option value="" selected={!values.district}>{copy.fields.districtPlaceholder}</option>
+                  {districts.map((d) => <option value={d} selected={values.district === d}>{d}</option>)}
+                </select>
+                <Icon name="chevron-down" size={16} class="chev" />
+              </div>
+              {err('district') && <p class="err" id="f-district-e">{err('district')}</p>}
+            </div>
+          </div>
+          </div>
+          {customer && hadAddresses && (
+            <label class="check" data-sc-id={tag('checkout-save-address')}>
+              <input type="checkbox" name="saveAddress" value="1" checked={saveAddress} />
+              <span>{account.checkout.save}</span>
+            </label>
+          )}
+        </section>
+
+        <section class="step" aria-labelledby="step-payment" data-sc-id={tag('checkout-payment')}>
+          <h2 id="step-payment"><span class="num tabular">{num(3)}</span>{copy.sections.payment}</h2>
+          <fieldset class="radios" aria-describedby={err('payment') ? 'f-payment-e' : undefined}>
+            <legend class="sr-only">{copy.sections.payment}</legend>
+            {paymentMethods.filter((m) => m.value !== 'cod' || site().commerce.payLater).map((m) => (
+              <label class="option radio" data-sc-id={tag(`checkout-payment__${m.value}`)}>
+                <input type="radio" name="payment" value={m.value} checked={values.payment === m.value} required />
+                <span class="dot" aria-hidden="true"></span>
+                <span><span class="opt-title">{m.label}</span><span class="opt-sub">{m.description}</span></span>
+              </label>
+            ))}
+          </fieldset>
+          {err('payment') && <p class="err" id="f-payment-e" role="alert">{err('payment')}</p>}
+        </section>
+
+        <section class="step" aria-labelledby="step-notes" data-sc-id={tag('checkout-notes')}>
+          <h2 id="step-notes"><span class="num tabular">{num(4)}</span>{copy.sections.notes}</h2>
+          <Field name="notes" label={copy.fields.notes} value={values.notes} rows={3} error={err('notes')} tag={tag} tagName="checkout-notes__notes" />
+        </section>
+      </div>
+
+      <aside class="summary" aria-labelledby="checkout-summary-title" data-sc-id={tag('checkout-summary')}>
+        <h2 class="label" id="checkout-summary-title">{copy.summary(cart.itemCount)}</h2>
+        <ul class="lines">
+          {cart.lines.map((l, i) => (
+            <li class="line" data-sc-id={tag(`checkout-summary__item-${i + 1}`)}>
+              <span class="thumb">
+                {l.image && <img src={l.image.url} alt="" width="60" height="80" loading="lazy" decoding="async" />}
+                <span class="badge tabular" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
+              </span>
+              <span class="line-text"><span class="line-name">{l.title}</span><span class="line-meta">{lineMeta(l)}</span></span>
+              <span class="line-price tabular">{money(l.lineMinor)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl class="rows">
+          <div class="row"><dt>{copy.items}</dt><dd class="tabular">{money(cart.subtotalMinor)}</dd></div>
+          {discounts.map((d) => <div class="row steel" data-sc-id={tag(`checkout-summary__discount-${d.dealId}`)}><dt>{d.title}</dt><dd class="tabular">−{money(d.amountMinor)}</dd></div>)}
+          {delivery && <div class="row"><dt>{delivery.label}</dt><dd class="tabular">{delivery.feeMinor ? money(delivery.feeMinor) : 'Free'}</dd></div>}
+        </dl>
+        <div class="total"><span class="label">{copy.total}</span><span class="tabular" data-testid="checkout-total">{money(total)}</span></div>
+        <button class="place label" type="submit" data-testid="place-order" data-sc-id={tag('place-order')}>{copy.placeOrder(money(total))}</button>
+        <p class="small">{copy.reassurance}</p>
+        <p class="small">{copy.returnsNote} <a href={copy.returnsLink.href}>{copy.returnsLink.label}</a></p>
+      </aside>
+    </form>
+  )}
+</Shop>
+)}
+
+<script>
+  // Stop a second click from posting the order twice while the first is on its way.
+  const form = document.querySelector<HTMLFormElement>('form[data-testid="checkout-details"]');
+  form?.addEventListener('submit', () => {
+    const b = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!b) return;
+    const label = b.textContent;
+    setTimeout(() => { b.disabled = true; b.textContent = 'Placing order…'; }, 0);
+    // Coming back with the browser's Back button shows the page from memory: make the button usable again.
+    window.addEventListener('pageshow', () => { b.disabled = false; b.textContent = label; }, { once: true });
+  });
+
+  // "Use a saved address": fill the delivery (or billing) fields from the chosen one ("New address" clears them).
+  const fill = (select: HTMLSelectElement | null | undefined, prefix: string) =>
+    select?.addEventListener('change', () => {
+      const o = select.selectedOptions[0];
+      for (const name of ['line1', 'line2', 'city', 'district']) {
+        const field = prefix ? `${prefix}${name[0].toUpperCase()}${name.slice(1)}` : name;
+        const el = form!.elements.namedItem(field) as HTMLInputElement | HTMLSelectElement | null;
+        if (el) el.value = o?.dataset[name] ?? '';
+      }
+    });
+  fill(form?.querySelector<HTMLSelectElement>('select[data-saved-address]'), '');
+  fill(form?.querySelector<HTMLSelectElement>('select[data-saved-billing]'), 'bill');
+
+  // "Shipping address is the same as billing": hide the shipping fields while it is ticked (the server copies billing).
+  const sameBox = form?.querySelector<HTMLInputElement>('input[data-same-as-billing]');
+  const shipFields = form?.querySelector<HTMLElement>('[data-shipping-fields]');
+  if (sameBox && shipFields) {
+    const sync = () => {
+      shipFields.hidden = sameBox.checked;
+      shipFields.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]').forEach((el) => (el.disabled = sameBox.checked));
+    };
+    sameBox.addEventListener('change', sync);
+    sync();
+  }
+</script>
+
+<style>
+  h1 { margin: 0; font-size: var(--sc-text-h1); letter-spacing: var(--sc-tracking-heading); line-height: 1.05; }
+  .muted { color: var(--sc-color-muted); }
+  .checkout { display: grid; gap: 2.5rem; padding-block: 2rem 5rem; }
+  .form { display: flex; min-width: 0; flex-direction: column; gap: 2.5rem; }
+  .head { display: flex; flex-direction: column; gap: 0.75rem; }
+  .intro { margin: 0; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .intro a { color: var(--sc-color-text); text-decoration: underline; text-underline-offset: 4px; }
+
+  .step { display: flex; flex-direction: column; gap: 1.25rem; }
+  .step h2 { display: flex; align-items: baseline; gap: 0.75rem; margin: 0; font-size: 1.25rem; line-height: 1.4; }
+  .num { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .grid { display: grid; gap: 1rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.375rem; }
+  .field label { font-size: var(--sc-font-size-xs); font-weight: 500; }
+  .select { position: relative; }
+  .select select { width: 100%; height: 3rem; padding: 0 2.75rem 0 1rem; border: 1px solid var(--sc-color-border-strong); border-radius: 0; background: var(--sc-color-bg); font: inherit; font-size: var(--sc-font-size-base); color: var(--sc-color-text); appearance: none; cursor: pointer; outline: none; transition: border-color 0.2s; }
+  .select select:hover, .select select:focus { border-color: var(--sc-color-text); }
+  .select select.bad { border-color: var(--sc-color-low); }
+  .select :global(.chev) { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .err { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-low); }
+  .saved { display: flex; gap: 0.5rem; }
+  .saved .select { flex: 1; min-width: 0; }
+  .use { flex: none; height: 3rem; padding-inline: 1rem; border: 1px solid var(--sc-color-text); border-radius: 0; background: var(--sc-color-bg); font: inherit; font-size: var(--sc-font-size-sm); color: var(--sc-color-text); cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 0.625rem; font-size: var(--sc-font-size-sm); cursor: pointer; }
+  .ship { display: flex; flex-direction: column; gap: 1.25rem; }
+  .ship[hidden] { display: none; }
+  .note { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .verify-first { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-block: 3rem 6rem; }
+  .check input { width: 1rem; height: 1rem; margin: 0; border-radius: 0; accent-color: var(--sc-color-text); }
+
+  .radios { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; border: 0; }
+  .option { display: flex; align-items: flex-start; gap: 0.875rem; padding: 1rem; border: 1px solid var(--sc-color-border-strong); font-size: var(--sc-font-size-sm); }
+  .option.is-on { border-color: var(--sc-color-text); }
+  .radio { position: relative; cursor: pointer; transition: border-color 0.2s; }
+  .radio:hover { border-color: var(--sc-color-text); }
+  .radio:has(input:checked) { border-color: var(--sc-color-text); }
+  .radio input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .dot { display: grid; flex: none; width: 1rem; height: 1rem; margin-top: 0.125rem; place-items: center; border: 1px solid var(--sc-color-border-strong); border-radius: 50%; }
+  .dot::after { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--sc-color-text); visibility: hidden; }
+  .radio input:checked + .dot { border-color: var(--sc-color-text); }
+  .radio input:checked + .dot::after { visibility: visible; }
+  .radio input:focus-visible + .dot { outline: 2px solid var(--sc-color-focus); outline-offset: 2px; }
+  .opt-title { display: block; font-weight: 500; }
+  .opt-sub { display: block; margin-top: 0.125rem; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .summary { display: flex; flex-direction: column; gap: 1.25rem; align-self: start; padding: 1.75rem; background: var(--sc-color-sand); }
+  .summary h2 { margin: 0; }
+  .lines { display: flex; flex-direction: column; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--sc-color-border); }
+  .line { display: flex; gap: 0.875rem; font-size: var(--sc-font-size-sm); }
+  .thumb { position: relative; flex: none; width: 60px; height: 80px; background: var(--sc-color-surface); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .badge { position: absolute; top: -0.5rem; right: -0.5rem; display: grid; min-width: 1.25rem; height: 1.25rem; place-items: center; padding-inline: 0.25rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); font-size: var(--sc-text-micro); }
+  .line-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 0.125rem; }
+  .line-name { font-weight: 500; }
+  .line-meta { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .line-price { flex: none; }
+  .rows { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--sc-color-border); font-size: var(--sc-font-size-sm); }
+  .row { display: flex; justify-content: space-between; gap: 1rem; }
+  .row dt, .row dd { margin: 0; }
+  .steel { color: var(--sc-color-steel); }
+  .total { display: flex; align-items: baseline; justify-content: space-between; }
+  .total .tabular { font-size: var(--sc-font-size-xl); font-weight: 500; }
+  .place { display: flex; width: 100%; height: 3.25rem; align-items: center; justify-content: center; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-text); color: var(--sc-color-on-dark); cursor: pointer; transition: background-color 0.2s; }
+  .place:hover { background: var(--sc-color-ink-soft); }
+  .place:disabled { opacity: 0.5; cursor: default; }
+  .small { margin: 0; font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  .small a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+  .handoff { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-block: 4rem 6rem; }
+  .handoff .place { width: auto; }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 3rem 6rem; }
+  .empty-heading { margin: 1rem 0 0; font-size: var(--sc-font-size-xl); font-weight: 500; }
+  .empty p { margin: 0; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .btn { display: inline-flex; height: 2.75rem; align-items: center; justify-content: center; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+  .primary { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .primary:hover { background: var(--sc-color-ink-soft); }
+  .secondary { color: var(--sc-color-text); }
+  .secondary:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid > :global(.wide) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 768px) { .checkout { padding-block: 3rem 6rem; } }
+  @media (min-width: 1024px) {
+    .checkout { grid-template-columns: minmax(0, 1fr) 380px; gap: 3.5rem; }
+    .form { max-width: 44rem; }
+    .summary { position: sticky; top: calc(var(--sc-header-height) + 2rem); }
+  }
+</style>

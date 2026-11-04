@@ -1,0 +1,46 @@
+---
+/* A colour-block offer tile (demo component 13): eyebrow, headline, blurb, call to action. All of it is one link. */
+import Icon from '../Icon.astro';
+import type { BannerCopy } from '../../content/home.ts';
+interface Props { banner: BannerCopy; tag?: string; size?: 'lg' | 'sm'; wide?: boolean }
+const { banner: b, tag, size = 'lg', wide = false } = Astro.props;
+const [first, ...rest] = b.headline.split('\n');
+---
+<a class:list={['banner', b.tone, size, { wide }]} href={b.href} data-sc-id={tag}>
+  <span class="text">
+    <span class="eyebrow label">{b.eyebrow}</span>
+    <span class="headline">{first}{rest.length > 0 && <><br />{b.plain ? rest.join(' ') : <span class="line-2">{rest.join(' ')}</span>}</>}</span>
+    <span class="body">{b.body}</span>
+  </span>
+  <span class="cta label">{b.cta} <Icon name="arrow-right" size={15} class="arrow" /></span>
+</a>
+<style>
+  .banner { display: flex; min-height: 12.5rem; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.25rem; text-decoration: none; }
+  .banner.sm { min-height: 11.25rem; }
+  .banner.wide { min-height: 0; }
+  .ink { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .sand { background: var(--sc-color-sand); color: var(--sc-color-text); }
+  .text { display: flex; flex-direction: column; gap: 0.75rem; }
+  .eyebrow { color: var(--sc-color-muted); }
+  .ink .eyebrow { color: var(--sc-color-on-dark-muted); }
+  .headline { font-size: var(--sc-text-tile); font-weight: 500; line-height: 0.95; letter-spacing: var(--sc-tracking-heading); }
+  .sm .headline, .wide .headline { font-size: var(--sc-text-tile-sm); }
+  .ink .line-2 { color: var(--sc-color-on-dark-muted); }
+  .sand .line-2 { color: var(--sc-color-steel); }
+  .body { display: none; max-width: 44ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
+  .sm .body { display: block; }
+  .wide .body { display: block; }
+  .ink .body { color: var(--sc-color-on-dark-muted); }
+  .sand .body { color: var(--sc-color-ink-soft); }
+  .cta { display: flex; align-items: center; gap: 0.5rem; }
+  .cta :global(.arrow) { transition: transform 0.2s var(--sc-ease); }
+  .banner:hover .cta :global(.arrow) { transform: translateX(0.25rem); }
+  @media (min-width: 768px) {
+    .banner { min-height: 20rem; padding: 2rem; }
+    .banner.sm { min-height: 15rem; }
+    .banner.wide { min-height: 0; flex-direction: row; align-items: flex-end; gap: 2.5rem; }
+    .banner.wide .cta { flex-shrink: 0; margin-left: auto; white-space: nowrap; }
+    .body, .wide .body { display: block; }
+  }
+  @media (min-width: 1024px) { .banner { padding: 2.5rem; } }
+</style>

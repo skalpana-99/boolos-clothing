@@ -1,0 +1,71 @@
+{
+  "$comment": "The service catalogue. Each site environment runs some of these. Data, not code: add a service here, then teach tools/factory/src/railway-iac.ts how to render it.",
+  "services": {
+    "web": {
+      "class": "must",
+      "label": "Shop website (Astro + ports)",
+      "dockerfile": "apps/web/Dockerfile",
+      "healthcheck": "/livez",
+      "port": 4321,
+      "dependsOn": [],
+      "public": true,
+      "secrets": ["SESSION_SECRET", "PORTS_SECRET", "CMS_REFRESH_SECRET", "STATS_TOKEN", "DEV_TAG_SECRET"],
+      "holdsData": false
+    },
+    "cms": {
+      "class": "must-for-live",
+      "label": "CMS (Strapi)",
+      "dockerfile": "apps/cms/Dockerfile",
+      "healthcheck": "/_health",
+      "port": 1337,
+      "dependsOn": ["db"],
+      "public": true,
+      "secrets": ["APP_KEYS", "API_TOKEN_SALT", "ADMIN_JWT_SECRET", "TRANSFER_TOKEN_SALT", "JWT_SECRET", "ENCRYPTION_KEY", "CMS_REFRESH_SECRET"],
+      "holdsData": true,
+      "note": "Uploads need object storage on Railway (the disk is wiped on redeploy). Not generated yet: to add with the S3 upload provider before the first real deploy."
+    },
+    "db": {
+      "class": "must-with-cms",
+      "label": "Postgres",
+      "managed": "postgres",
+      "dependsOn": [],
+      "public": false,
+      "secrets": [],
+      "holdsData": true
+    },
+    "worker": {
+      "class": "optional",
+      "label": "Background jobs (product cache refresh, emails)",
+      "when": "The connector adapter keeps a product cache, or the site sends its own emails.",
+      "dependsOn": ["db"],
+      "public": false,
+      "secrets": ["PORTS_SECRET"],
+      "holdsData": false,
+      "notBuiltYet": true
+    },
+    "cache": {
+      "class": "optional",
+      "label": "Redis",
+      "managed": "redis",
+      "when": "web runs 2+ replicas that must share sessions or rate limits.",
+      "dependsOn": [],
+      "public": false,
+      "secrets": [],
+      "holdsData": false
+    }
+  },
+  "shared": {
+    "$comment": "One instance for the whole fleet, never per site. A site only gets variables pointing at it.",
+    "analytics": {
+      "label": "Umami analytics",
+      "image": "umamisoftware/umami:3.4.0",
+      "local": "infra/analytics/compose.yaml",
+      "siteVariables": ["ANALYTICS_URL", "ANALYTICS_WEBSITE_ID"],
+      "note": "Data in its own Postgres. Can move its event store to ClickHouse later if traffic needs it. Not on Railway yet."
+    }
+  },
+  "sandboxOnly": {
+    "$comment": "Never in a merchant deployment. They live in one shared QA sandbox project.",
+    "names": ["gateway-sim", "fault-proxy", "id-sim", "mailpit"]
+  }
+}

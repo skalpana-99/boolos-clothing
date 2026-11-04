@@ -1,0 +1,12 @@
+{
+  "name": "live",
+  "version": 1,
+  "label": "Live: the merchant's real ERP and PAYable live",
+  "services": ["web", "cms", "db"],
+  "adapter": "connector",
+  "gateway": "payable-live",
+  "domainPattern": "{customDomain}",
+  "noindex": false,
+  "deploy": "after-sign-off",
+  "replicas": 1
+}

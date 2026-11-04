@@ -1,0 +1,79 @@
+{
+  "site-setting": { "siteName": "Test Shop", "tagline": "A neutral sample shop for the Surge Cloud site factory." },
+  "navigation": {
+    "header": [
+      { "label": "Shop", "href": "/collections" },
+      { "label": "New in", "href": "/collections/new-in" },
+      { "label": "Gifts", "href": "/collections/gifts" }
+    ]
+  },
+  "footer": {
+    "text": "Small things, made well. This is sample content: change it in the CMS.",
+    "columns": [
+      { "title": "Shop", "links": [ { "label": "All products", "href": "/collections" }, { "label": "Essentials", "href": "/collections/essentials" } ] },
+      { "title": "Help", "links": [ { "label": "Delivery", "href": "/policies/delivery" }, { "label": "Returns", "href": "/policies/returns" }, { "label": "Privacy", "href": "/policies/privacy" } ] }
+    ]
+  },
+  "announcement": { "enabled": true, "message": "Free pickup from our store, every day.", "href": "/policies/delivery" },
+  "order-copy": {
+    "statusAwaitingPayment": "Waiting for payment",
+    "statusPaid": "Paid, being confirmed",
+    "statusConfirmed": "Confirmed",
+    "statusDeclined": "Payment declined",
+    "statusExpired": "Timed out",
+    "statusNeedsReview": "Being checked by our team",
+    "nextAwaitingPayment": "We're waiting for the payment to be confirmed. This page shows the latest state when you reload it.",
+    "nextPaid": "Your payment is in. We're confirming the order with our store now.",
+    "nextConfirmed": "Thank you. You'll get an email, a WhatsApp message or a call from us when your order is on its way. A receipt is on its way to your email.",
+    "nextDeclined": "The payment did not go through and no money was taken. Your cart is still there to try again.",
+    "nextExpired": "The payment timed out. Your cart is still there to try again.",
+    "nextNeedsReview": "We're checking your payment. Our team will contact you soon.",
+    "progressPlaced": "Being prepared",
+    "progressShipped": "On its way",
+    "progressReadyToCollect": "Ready to collect",
+    "progressDelivered": "Delivered",
+    "progressCollected": "Collected",
+    "progressCancelled": "Cancelled",
+    "progressReturned": "Returned",
+    "progressRefunded": "Refunded",
+    "dateSent": "Sent",
+    "dateReady": "Ready",
+    "dateDelivered": "Delivered",
+    "dateCollected": "Collected",
+    "dateCancelled": "Cancelled",
+    "dateRefunded": "Refunded",
+    "courierFallback": "Courier",
+    "trackingNumber": "tracking number",
+    "partPaid": "Part paid. {amount} still to pay.",
+    "toPay": "{amount} to pay."
+  },
+  "pages": [
+    {
+      "title": "Home",
+      "slug": "home",
+      "seo": { "metaTitle": "Test Shop", "metaDescription": "A neutral sample shop for the Surge Cloud site factory." },
+      "blocks": [
+        { "__component": "blocks.hero", "heading": "Everyday things, chosen with care", "text": "This is the Test Shop. Every word here comes from the CMS and every product from the shop's ports.", "ctaLabel": "Shop now", "ctaHref": "/collections" },
+        { "__component": "blocks.product-grid", "heading": "New in", "collection": "new-in", "limit": 4 },
+        { "__component": "blocks.cta-band", "text": "Pick up for free from our store.", "ctaLabel": "How pickup works", "ctaHref": "/policies/delivery" },
+        { "__component": "blocks.product-grid", "heading": "Essentials", "collection": "essentials", "limit": 8 },
+        { "__component": "blocks.faq", "heading": "Questions", "items": [
+          { "question": "How long does delivery take?", "answer": "Colombo next working day, the rest of the island in about three working days." },
+          { "question": "Can I pay on delivery?", "answer": "Not yet. Card payment only for now." }
+        ] }
+      ]
+    },
+    {
+      "title": "About",
+      "slug": "about",
+      "blocks": [
+        { "__component": "blocks.rich-text", "heading": "About us", "body": "We are a sample shop.\n\nReplace this text with the merchant's story." }
+      ]
+    }
+  ],
+  "policies": [
+    { "title": "Delivery", "slug": "delivery", "body": "We deliver across Sri Lanka.\n\nColombo: next working day. Elsewhere: about three working days.\n\nPickup from our store is free." },
+    { "title": "Returns", "slug": "returns", "body": "You can return unused items within 14 days.\n\nContact us first and we will tell you how." },
+    { "title": "Privacy", "slug": "privacy", "body": "We use your details only to deliver your order and to answer you.\n\nWe never sell your details." }
+  ]
+}

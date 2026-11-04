@@ -1,0 +1,33 @@
+---
+/**
+ * Questions and answers, each one opens on click (works without JavaScript). A CMS block: it draws the shared
+ * Accordion (content/Accordion.astro). Content that fails the accordion's checks draws nothing (and is logged), so one
+ * bad FAQ never breaks the whole page.
+ */
+import Accordion from './content/Accordion.astro';
+import { prepareAccordion } from '../features/accordion/accordion.service.ts';
+import type { AccordionData } from '../features/accordion/accordion.types.ts';
+interface Props {
+  heading?: string | null;
+  items: { question: string; answer: string }[];
+  devTag?: (component: string) => string;
+}
+const { heading, items, devTag } = Astro.props;
+let data: AccordionData | null = null;
+try {
+  data = prepareAccordion({ items });
+} catch (err) {
+  console.error(`FAQ block skipped: ${(err as Error).message}`);
+}
+---
+{data && (
+  <section class="sc-section">
+    <div class="sc-container sc-faq">
+      {heading && <h2>{heading}</h2>}
+      <Accordion data={data} devTag={devTag} />
+    </div>
+  </section>
+)}
+<style>
+  .sc-faq { max-width: 44rem; }
+</style>

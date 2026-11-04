@@ -1,0 +1,48 @@
+---
+/* Page header (recipe 31): breadcrumb, big title, intro. Content pages; optional bottom rule (FAQ). */
+import type { Crumb } from '../content/info-pages.ts';
+import { breadcrumbLd, ld } from '../lib/schema.ts';
+interface Props { tight?: boolean; count?: number; title: string; intro?: string; crumbs?: Crumb[]; eyebrow?: string; rule?: boolean; tag?: (part: string) => string | undefined }
+const { tight = false, count, title, intro, crumbs, eyebrow, rule = false, tag = () => undefined } = Astro.props;
+---
+{crumbs && crumbs.length > 1 && <script type="application/ld+json" set:html={ld(breadcrumbLd(crumbs, Astro.url.pathname))} />}
+<header class:list={['page-header', { rule, tight, 'no-crumbs': !crumbs }]} data-sc-id={tag('page-header')}>
+  <div class="page-container inner">
+    {crumbs && (
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          {crumbs.map((c, i) => (
+            <li>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+              {i < crumbs.length - 1 && <span aria-hidden="true">/</span>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}{count !== undefined && <span class="count tabular">({count})</span>}</h1>
+    {intro && <p class="intro">{intro}</p>}
+    <slot />
+  </div>
+</header>
+<style>
+  .page-header { padding-block: 2rem 2.5rem; }
+  .page-header.tight { padding-bottom: 0; }
+  .page-header.rule .inner { border-bottom: 1px solid var(--sc-color-border); padding-bottom: 2.5rem; }
+  .inner { display: flex; flex-direction: column; gap: 1.25rem; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font-size: var(--sc-text-meta); text-transform: uppercase; letter-spacing: var(--sc-tracking-label); color: var(--sc-color-muted); }
+  .crumbs li { display: flex; align-items: center; gap: 0.5rem; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--sc-color-text); }
+  .crumbs [aria-current] { color: var(--sc-color-text); }
+  h1 { margin: 0; font-size: var(--sc-text-display); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+  .count { margin-left: 0.15em; vertical-align: super; font-size: 0.32em; font-weight: 500; letter-spacing: 0; }
+  .intro { margin: 0; max-width: 52ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  @media (min-width: 768px) {
+    .page-header { padding-block: 3rem; }
+    .page-header.tight { padding-bottom: 0; }
+    .page-header.no-crumbs { padding-top: 4.125rem; }
+    .intro { font-size: var(--sc-font-size-base); }
+  }
+</style>

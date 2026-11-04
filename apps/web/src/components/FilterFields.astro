@@ -1,0 +1,120 @@
+---
+/*
+ * The filter groups (demo components 34-36), used twice: in the filter drawer and, on the sale at tablet width and
+ * up, in the sidebar. Size and Men/Women are toggle chips, price and discount are radios, colour is a swatch list.
+ */
+import type { Facets } from '@surge/ports';
+import { listingText as T } from '../content/collections.ts';
+import type { ListingState } from '../lib/listing.ts';
+interface Props { facets: Facets; state: ListingState; wide: boolean; prefix: string; flush?: boolean; tag?: (part: string) => string | undefined }
+const { facets, state, wide, prefix, flush = false, tag = () => undefined } = Astro.props;
+// Clothing sizes in wearing order, then the combined sizes, then numbers.
+const order = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+const rank = (v: string) => (order.includes(v) ? order.indexOf(v) : v.includes('/') ? 100 : 200 + (parseFloat(v) || 0));
+const sizes = [...facets.sizes].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+---
+{sizes.length > 0 && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__size`)}>
+    <legend class="label">Size</legend>
+    <input type="hidden" name="size" value={state.size.join(',')} data-multi="size" />
+    <div class="chip-grid four">
+      {sizes.map((s) => <button type="button" class="chip tabular" aria-pressed={state.size.includes(s)} data-toggle="size" value={s}>{s}</button>)}
+    </div>
+  </fieldset>
+)}
+{wide && facets.tags.length > 0 && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__gender`)}>
+    <legend class="label">Men / Women</legend>
+    <input type="hidden" name="gender" value={state.gender.join(',')} data-multi="gender" />
+    <div class="chip-grid two">
+      {T.genders.filter((g) => facets.tags.includes(g.value)).map((g) => (
+        <button type="button" class="chip" aria-pressed={state.gender.includes(g.value)} data-toggle="gender" value={g.value}>{g.label}</button>
+      ))}
+    </div>
+  </fieldset>
+)}
+{wide && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__discount`)}>
+    <legend class="label">Discount</legend>
+    <div class="rows">
+      {T.discounts.map((d) => (
+        <label class="row"><input class="radio" type="radio" name="discount" value={d.value} checked={state.discount === d.value} /><span class="text tabular">{d.label}</span></label>
+      ))}
+    </div>
+  </fieldset>
+)}
+<fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__price`)}>
+  <legend class="label">Price</legend>
+  <div class="rows">
+    {T.priceBands.map((b) => (
+      <label class="row"><input class="radio" type="radio" name="price" value={b.value} checked={state.price === b.value} /><span class="text tabular">{b.label}</span></label>
+    ))}
+  </div>
+</fieldset>
+{facets.colours.length > 0 && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__colour`)}>
+    <legend class="label">Colour</legend>
+    <input type="hidden" name="colour" value={state.colour.join(',')} data-multi="colour" />
+    <div class="rows two">
+      {facets.colours.map((c) => (
+        <label class="row"><input class="sr-only" type="checkbox" data-toggle="colour" value={c.value} checked={state.colour.includes(c.value)} /><span class="dot" style={c.swatch ? `background:${c.swatch}` : ''} /><span class="text name">{c.value}</span></label>
+      ))}
+    </div>
+  </fieldset>
+)}
+{wide && facets.vendors.length > 1 && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__brand`)}>
+    <legend class="label">Brand</legend>
+    <input type="hidden" name="brand" value={state.brand.join(',')} data-multi="brand" />
+    <div class="rows">
+      {facets.vendors.map((v) => (
+        <label class="row"><input class="check" type="checkbox" data-toggle="brand" value={v} checked={state.brand.includes(v)} /><span class="text name">{v}</span></label>
+      ))}
+    </div>
+  </fieldset>
+)}
+<fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__availability`)}>
+  <legend class="label">{T.availability}</legend>
+  <div class="rows">
+    <label class="row"><input class="check" type="checkbox" name="instock" value="1" checked={state.inStock} /><span class="text">{T.inStockOnly}</span></label>
+  </div>
+</fieldset>
+{!wide && (
+  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__offers`)}>
+    <legend class="label">Offers</legend>
+    <div class="rows">
+      <label class="row"><input class="check" type="checkbox" name="sale" value="1" checked={state.sale} /><span class="text">{T.reducedOnly}</span></label>
+    </div>
+  </fieldset>
+)}
+<style>
+  fieldset { margin: 0; min-width: 0; padding: 1.5rem 1.25rem; border: 0; border-bottom: 1px solid var(--sc-color-border); }
+  fieldset.flush { padding-inline: 0; }
+  fieldset:last-child { border-bottom: 0; }
+  legend { float: left; width: 100%; margin-bottom: 1rem; padding: 0; }
+  .chip-grid, .rows { clear: both; display: grid; }
+  .chip-grid { gap: 0.375rem; }
+  .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .two { grid-template-columns: 1fr; }
+  .chip-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chip { height: 2.25rem; min-width: 0; padding: 0 0.25rem; border: 1px solid var(--sc-color-border); background: var(--sc-color-surface); font-size: var(--sc-font-size-xs); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+  .chip-grid.two .chip { padding: 0 0.75rem; }
+  .chip:hover { border-color: var(--sc-color-text); }
+  .chip[aria-pressed='true'] { border-color: var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .rows.two { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  .row { position: relative; display: flex; min-height: 2.5rem; min-width: 0; cursor: pointer; align-items: center; gap: 0.75rem; font-size: var(--sc-font-size-sm); }
+  .text { color: var(--sc-color-ink-soft); transition: color 0.15s; }
+  .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row:hover .text { color: var(--sc-color-text); }
+  .radio, .check { appearance: none; display: grid; flex: none; place-items: center; width: 1rem; height: 1rem; margin: 0; border: 1px solid var(--sc-color-border-strong); border-radius: 0; background: var(--sc-color-surface); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+  .radio { border-radius: 50%; }
+  .row:hover .radio, .row:hover .check, .radio:checked, .check:checked { border-color: var(--sc-color-text); }
+  .radio:checked::after { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--sc-color-text); }
+  .check:checked { background: var(--sc-color-text); }
+  .check:checked::after { content: ''; width: 0.5rem; height: 0.25rem; margin-top: -0.0625rem; border-left: 2px solid var(--sc-color-on-dark); border-bottom: 2px solid var(--sc-color-on-dark); transform: rotate(-45deg); }
+  .radio:focus-visible, .check:focus-visible { outline: 2px solid var(--sc-color-text); outline-offset: 2px; }
+  .dot { width: 18px; height: 18px; flex: none; border-radius: 999px; box-shadow: 0 0 0 1px rgb(0 0 0 / 15%); margin-left: 2px; margin-right: 2px; transition: box-shadow 0.15s; }
+  input:checked + .dot { box-shadow: 0 0 0 2px var(--sc-color-surface), 0 0 0 4px var(--sc-color-text); }
+  input:focus-visible + .dot { outline: 2px solid var(--sc-color-text); outline-offset: 5px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

@@ -1,0 +1,45 @@
+# The shared, self-hosted Umami analytics (one instance serves every site). Local only; ports on 127.0.0.1.
+#   1. node scripts/make-env.mjs --add-missing       (once: UMAMI_* secrets in the template's .env)
+#   2. docker compose --env-file .env -f infra/analytics/compose.yaml up -d
+#   3. node scripts/analytics.mjs setup              (replaces Umami's default admin password)
+#   4. node scripts/analytics.mjs add-site <site-id> (prints the ANALYTICS_* lines for that site's .env)
+# Umami UI: http://127.0.0.1:4500. No telemetry, no update checks; cookieless tracking.
+name: surge-analytics
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?run node scripts/make-env.mjs --add-missing}
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    # No host port: only Umami reaches this database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  umami:
+    image: umamisoftware/umami:3.4.0@sha256:89b79efaffb7bff1f7137963f1edc31e543894b4a4a63a6f2c6cf59cc8f8fd4c
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD}@db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?run node scripts/make-env.mjs --add-missing}
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    ports:
+      - "127.0.0.1:${UMAMI_PORT:-4500}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/heartbeat >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  umami-db:

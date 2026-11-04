@@ -1,0 +1,16 @@
+---
+/* "Need help?" card. */
+import { help } from '../content/info-pages.ts';
+interface Props { tag?: (part: string) => string | undefined }
+const { tag = () => undefined } = Astro.props;
+---
+<aside class="help" data-sc-id={tag('help-aside')}>
+  <p class="label">{help.heading}</p>
+  <p class="body">{help.body}</p>
+  <a class="link-line" href={help.link.href} data-sc-id={tag('help-aside__link')}>{help.link.label}</a>
+</aside>
+<style>
+  .help { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--sc-color-border); padding: 1.25rem; font-size: var(--sc-font-size-sm); }
+  p { margin: 0; }
+  .body { color: var(--sc-color-muted); }
+</style>

@@ -1,0 +1,89 @@
+---
+/*
+ * Product photos. Desktop: a 2-column grid of all photos. Mobile: swipe sideways (CSS scroll-snap, no library)
+ * with a "1 / 2" counter. Clicking a photo opens it in full view (@surge/ui lightbox: a native dialog, swipe or
+ * arrow keys between photos, Esc or a click outside to close). Colour choice does not change the photos (photos are per product in the data).
+ * TODO: per-colour photos once the ERP/CMS supplies them (then the BuyBox can emit a colour-changed event).
+ */
+import type { ProductImage } from '@surge/ports';
+import { imageAlt } from '../../lib/alt.ts';
+import Icon from '../Icon.astro';
+interface Props { images: ProductImage[]; title: string; soldOut?: boolean; tag?: (part: string) => string | undefined }
+const { images, title, soldOut = false, tag = () => undefined } = Astro.props;
+---
+<div class="gallery" data-gallery data-lightbox data-sc-id={tag('product-gallery')} role="region" aria-roledescription="carousel" aria-label="Product images">
+  <div class="track" data-track tabindex="0">
+    {images.map((img, i) => (
+      <figure class:list={['slide', { 'sold-out': soldOut, lead: i === 0 && images.length % 2 === 1 }]} data-sc-id={tag(`product-gallery__image-${i + 1}`)}>
+        <button type="button" class="zoom" data-lightbox-open={i} aria-label={`Open photo ${i + 1} of ${images.length} in full view`} data-sc-id={tag(`product-gallery__open-${i + 1}`)}>
+          <img src={img.url} alt={imageAlt(img, { title }, i)} width="720" height="960" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
+        </button>
+      </figure>
+    ))}
+  </div>
+  {images.length > 1 && <p class="counter tabular" aria-live="polite"><span data-current>1</span> / {images.length}</p>}
+  <dialog class="lightbox" data-lightbox-dialog aria-label={`${title}: photos`} data-sc-id={tag('product-lightbox')}>
+    <div class="lb-track" data-lightbox-track>
+      {images.map((img, i) => (
+        <figure class="lb-slide"><img src={img.url} alt={imageAlt(img, { title }, i)} loading="lazy" decoding="async" /></figure>
+      ))}
+    </div>
+    <button type="button" class="lb-button lb-close" data-lightbox-close aria-label="Close full view" autofocus data-sc-id={tag('product-lightbox__close')}><Icon name="x" size={22} /></button>
+    {images.length > 1 && (
+      <>
+        <button type="button" class="lb-button lb-prev" data-lightbox-prev aria-label="Previous photo" data-sc-id={tag('product-lightbox__previous')}><Icon name="chevron-left" size={24} /></button>
+        <button type="button" class="lb-button lb-next" data-lightbox-next aria-label="Next photo" data-sc-id={tag('product-lightbox__next')}><Icon name="chevron-right" size={24} /></button>
+        <p class="lb-counter tabular" aria-live="polite"><span data-lightbox-current>1</span> / {images.length}</p>
+      </>
+    )}
+  </dialog>
+</div>
+<style>
+  .gallery { position: relative; min-width: 0; }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; aspect-ratio: var(--sc-product-image-ratio); background: var(--sc-color-sand); }
+  .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .zoom { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .zoom:focus-visible { outline-offset: -3px; }
+
+  /* Full view: the whole screen, photos side by side to swipe, controls over them. The page behind shows through,
+     frosted (a light tint and a blur on the backdrop). */
+  .lightbox { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--sc-color-text); }
+  .lightbox::backdrop { background: rgb(255 255 255 / 55%); -webkit-backdrop-filter: blur(18px) saturate(120%); backdrop-filter: blur(18px) saturate(120%); }
+  .lightbox[open] { animation: lb-in var(--sc-duration-slow) var(--sc-ease); }
+  @keyframes lb-in { from { opacity: 0; } }
+  .lb-track { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+  .lb-track::-webkit-scrollbar { display: none; }
+  .lb-slide { flex: 0 0 100%; display: grid; place-items: center; margin: 0; padding: 3.5rem 1rem; scroll-snap-align: start; cursor: zoom-out; }
+  .lb-slide img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 7rem); object-fit: contain; cursor: default; } /* 7rem: the slide's top and bottom padding */
+  .lb-button { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: rgb(255 255 255 / 90%); color: var(--sc-color-text); cursor: pointer; }
+  .lb-button:hover { background: var(--sc-color-sand); }
+  .lb-close { top: 0.75rem; right: 0.75rem; }
+  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); }
+  .lb-prev:active, .lb-next:active { transform: translateY(-50%) scale(0.98); }
+  .lb-prev { left: 0.75rem; }
+  .lb-next { right: 0.75rem; }
+  .lb-counter { position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0; padding: 0.25rem 0.625rem; background: rgb(255 255 255 / 90%); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; }
+  :global(html:has(.lightbox[open])) { overflow: hidden; }
+  .sold-out img { filter: grayscale(1); opacity: 0.6; }
+  .counter { position: absolute; right: 0.75rem; bottom: 0.75rem; margin: 0; padding: 0.25rem 0.625rem; background: rgb(255 255 255 / 90%); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; }
+  @media (min-width: 768px) {
+    .track { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; overflow: visible; }
+    .slide { flex: none; }
+    .slide.lead { grid-column: span 2; aspect-ratio: 4 / 4.6; }
+    .counter { display: none; }
+  }
+</style>
+<script>
+  import { initLightboxes } from '@surge/ui/features/lightbox/lightbox.browser.ts';
+  initLightboxes();
+  for (const g of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const track = g.querySelector<HTMLElement>('[data-track]');
+    const out = g.querySelector<HTMLElement>('[data-current]');
+    if (!track || !out) continue;
+    track.addEventListener('scroll', () => {
+      out.textContent = String(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1);
+    }, { passive: true });
+  }
+</script>

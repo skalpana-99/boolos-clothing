@@ -1,0 +1,37 @@
+---
+/**
+ * The cart drawer's inside for the shopper's current cart, from the ports layer. Same-origin POST only; the drawer
+ * swaps it in after every change. Totals and deal savings come from the server, never the browser.
+ */
+import CartDrawerContent from '../../../components/cart/CartDrawerContent.astro';
+import { sameOrigin } from '@surge/ui/features/add-to-cart/add-to-cart.server.ts';
+import type { Cart } from '@surge/ports';
+import { shop } from '../../../lib/shop.ts';
+import { shopper } from '../../../lib/session.ts';
+import { tagger } from '../../../lib/dev-tags.ts';
+
+// A fragment, not a page: no doctype, head or injected styles (the layout already carries the drawer's styles).
+export const partial = true;
+
+const headers = { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' };
+if (Astro.request.method !== 'POST') return new Response('Method not allowed.', { status: 405, headers: { ...headers, Allow: 'POST' } });
+if (!sameOrigin(Astro.request)) return new Response('Request refused.', { status: 403, headers });
+let cart: Cart;
+try {
+  cart = await shop().getCart(shopper(Astro.cookies));
+} catch {
+  return new Response('Cart unavailable.', { status: 503, headers });
+}
+// The no-JavaScript forms inside come back to the page the shopper is on (same-site paths only).
+const ref = Astro.request.headers.get('referer');
+let back = '/cart';
+try {
+  const u = ref ? new URL(ref) : null;
+  if (u && u.origin === Astro.url.origin) back = u.pathname;
+} catch {
+  /* keep /cart */
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+---
+<CartDrawerContent cart={cart} tag={tagger(Astro.cookies, '/cart-drawer')} back={back} />

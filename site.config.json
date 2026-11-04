@@ -1,0 +1,88 @@
+{
+  "$comment": "foundationVersion and template are kept so the site can join a planned central system later.",
+  "id": "comfort-outlet",
+  "displayName": "Comfort Outlet",
+  "status": "draft",
+  "foundationVersion": "0.1.0",
+  "template": "standard",
+  "locale": {
+    "country": "LK",
+    "currency": "LKR",
+    "language": "en",
+    "timeZone": "Asia/Colombo",
+    "moneyFormat": "LKR {{amount_no_decimals}}"
+  },
+  "look": {
+    "brandKit": "comfort-outlet",
+    "devTagPrefix": ""
+  },
+  "contact": {
+    "supportEmail": null,
+    "supportPhone": "+94 77 287 2626"
+  },
+  "commerce": {
+    "guestCheckout": true,
+    "signIn": "password",
+    "payLater": false,
+    "fulfilment": [
+      "delivery"
+    ],
+    "orderPrefix": "CO"
+  },
+  "erp": {
+    "merchant": "comfort-outlet",
+    "channel": "comfort-outlet-web"
+  },
+  "environments": {
+    "demo": {
+      "preset": "demo",
+      "webOrigin": "",
+      "adapter": "mock",
+      "presetVersion": 1,
+      "services": [
+        "web",
+        "cms",
+        "db"
+      ]
+    },
+    "staging": {
+      "preset": "staging",
+      "webOrigin": "",
+      "adapter": "storefront",
+      "presetVersion": 2,
+      "services": [
+        "web",
+        "cms",
+        "db"
+      ]
+    },
+    "live": {
+      "preset": "live",
+      "webOrigin": "",
+      "adapter": "storefront",
+      "presetVersion": 2,
+      "services": [
+        "web",
+        "cms",
+        "db"
+      ]
+    }
+  },
+  "secrets": [
+    "SESSION_SECRET",
+    "PORTS_SECRET",
+    "CMS_REFRESH_SECRET",
+    "STATS_TOKEN",
+    "DEV_TAG_SECRET",
+    "APP_KEYS",
+    "API_TOKEN_SALT",
+    "ADMIN_JWT_SECRET",
+    "TRANSFER_TOKEN_SALT",
+    "JWT_SECRET",
+    "ENCRYPTION_KEY",
+    "DATABASE_PASSWORD",
+    "ERP_API_KEY",
+    "ERP_API_SECRET",
+    "ERP_STOREFRONT_KEYS"
+  ]
+}

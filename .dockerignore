@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.astro
+**/.cache
+**/.tmp
+**/build
+**/*.log
+.git
+.env
+.env.*
+!.env.example
+reference
+docs
+sites
+apps/cms/public/uploads/*
+!apps/cms/public/uploads/.gitkeep

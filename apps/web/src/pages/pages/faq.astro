@@ -1,0 +1,36 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Accordion from '../../components/Accordion.astro';
+import HelpAside from '../../components/HelpAside.astro';
+import { faq, homeCrumb } from '../../content/info-pages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { faqLd, ld } from '../../lib/schema.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+---
+<Shop title={faq.seo.title} description={faq.seo.description}>
+  <script type="application/ld+json" set:html={ld(faqLd(faq.groups.flatMap((g) => g.items)))} />
+  <PageHeader title={faq.title} intro={faq.intro} crumbs={[homeCrumb, { label: 'FAQ' }]} rule tag={tag} />
+  <div class="page-container layout">
+    <div class="groups">
+      {faq.groups.map((g, gi) => (
+        <section data-sc-id={tag(`faq__group-${gi + 1}`)}>
+          <h2>{g.heading}</h2>
+          <Accordion items={g.items} name={`faq__group-${gi + 1}-items`} tag={tag} />
+        </section>
+      ))}
+    </div>
+    <div class="aside"><HelpAside tag={tag} /></div>
+  </div>
+</Shop>
+<style>
+  .layout { display: grid; gap: 2.5rem; padding-block: 2.5rem 5rem; }
+  .groups { display: flex; flex-direction: column; gap: 3rem; max-width: 40rem; }
+  h2 { margin: 0 0 1rem; font-size: 1.375rem; font-weight: 500; letter-spacing: var(--sc-tracking-title); }
+  @media (min-width: 768px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; padding-block: 0.75rem 6rem; }
+    .groups { padding-top: 3.375rem; }
+    .aside { align-self: start; }
+  }
+</style>

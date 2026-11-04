@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_blocks_product_grid",
+  "info": {
+    "displayName": "Product grid",
+    "description": "Products from the shop. \"collection\" is the collection handle (for example new-in); leave empty for all products."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "collection": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "limit": {
+      "type": "integer",
+      "min": 1,
+      "max": 48,
+      "default": 8
+    }
+  }
+}

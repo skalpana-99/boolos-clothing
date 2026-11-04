@@ -1,0 +1,46 @@
+---
+import Shop from '../layouts/Shop.astro';
+import ListingPage from '../components/ListingPage.astro';
+import { activeCount, readListing, toQuery } from '../lib/listing.ts';
+import { shop } from '../lib/shop.ts';
+import { tagger } from '../lib/dev-tags.ts';
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const state = readListing(Astro.url);
+const [deals, result] = await Promise.all([shop().getDeals(), q ? shop().browse(toQuery(state, { q })) : Promise.resolve(null)]);
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Search' }];
+const buttons = [
+  { label: 'Shop the sale', href: '/collections/sale' },
+  { label: 'Innerwear Deals', href: '/pages/innerwear-deals' },
+];
+---
+<Shop title={q ? `Search: ${q}` : 'Search'} noindex>
+  {/* Words that match nothing get the no-results page; filters that match nothing keep the listing (its empty message). */}
+  {result && (result.total > 0 || activeCount(state) > 0) ? (
+    <ListingPage path="/search" title={`“${q}”`} crumbs={crumbs} result={result} state={state} deals={deals} defaultSort="newest" wideFilters keep={{ q }} tag={tag} />
+  ) : (
+    <div class="page-container search-page" data-sc-id={tag('search')}>
+      <p class="label muted">Search</p>
+      <h1>{q ? <>No results for “{q}”.</> : 'What are you looking for?'}</h1>
+      <p class="muted">{q ? 'Check the spelling or try a simpler word, like vest, socks, trunk or XYXX.' : 'Search by product name, brand or category.'}</p>
+      <form action="/search" method="get" role="search" class="search-form" data-sc-id={tag('search__form')}>
+        <label class="sr-only" for="search-page-q">Search products</label>
+        <input id="search-page-q" name="q" type="search" value={q} placeholder="Search vests, socks, XYXX…" />
+        <button class="sc-button" type="submit">Search</button>
+      </form>
+      <div class="buttons">{buttons.map((b) => <a class="sc-button sc-button--ghost" href={b.href}>{b.label}</a>)}</div>
+    </div>
+  )}
+</Shop>
+
+<style>
+  .search-page { max-width: 42rem; margin-inline: auto; padding-block: 4rem 6rem; text-align: center; }
+  h1 { font-size: var(--sc-text-h2); letter-spacing: -0.035em; }
+  .muted { color: var(--sc-color-muted); }
+  .search-form { display: flex; gap: 0.5rem; margin: 2rem 0 1.5rem; }
+  .search-form input { flex: 1; height: 3rem; padding: 0 1rem; border: 1px solid var(--sc-color-border-strong); font: inherit; }
+  .search-form input:focus { border-color: var(--sc-color-text); outline: none; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

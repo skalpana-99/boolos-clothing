@@ -1,0 +1,73 @@
+---
+/**
+ * One basket line: photo or placeholder, title, chosen options, quantity, unit price and Remove. Removal goes to the
+ * site's same-origin route (or a handler the cart drawer supplies) and is only shown as done once confirmed. Fires a
+ * bubbling `cartitemremoved` event. From the SC-component library; brand tokens only. (Layout widths are fixed: CSS
+ * cannot use tokens in media or container queries.)
+ */
+import type { CartItemProps as Props } from '../../features/cart-item/cart-item.types.ts';
+const { item, endpoint = '/api/cart/remove', disabled = false, managed = false, devTag } = Astro.props;
+const statusId = `cart-item-${encodeURIComponent(item.id)}-remove-status`;
+---
+<article class="sc-cart-item" data-cart-item data-item-id={item.id} data-endpoint={endpoint}
+  data-disabled={String(disabled)} data-managed={String(managed)} data-state="idle" data-sc-id={devTag?.('cart-item')}>
+  <div class="item-image">
+    {item.image ? <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} decoding="async" />
+      : <div class="image-placeholder" role="img" aria-label={`Image unavailable for ${item.title}`}><span>Image unavailable</span></div>}
+  </div>
+  <div class="item-details">
+    <h3 data-sc-id={devTag?.('cart-item__title')}>{item.title}</h3>
+    {item.options.length > 0 && <dl class="item-options">
+      {item.options.map((option) => <div><dt>{option.name}:</dt><dd>{option.value}</dd></div>)}
+    </dl>}
+    <p class="item-quantity" data-sc-id={devTag?.('cart-item__quantity')}>Quantity <span>{item.quantity}</span></p>
+  </div>
+  <div class="item-actions">
+    <p class="item-price" data-sc-id={devTag?.('cart-item__price')}><span class="price-label">Unit price</span><span>{item.unitPrice}</span></p>
+    <button type="button" data-remove-cart-item aria-label={`Remove ${item.title}`} aria-describedby={statusId} disabled data-sc-id={devTag?.('cart-item__remove')}>Remove</button>
+  </div>
+  <p class="item-status" id={statusId} role="status" aria-label="Item removal status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="item-status">Enable JavaScript to remove this item.</p></noscript>
+</article>
+<script>
+  import { initCartItems } from '../../features/cart-item/cart-item.browser.ts';
+  initCartItems();
+</script>
+<style>
+  .sc-cart-item { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; gap: 0 var(--sc-space-6); padding: var(--sc-space-6) 0; border-bottom: 1px solid var(--sc-color-border); }
+  .item-image { grid-row: 1 / span 2; aspect-ratio: var(--sc-product-image-ratio); overflow: hidden; border-radius: var(--sc-radius-small); background: var(--sc-color-surface); border: 1px solid var(--sc-color-border); }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .image-placeholder { display: grid; place-items: center; height: 100%; padding: var(--sc-space-3); text-align: center; color: var(--sc-color-muted); font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height); }
+  h3 { max-width: 44ch; margin: 0 0 var(--sc-space-3); font-size: var(--sc-font-size-base); font-weight: 600; line-height: var(--sc-line-height); overflow-wrap: anywhere; }
+  .item-options { margin: 0; color: var(--sc-color-muted); font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height); }
+  .item-options > div { display: flex; flex-wrap: wrap; column-gap: var(--sc-space-1); }
+  dt, dd { margin: 0; overflow-wrap: anywhere; }
+  .item-quantity { margin: var(--sc-space-3) 0 0; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height); }
+  .item-quantity span { margin-left: var(--sc-space-2); }
+  .item-actions { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: var(--sc-space-3); }
+  .item-price { display: flex; flex-direction: column; gap: var(--sc-space-1); margin: 0; font-size: var(--sc-font-size-sm); font-weight: 600; line-height: var(--sc-line-height); white-space: nowrap; }
+  .price-label { color: var(--sc-color-muted); font-size: var(--sc-font-size-xs); font-weight: 400; text-align: right; }
+  button { min-height: 44px; padding: var(--sc-space-2) 0 var(--sc-space-2) var(--sc-space-3); border: 0; border-radius: 0; background: transparent; color: var(--sc-color-text); font: inherit; font-size: var(--sc-font-size-xs); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  button:hover:not(:disabled) { color: var(--sc-color-accent); }
+  button:focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 3px; }
+  button:disabled { color: var(--sc-color-disabled); cursor: not-allowed; }
+  .item-status { grid-column: 2 / -1; margin: var(--sc-space-3) 0 0; color: var(--sc-color-muted); font-size: var(--sc-font-size-xs); line-height: var(--sc-line-height); }
+  .item-status:empty { display: none; }
+  [data-state="error"] .item-status, [data-state="uncertain"] .item-status { color: var(--sc-color-error); }
+  @media (max-width: 47.99rem) {
+    .sc-cart-item { grid-template-columns: 5rem minmax(0, 1fr); column-gap: var(--sc-space-4); padding: var(--sc-space-6) 0; }
+    .item-actions { grid-column: 2; flex-direction: row; align-items: flex-end; gap: var(--sc-space-3); margin-top: var(--sc-space-4); }
+    .price-label { text-align: left; }
+    .item-price { white-space: normal; }
+    .item-price > span:last-child { white-space: nowrap; }
+    .item-image { grid-row: 1 / span 3; align-self: start; }
+  }
+  @container (max-width: 33.75rem) {
+    .sc-cart-item { grid-template-columns: 5rem minmax(0, 1fr); column-gap: var(--sc-space-4); padding: var(--sc-space-6) 0; }
+    .item-actions { grid-column: 2; flex-direction: row; align-items: flex-end; gap: var(--sc-space-3); margin-top: var(--sc-space-4); }
+    .price-label { text-align: left; }
+    .item-price { white-space: normal; }
+    .item-price > span:last-child { white-space: nowrap; }
+    .item-image { grid-row: 1 / span 3; align-self: start; }
+  }
+</style>

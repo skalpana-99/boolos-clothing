@@ -1,0 +1,64 @@
+---
+import { shop } from '../../lib/shop.ts';
+
+/*
+ * The fake "hosted payment page" (mock adapter only). A tester chooses Pay or Decline. The page then
+ * sends a signed notice to the mock gateway, as PAYable does to the ERP, and returns the shopper to
+ * the shop. No card details are asked for.
+ */
+const mock = shop().mock;
+if (!mock) return new Response('Not found', { status: 404 });
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const ref = String(f.get('ref') ?? '');
+  const cv = String(f.get('cv') ?? '');
+  const outcome = f.get('outcome') === 'paid' ? 'paid' : 'declined';
+  const info = mock.gateway.describe(ref, cv);
+  if (!info) return new Response('Unknown or altered payment', { status: 400 });
+  const notice = mock.gateway.makeNotice(ref, outcome);
+  if (notice) mock.gateway.receive(notice);
+  return Astro.redirect(info.returnUrl, 303);
+}
+
+const ref = Astro.url.searchParams.get('ref') ?? '';
+const cv = Astro.url.searchParams.get('cv') ?? '';
+const info = mock.gateway.describe(ref, cv);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Mock payment page</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #eef1f5; margin: 0; display: grid; place-items: center; min-height: 100vh; }
+      .box { background: #fff; padding: 2rem; border-radius: 12px; max-width: 26rem; width: calc(100% - 2rem); box-shadow: 0 4px 24px rgb(0 0 0 / .08); }
+      .warn { background: #fff4d6; border: 1px dashed #b07a00; padding: .6rem .8rem; border-radius: 8px; font-size: .9rem; }
+      .amount { font-size: 2rem; font-weight: 700; margin: 1rem 0; }
+      button { font: inherit; min-height: 46px; width: 100%; border-radius: 8px; border: 1px solid #234; cursor: pointer; margin-top: .6rem; }
+      .pay { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+      .decline { background: #fff; }
+    </style>
+  </head>
+  <body>
+    <main class="box">
+      <p class="warn">Mock payment gateway (PAYable stand-in). Test use only. No real money moves.</p>
+      {info ? (
+        <>
+          <p>{info.description}</p>
+          <p class="amount">{info.currency} {info.amount}</p>
+          <form method="post">
+            <input type="hidden" name="ref" value={ref} />
+            <input type="hidden" name="cv" value={cv} />
+            <button class="pay" name="outcome" value="paid" data-testid="mock-pay">Pay</button>
+            <button class="decline" name="outcome" value="declined" data-testid="mock-decline">Decline</button>
+          </form>
+        </>
+      ) : (
+        <p>This payment link is not valid.</p>
+      )}
+    </main>
+  </body>
+</html>

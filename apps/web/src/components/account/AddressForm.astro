@@ -1,0 +1,70 @@
+---
+/*
+ * Add or edit a saved address (/account/addresses). Same fields as checkout's delivery step plus an optional label.
+ * A plain form POST (works without JavaScript); the server checks every field and answers with inline errors.
+ */
+import Field from '../Field.astro';
+import Icon from '../Icon.astro';
+import { account } from '../../content/account.ts';
+import { districts } from '../../content/cart.ts';
+import type { AddressErrors, AddressValues } from '../../lib/account.ts';
+
+interface Props { values: AddressValues; errors?: AddressErrors; tag?: (part: string) => string | undefined; editing?: boolean }
+const { values, errors = {}, tag = () => undefined, editing = false } = Astro.props;
+const copy = account.addresses;
+const t = (part: string) => `address-form__${part}`;
+---
+<form method="post" action="/account/addresses" class="address-form" novalidate data-sc-id={tag('address-form')}>
+  <h2 class="label">{editing ? copy.editTitle : copy.add}</h2>
+  <input type="hidden" name="action" value="save" />
+  {values.id && <input type="hidden" name="id" value={values.id} />}
+  <div class="grid">
+    <Field name="label" label={copy.label} hint={copy.labelHint} value={values.label} error={errors.label} tag={tag} tagName={t('label')} />
+    <Field name="name" label={copy.name} value={values.name} autocomplete="name" required error={errors.name} tag={tag} tagName={t('name')} />
+    <Field name="phone" label={copy.phone} type="tel" value={values.phone} placeholder={copy.phonePlaceholder} autocomplete="tel" inputmode="tel" required error={errors.phone} tag={tag} tagName={t('phone')} />
+    <Field name="line1" label={copy.street} value={values.line1} autocomplete="address-line1" required wide error={errors.line1} tag={tag} tagName={t('line1')} />
+    <Field name="line2" label={copy.line2} value={values.line2} autocomplete="address-line2" wide error={errors.line2} tag={tag} tagName={t('line2')} />
+    <Field name="city" label={copy.city} value={values.city} autocomplete="address-level2" required error={errors.city} tag={tag} tagName={t('city')} />
+    <div class="field">
+      <label for="f-district">{copy.district}</label>
+      <div class="select">
+        <select id="f-district" name="district" required aria-invalid={errors.district ? 'true' : undefined} aria-describedby={errors.district ? 'f-district-e' : undefined} class:list={{ bad: !!errors.district }} data-sc-id={tag(t('district'))}>
+          <option value="" selected={!values.district}>{copy.districtPlaceholder}</option>
+          {districts.map((d) => <option value={d} selected={values.district === d}>{d}</option>)}
+        </select>
+        <Icon name="chevron-down" size={16} class="chev" />
+      </div>
+      {errors.district && <p class="err" id="f-district-e">{errors.district}</p>}
+    </div>
+  </div>
+  {!(editing && values.makeDefault) && (
+    <label class="check" data-sc-id={tag(t('default'))}>
+      <input type="checkbox" name="makeDefault" value="1" checked={values.makeDefault} />
+      <span>{copy.makeDefaultField}</span>
+    </label>
+  )}
+  <div class="actions">
+    <button type="submit" class="form-submit" data-pending={copy.pending} data-sc-id={tag(t('submit'))}>{copy.submit}</button>
+    {editing && <a class="link-line" href="/account/addresses" data-sc-id={tag(t('cancel'))}>{copy.cancel}</a>}
+  </div>
+</form>
+<style>
+  .address-form { display: flex; flex-direction: column; gap: 1.25rem; }
+  h2 { margin: 0; }
+  .grid { display: grid; gap: 1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.375rem; }
+  .field label { font-size: var(--sc-font-size-xs); font-weight: 500; }
+  .select { position: relative; }
+  .select select { width: 100%; height: 3rem; padding: 0 2.75rem 0 1rem; border: 1px solid var(--sc-color-border-strong); border-radius: 0; background: var(--sc-color-bg); font: inherit; font-size: var(--sc-font-size-base); color: var(--sc-color-text); appearance: none; cursor: pointer; outline: none; transition: border-color 0.2s; }
+  .select select:hover, .select select:focus { border-color: var(--sc-color-text); }
+  .select select.bad { border-color: var(--sc-color-low); }
+  .select :global(.chev) { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .err { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-low); }
+  .check { display: flex; align-items: center; gap: 0.625rem; font-size: var(--sc-font-size-sm); cursor: pointer; }
+  .check input { width: 1rem; height: 1rem; margin: 0; border-radius: 0; accent-color: var(--sc-color-text); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid > :global(.wide) { grid-column: 1 / -1; }
+  }
+</style>

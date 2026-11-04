@@ -1,0 +1,38 @@
+---
+/** Site header: logo or name, main links, account and basket. */
+interface Props {
+  siteName: string;
+  logoUrl?: string | null;
+  links: { label: string; href: string }[];
+  cartCount: number;
+  showAccount?: boolean;
+}
+const { siteName, logoUrl, links, cartCount, showAccount = false } = Astro.props;
+---
+<header class="sc-header">
+  <div class="sc-container sc-header__inner">
+    <a class="sc-header__brand" href="/">
+      {logoUrl ? <img src={logoUrl} alt={siteName} height="36" /> : <span>{siteName}</span>}
+    </a>
+    <nav aria-label="Main">
+      <ul class="sc-header__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="sc-header__actions">
+      {showAccount && <a href="/account">Account</a>}
+      <a href="/cart" class="sc-header__cart" data-testid="cart-link">
+        Basket <span class="sc-badge" aria-label={`${cartCount} items`}>{cartCount}</span>
+      </a>
+    </div>
+  </div>
+</header>
+<style>
+  .sc-header { background: var(--sc-color-surface); border-bottom: 1px solid var(--sc-color-border); }
+  .sc-header__inner { display: flex; align-items: center; gap: var(--sc-space-6); min-height: 4rem; flex-wrap: wrap; }
+  .sc-header__brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+  .sc-header__links { display: flex; gap: var(--sc-space-4); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  .sc-header__links a, .sc-header__actions a { text-decoration: none; }
+  .sc-header__links a:hover, .sc-header__actions a:hover { text-decoration: underline; }
+  .sc-header__actions { margin-left: auto; display: flex; gap: var(--sc-space-4); align-items: center; }
+</style>

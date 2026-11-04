@@ -1,0 +1,103 @@
+---
+/*
+ * Email confirmation (DN-15): /account/verify?token=… is the link we email at sign-up and after an email change.
+ * Only the account's owner can confirm (the ports check the token: single use, 24 hours, for the address it was sent
+ * to): a browser already signed in to the account confirms on opening the link; any other browser is asked for the
+ * account's password, which also signs it in. So someone who signed up with another person's email can't get it
+ * confirmed by that person clicking the link ("Forgot password" is their way in). The token is never logged or put in
+ * a URL we make; when the password is asked for it travels in the form body. The page sends no referrer to other
+ * sites (same-origin keeps the Origin header for the CSRF check).
+ * A link already used (some mail scanners open links first) still shows "confirmed" to a signed-in owner whose email is
+ * confirmed; anyone else gets the "run out or used" message.
+ */
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { site } from '../../lib/site.ts';
+import { field, fromThisSite, passwordAccounts } from '../../lib/account.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+if (!passwordAccounts()) return redirect('/account');
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const copy = account.verify;
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+let token = Astro.url.searchParams.get('token') ?? '';
+let password: string | undefined;
+let state: 'done' | 'dead' | 'missing' | 'password' | 'error' = 'missing';
+let error: string | null = null;
+let passwordError: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  token = field(f, 'token', 64);
+  password = field(f, 'password', 1000, false);
+  if (!password) {
+    state = 'password';
+    passwordError = account.errors.password;
+  }
+}
+
+if (token && state !== 'password') {
+  if (!TOKEN.test(token)) state = 'dead';
+  else {
+    try {
+      await shop().verifyEmail(ctx, { token, ...(password ? { password } : {}) });
+      state = 'done';
+    } catch (err) {
+      const reason = reasonOf(err);
+      if (reason === 'forbidden') state = 'password'; // not this account's browser: ask for its password
+      else if (reason === 'login_invalid') {
+        state = 'password';
+        passwordError = (err as Error).message;
+      } else if (reason === 'too_many_tries') {
+        state = 'password';
+        error = (err as Error).message;
+      } else if (reason === 'token_invalid' || reason === 'invalid_input') {
+        const me = await shop().getCustomer(ctx).catch(() => null);
+        state = me?.emailVerified ? 'done' : 'dead';
+      } else {
+        state = 'error';
+        error = messageFor(reason);
+      }
+    }
+  }
+}
+---
+<Shop title={copy.seo.title} description={copy.seo.description} noindex>
+  <meta slot="head" name="referrer" content="same-origin" /><!-- no referrer (with the token) to other sites -->
+  <PageHeader title={copy.title} intro={state === 'password' ? copy.passwordIntro : undefined} tag={tag} />
+  <section class="page-container body" data-sc-id={tag('verify')}>
+    {state === 'done' && <Notice name="verify__done" tag={tag}>{copy.done}</Notice>}
+    {state === 'dead' && <Notice tone="error" name="verify__dead-link" tag={tag}>{copy.dead}</Notice>}
+    {state === 'missing' && <Notice name="verify__missing" tag={tag}>{copy.missing}</Notice>}
+    {state === 'error' && <Notice tone="error" name="verify__error" tag={tag}>{error}</Notice>}
+    {state === 'password' && (
+      <form method="post" action="/account/verify" class="form-stack" novalidate data-sc-id={tag('verify-form')}>
+        {error && <Notice tone="error" name="verify-form__error" tag={tag}>{error}</Notice>}
+        <input type="hidden" name="token" value={token} />
+        <Field name="password" label={copy.password} type="password" required autocomplete="current-password" error={passwordError ?? undefined} tag={tag} tagName="verify-form__password" />
+        <button type="submit" class="form-submit" data-pending={copy.confirming} data-sc-id={tag('verify-form__submit')}>{copy.confirm}</button>
+        <a class="link-line" href={account.signin.forgot.href} data-sc-id={tag('verify-form__forgot')}>{account.signin.forgot.label}</a>
+      </form>
+    )}
+    {state !== 'password' && <a class="link-line back" href={copy.back.href} data-sc-id={tag('verify__account')}>{copy.back.label}</a>}
+  </section>
+  <PendingSubmit />
+</Shop>
+<style>
+  .body { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 5rem; max-width: 40rem; }
+  .back { align-self: flex-start; }
+  form .link-line { align-self: flex-start; }
+</style>

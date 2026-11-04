@@ -1,0 +1,83 @@
+---
+import '@surge/ui/styles/base.css';
+import '../styles/site.css';
+import AnnouncementBar from '../components/AnnouncementBar.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CartDrawer from '../components/cart/CartDrawer.astro';
+import GaTag from '../components/GaTag.astro';
+import { announcement } from '../content/shell.ts';
+import { site } from '../lib/site.ts';
+import { shop } from '../lib/shop.ts';
+import { shopper } from '../lib/session.ts';
+import { env } from '../lib/env.ts';
+import { devTagsOn, tagger } from '../lib/dev-tags.ts';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const cfg = site();
+const { title, description, noindex = env.appEnv !== 'live' } = Astro.props;
+
+// Brand kit: the site's look (packages/ui/brands/<kit>/tokens.css), chosen in site.config.json.
+const kits = import.meta.glob('../../../../packages/ui/brands/*/tokens.css', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const kitUrl = Object.entries(kits).find(([p]) => p.includes(`/brands/${cfg.look.brandKit}/`))?.[1];
+
+// Shell content (announcement, menus, footer) comes from src/content/shell.ts until the CMS step.
+const cart = await shop().getCart(shopper(Astro.cookies)).catch(() => null);
+const siteName = cfg.displayName;
+const pageTitle = title && title !== siteName ? `${title} | ${siteName}` : siteName;
+const page = Astro.url.pathname;
+const tags = devTagsOn(Astro.cookies);
+const tag = tagger(Astro.cookies, page) ?? (() => undefined);
+// Analytics (Umami, cookieless): never on pages whose address identifies a shopper or an order, never next to the
+// payment gateway's script, nor with dev tags on.
+// Query strings and fragments are never sent (order links carry their access token in the query string).
+const analytics = env.analytics && !tags && !/^\/(orders|account|mock-gateway|dev-tags|checkout\/pay)(\/|$)/.test(page) ? env.analytics : null;
+---
+<!doctype html>
+<html lang={cfg.locale.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, env.siteOrigin).toString()} />
+    <meta property="og:title" content={pageTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
+    {kitUrl && <link rel="stylesheet" href={kitUrl} />}
+    <script is:inline>
+      // Images fade in as they load (styles/site.css). Load events are caught from the start, so none is missed.
+      document.documentElement.setAttribute('data-fade', '');
+      const mark = (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('is-loaded'); };
+      document.addEventListener('load', mark, true);
+      document.addEventListener('error', mark, true);
+      document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('img').forEach((i) => i.complete && i.classList.add('is-loaded')));
+    </script>
+    <GaTag />
+    <slot name="head" />
+    {analytics && (
+      <script
+        is:inline
+        defer
+        src={`${analytics.url}/script.js`}
+        data-website-id={analytics.websiteId}
+        data-domains={new URL(env.siteOrigin).hostname}
+        data-do-not-track="true"
+        data-exclude-search="true"
+        data-exclude-hash="true"
+      ></script>
+    )}
+  </head>
+  <body>
+    <AnnouncementBar label={announcement.label} messages={announcement.messages} devTag={tag('announcement')} />
+    <SiteHeader cartCount={cart?.itemCount ?? 0} tag={tag} />
+    <main id="main" data-sc-id={tag('main')}><slot /></main>
+    <SiteFooter tag={tag} />
+    <CartDrawer cart={cart} />
+  </body>
+</html>

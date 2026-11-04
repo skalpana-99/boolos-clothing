@@ -1,0 +1,17 @@
+---
+/** A full-width band with a line of text and a button. */
+interface Props { text: string; ctaLabel?: string | null; ctaHref?: string | null }
+const { text, ctaLabel, ctaHref } = Astro.props;
+---
+<section class="sc-cta-band">
+  <div class="sc-container sc-cta-band__inner">
+    <p>{text}</p>
+    {ctaLabel && ctaHref && <a class="sc-button sc-button--ghost" href={ctaHref}>{ctaLabel}</a>}
+  </div>
+</section>
+<style>
+  .sc-cta-band { background: var(--sc-color-accent); color: var(--sc-color-accent-text); padding-block: var(--sc-space-8); }
+  .sc-cta-band__inner { display: flex; gap: var(--sc-space-6); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .sc-cta-band p { margin: 0; font-size: 1.2rem; font-weight: 600; }
+  .sc-cta-band .sc-button { background: var(--sc-color-surface); }
+</style>

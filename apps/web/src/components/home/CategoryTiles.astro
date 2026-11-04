@@ -1,0 +1,45 @@
+---
+/* "Shop the sale by category": colour-block tiles (a photo of the biggest saving in each), five across on desktop, two across on phones, three from 640px. */
+import SectionHeader from './SectionHeader.astro';
+import type { Tile } from '../../content/home.ts';
+interface Props { id: string; heading: string; viewAll: { label: string; href: string }; tiles: Tile[]; tag?: (part: string) => string | undefined }
+const { id, heading, viewAll, tiles, tag = () => undefined } = Astro.props;
+---
+<section class="page-container wrap" aria-labelledby={id} data-sc-id={tag('category-tiles')}>
+  <SectionHeader id={id} heading={heading} viewAll={viewAll} tag={tag('category-tiles__header')} />
+  <ul class="tiles">
+    {tiles.map((t, i) => (
+      <li>
+        <a class="tile" href={t.href} data-sc-id={tag(`category-tiles__tile-${i + 1}`)}>
+          <span class={`block ${t.tone}`}>{t.image && <img src={t.image.url} alt={t.image.alt} width="600" height="750" loading="lazy" decoding="async" />}<span class="badge">{t.badge}</span></span>
+          <span class="meta"><span class="name">{t.name}</span><span class="count tabular">{t.count}</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .wrap { padding-top: 3rem; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 0.75rem; }
+  .tile { display: flex; flex-direction: column; gap: 0.75rem; color: var(--sc-color-text); text-decoration: none; }
+  .block { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+  .block img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--sc-ease); }
+  @media (hover: hover) { .tile:hover img { transform: scale(1.04); } }
+  .sand { background: var(--sc-color-sand); }
+  .steel { background: var(--sc-color-steel); }
+  .ink-soft { background: var(--sc-color-ink-soft); }
+  .ink { background: var(--sc-color-text); }
+  .badge { position: absolute; left: 0; top: 0; display: inline-flex; height: 1.75rem; align-items: center; padding-inline: 0.625rem; background: var(--sc-color-steel); color: var(--sc-color-on-dark); font-size: var(--sc-text-meta); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .steel .badge { background: var(--sc-color-text); }
+  .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+  .name { font-size: 0.9375rem; font-weight: 500; }
+  .tile:hover .name { text-decoration: underline; text-underline-offset: 4px; }
+  .count { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 768px) {
+    .wrap { padding-top: 4rem; }
+    .tiles { column-gap: 1rem; }
+    .badge { height: 2rem; padding-inline: 0.75rem; font-size: var(--sc-font-size-xs); }
+  }
+</style>

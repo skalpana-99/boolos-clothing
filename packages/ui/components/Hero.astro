@@ -1,0 +1,21 @@
+---
+/** Page hero: heading, text, an optional button and image. */
+interface Props { heading: string; text?: string | null; ctaLabel?: string | null; ctaHref?: string | null; imageUrl?: string | null; imageAlt?: string | null }
+const { heading, text, ctaLabel, ctaHref, imageUrl, imageAlt } = Astro.props;
+---
+<section class="sc-hero">
+  <div class="sc-container sc-hero__inner">
+    <div>
+      <h1>{heading}</h1>
+      {text && <p class="sc-hero__text">{text}</p>}
+      {ctaLabel && ctaHref && <a class="sc-button" href={ctaHref}>{ctaLabel}</a>}
+    </div>
+    {imageUrl && <img src={imageUrl} alt={imageAlt ?? ''} width="720" height="540" />}
+  </div>
+</section>
+<style>
+  .sc-hero { padding-block: var(--sc-space-16); background: var(--sc-color-surface); border-bottom: 1px solid var(--sc-color-border); }
+  .sc-hero__inner { display: grid; gap: var(--sc-space-8); align-items: center; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .sc-hero__text { font-size: 1.15rem; color: var(--sc-color-muted); max-width: 36rem; }
+  .sc-hero img { border-radius: var(--sc-radius); }
+</style>

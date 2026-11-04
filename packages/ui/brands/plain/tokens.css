@@ -1,0 +1,50 @@
+/*
+ * Brand kit "plain": the neutral starting look. A new brand = copy this folder, change the values.
+ * Components never hard-code colours, fonts or sizes; they only use these tokens.
+ */
+:root {
+  --sc-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sc-font-heading: var(--sc-font-body);
+  --sc-font-size-base: 1rem;
+  --sc-font-size-xs: 0.8125rem;
+  --sc-font-size-sm: 0.875rem;
+  --sc-font-size-lg: 1.125rem;
+  --sc-font-size-xl: 1.5rem;
+  --sc-line-height: 1.55;
+  --sc-line-height-relaxed: 1.75;
+
+  --sc-color-bg: #fbfaf8;
+  --sc-color-surface: #ffffff;
+  --sc-color-text: #1d1c1a;
+  --sc-color-muted: #6a665f;
+  --sc-color-border: #e4e0d9;
+  --sc-color-border-strong: #c9c4bb;
+  --sc-color-hover: rgb(0 0 0 / 0.04);
+  --sc-color-pressed: rgb(0 0 0 / 0.08);
+  --sc-color-disabled: #8f8a82;
+  --sc-color-backdrop: rgb(0 0 0 / 35%);
+  --sc-color-accent: #2f5d50;
+  --sc-color-accent-text: #ffffff;
+  --sc-color-sale: #a8322d;
+  /* Errors and refusals (form errors, "couldn't add", sold out). Separate from sale, which a brand may make any colour. */
+  --sc-color-error: #a8322d;
+  --sc-color-success: #2f6b3a;
+  --sc-color-warning: #8a5a00;
+  --sc-color-focus: #1f6feb;
+
+  --sc-radius: 10px;
+  --sc-radius-small: 6px;
+  --sc-control-size: 2.875rem;
+  --sc-product-image-ratio: 1 / 1;
+  --sc-space-1: 0.25rem;
+  --sc-space-2: 0.5rem;
+  --sc-space-3: 0.75rem;
+  --sc-space-4: 1rem;
+  --sc-space-5: 1.25rem;
+  --sc-space-6: 1.5rem;
+  --sc-space-8: 2rem;
+  --sc-space-12: 3rem;
+  --sc-space-16: 4rem;
+  --sc-max-width: 72rem;
+  --sc-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.04);
+}

@@ -1,0 +1,34 @@
+---
+/* Policy and long-text body (recipe 45): 68ch, 15px/1.75. Give it `sections`, or use the slot. */
+import type { PolicySection } from '../content/policies.ts';
+import { inline } from '../lib/inline-md.ts';
+interface Props { sections?: PolicySection[]; tag?: (part: string) => string | undefined; name?: string }
+const { sections, tag = () => undefined, name = 'prose' } = Astro.props;
+---
+<div class="prose" data-sc-id={tag(name)}>
+  {sections ? sections.map((s) => (
+    <section>
+      {s.heading && <h2>{s.heading}</h2>}
+      {s.blocks.map((b) =>
+        'p' in b ? <p set:html={inline(b.p)} />
+        : 'ul' in b ? <ul>{b.ul.map((li) => <li set:html={inline(li)} />)}</ul>
+        : <ol>{b.ol.map((li) => <li set:html={inline(li)} />)}</ol>
+      )}
+    </section>
+  )) : <slot />}
+</div>
+<style>
+  .prose { max-width: 68ch; font-size: 0.9375rem; line-height: 1.75; color: var(--sc-color-ink-soft); }
+  .prose :global(section + section) { margin-top: 2rem; }
+  .prose :global(h2) { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 500; letter-spacing: var(--sc-tracking-title); color: var(--sc-color-text); }
+  .prose :global(h3) { margin: 1.5rem 0 0.5rem; font-size: 1rem; font-weight: 600; color: var(--sc-color-text); }
+  .prose :global(p) { margin: 0 0 1rem; }
+  .prose :global(ul), .prose :global(ol) { margin: 0 0 1rem; padding-left: 1.25em; }
+  .prose :global(ul) { list-style: disc; }
+  .prose :global(ol) { list-style: decimal; }
+  .prose :global(li) { margin-bottom: 0.4rem; }
+  .prose :global(li::marker) { color: var(--sc-color-muted); }
+  .prose :global(a) { text-decoration: underline; text-underline-offset: 4px; }
+  .prose :global(a:hover) { text-decoration-color: var(--sc-color-steel); }
+  .prose :global(strong) { font-weight: 600; color: var(--sc-color-text); }
+</style>

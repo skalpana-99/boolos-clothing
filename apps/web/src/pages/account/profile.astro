@@ -1,0 +1,173 @@
+---
+/*
+ * Edit profile (/account/profile): first and last name, email and mobile, and a separate change-password form. A new
+ * email starts unconfirmed (DN-15): the ports email a link to it, and "Email not confirmed yet" shows here and on /account. Plain same-origin
+ * form POSTs back to this page (work without JavaScript). Email and mobile are sign-in details, so changing one needs
+ * the current password: the ports decide, and when they ask for it the field shows with its error. A small script
+ * shows the field as soon as the email or mobile is edited. Passwords go straight to the ports, never logged or kept.
+ */
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import VerifyNotice from '../../components/account/VerifyNotice.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { countryAlpha3, site } from '../../lib/site.ts';
+import { field, fromThisSite, passwordAccounts } from '../../lib/account.ts';
+import { toLocal } from '../../lib/checkout.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { LIMITS, PortsError, normalizeMobile } from '@surge/ports';
+
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const customer = await shop().getCustomer(ctx);
+if (!customer) return redirect(passwordAccounts() ? '/account/login' : '/account');
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const copy = account.profile;
+const split = (customer.name ?? '').split(' ');
+const original = {
+  firstName: customer.firstName ?? split[0] ?? '',
+  lastName: customer.lastName ?? split.slice(1).join(' '),
+  email: customer.email,
+  mobile: customer.phone ? toLocal(customer.phone) : '',
+};
+const values = { ...original };
+type Key = 'firstName' | 'lastName' | 'email' | 'mobile' | 'currentPassword';
+const errors: Partial<Record<Key, string>> = {};
+const pwErrors: { current?: string; next?: string } = {};
+let error: string | null = null;
+let pwError: string | null = null;
+let askPassword = false;
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  const action = field(f, 'action', 20);
+  if (action === 'password') {
+    const current = field(f, 'passwordCurrent', 1000, false);
+    const next = field(f, 'passwordNew', 1000, false);
+    if (!current) pwErrors.current = account.errors.currentPassword;
+    if (next.length < LIMITS.PASSWORD_MIN_LENGTH || next.length > 200) pwErrors.next = account.errors.newPassword;
+    if (!pwErrors.current && !pwErrors.next) {
+      try {
+        await shop().changePassword(ctx, { currentPassword: current, newPassword: next });
+        return redirect('/account/profile?done=password');
+      } catch (err) {
+        const reason = reasonOf(err);
+        const at = err instanceof PortsError ? err.field : undefined;
+        if (reason === 'too_many_tries') pwErrors.current = (err as Error).message;
+        else if (at === 'currentPassword') pwErrors.current = account.errors.wrongPassword;
+        else if (at === 'newPassword') pwErrors.next = account.errors.newPassword;
+        else pwError = messageFor(reason);
+      }
+    }
+  } else {
+    values.firstName = field(f, 'firstName', 120).replace(/\s+/g, ' ');
+    values.lastName = field(f, 'lastName', 120).replace(/\s+/g, ' ');
+    values.email = field(f, 'email');
+    values.mobile = field(f, 'mobile', 30);
+    const currentPassword = field(f, 'currentPassword', 1000, false);
+    const phone = normalizeMobile(values.mobile, countryAlpha3());
+    // Show the password field again whenever a sign-in detail is being changed (the ports decide if it is needed).
+    askPassword = values.email.toLowerCase() !== customer.email || (!!phone && phone !== customer.phone);
+    if (!values.firstName || values.firstName.length > 100) errors.firstName = account.errors.firstName;
+    if (!values.lastName || values.lastName.length > 100) errors.lastName = account.errors.lastName;
+    if (!phone) errors.mobile = account.errors.mobile;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = account.errors.email;
+    if (!Object.keys(errors).length) {
+      try {
+        await shop().updateProfile(ctx, { firstName: values.firstName, lastName: values.lastName, email: values.email, mobile: values.mobile, ...(currentPassword ? { currentPassword } : {}) });
+        return redirect('/account/profile?done=profile');
+      } catch (err) {
+        const reason = reasonOf(err);
+        const at = err instanceof PortsError ? (err.field as Key | undefined) : undefined;
+        if (at === 'currentPassword' || reason === 'too_many_tries') {
+          askPassword = true;
+          errors.currentPassword = reason === 'too_many_tries' ? (err as Error).message : reason === 'login_invalid' ? account.errors.wrongPassword : account.errors.currentPassword;
+        } else if (reason === 'account_exists' && at) {
+          errors[at] = (err as Error).message; // only says the detail the shopper typed is taken
+        } else if (reason === 'invalid_input' && at && at in account.errors) {
+          errors[at] = (account.errors as Record<string, string>)[at];
+        } else {
+          error = messageFor(reason);
+        }
+      }
+    }
+  }
+}
+
+const done = Astro.request.method === 'GET' ? Astro.url.searchParams.get('done') : null;
+const notice = done === 'profile' ? copy.saved : null;
+const pwNotice = done === 'password' ? copy.password.saved : null;
+const verifyStatus = Astro.request.method === 'GET' ? Astro.url.searchParams.get('verify') : null;
+---
+<Shop title={copy.seo.title} description={copy.seo.description} noindex>
+  <PageHeader title={copy.title} intro={copy.intro} tag={tag}>
+    <a class="link-line back" href={copy.back.href} data-sc-id={tag('profile-back')}>{copy.back.label}</a>
+  </PageHeader>
+  <div class="page-container forms">
+    {!customer.emailVerified && Astro.request.method === 'GET' && (
+      <div class="wide"><VerifyNotice email={customer.email} back="/account/profile" status={verifyStatus} tag={tag} /></div>
+    )}
+    <form method="post" action="/account/profile" class="block form-stack" novalidate data-sc-id={tag('account-profile-form')} data-profile-form>
+      <h2 class="label">{account.dashboard.profile.heading}</h2>
+      {notice && <Notice name="account-profile-form__notice" tag={tag}>{notice}</Notice>}
+      {error && <Notice tone="error" name="account-profile-form__error" tag={tag}>{error}</Notice>}
+      <input type="hidden" name="action" value="profile" />
+      <Field name="firstName" label={copy.firstName} required autocomplete="given-name" value={values.firstName} error={errors.firstName} tag={tag} tagName="account-profile-form__first-name" />
+      <Field name="lastName" label={copy.lastName} required autocomplete="family-name" value={values.lastName} error={errors.lastName} tag={tag} tagName="account-profile-form__last-name" />
+      <Field name="email" label={copy.email} type="email" required hint={copy.emailChangeHint} autocomplete="email" value={values.email} error={errors.email} tag={tag} tagName="account-profile-form__email" />
+      <Field name="mobile" label={copy.mobile} type="tel" required placeholder={copy.mobilePlaceholder} hint={copy.mobileHint} autocomplete="tel" inputmode="tel" value={values.mobile} error={errors.mobile} tag={tag} tagName="account-profile-form__mobile" />
+      <div class="reveal" hidden={!askPassword} data-current-password data-email={original.email} data-mobile={original.mobile}>
+        <Field name="currentPassword" label={copy.currentPassword} type="password" hint={copy.currentPasswordHint} autocomplete="current-password" required={askPassword} error={errors.currentPassword} tag={tag} tagName="account-profile-form__current-password" />
+      </div>
+      <button type="submit" class="form-submit" data-pending={copy.pending} data-sc-id={tag('account-profile-form__submit')}>{copy.submit}</button>
+    </form>
+
+    {passwordAccounts() && (
+      <form method="post" action="/account/profile" class="block form-stack" novalidate data-sc-id={tag('change-password-form')}>
+        <h2 class="label">{copy.password.heading}</h2>
+        {pwNotice && <Notice name="change-password-form__notice" tag={tag}>{pwNotice}</Notice>}
+        {pwError && <Notice tone="error" name="change-password-form__error" tag={tag}>{pwError}</Notice>}
+        <input type="hidden" name="action" value="password" />
+        <input type="text" name="username" autocomplete="username" value={original.email} hidden readonly tabindex="-1" aria-hidden="true" />
+        <Field name="passwordCurrent" label={copy.password.current} type="password" required autocomplete="current-password" error={pwErrors.current} tag={tag} tagName="change-password-form__current" />
+        <Field name="passwordNew" label={copy.password.next} type="password" required hint={copy.password.nextHint} autocomplete="new-password" error={pwErrors.next} tag={tag} tagName="change-password-form__new" />
+        <button type="submit" class="form-submit" data-pending={copy.password.pending} data-sc-id={tag('change-password-form__submit')}>{copy.password.submit}</button>
+      </form>
+    )}
+  </div>
+  <PendingSubmit />
+</Shop>
+<script>
+  // Show "Current password" as soon as the email or mobile differs from what is on the account.
+  const form = document.querySelector<HTMLFormElement>('form[data-profile-form]');
+  const box = form?.querySelector<HTMLElement>('[data-current-password]');
+  if (form && box) {
+    const digits = (s: string) => s.replace(/\D/g, '').replace(/^(94|0)/, '');
+    const update = () => {
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim().toLowerCase();
+      const mobile = (form.elements.namedItem('mobile') as HTMLInputElement).value;
+      const changed = email !== (box.dataset.email ?? '') || digits(mobile) !== digits(box.dataset.mobile ?? '');
+      if (changed) box.hidden = false;
+    };
+    form.addEventListener('input', update);
+  }
+</script>
+<style>
+  .back { align-self: flex-start; margin-top: 0.5rem; }
+  .forms { display: grid; gap: 3rem; padding-bottom: 5rem; }
+  .block { border-top: 1px solid var(--sc-color-text); padding-top: 1.5rem; }
+  h2 { margin: 0; }
+  .reveal[hidden] { display: none; }
+  .wide { grid-column: 1 / -1; }
+  @media (min-width: 768px) {
+    .forms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: start; }
+  }
+</style>

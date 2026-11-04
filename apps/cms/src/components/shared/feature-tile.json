@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_shared_feature_tiles",
+  "info": {
+    "displayName": "Feature tile",
+    "icon": "star",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120
+    },
+    "image": {
+      "type": "component",
+      "component": "shared.image-ref",
+      "repeatable": false
+    },
+    "lucide": {
+      "type": "string",
+      "maxLength": 60
+    }
+  }
+}

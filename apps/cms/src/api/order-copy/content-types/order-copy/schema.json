@@ -1,0 +1,136 @@
+{
+  "kind": "singleType",
+  "collectionName": "order_copies",
+  "info": {
+    "singularName": "order-copy",
+    "pluralName": "order-copies",
+    "displayName": "Order page words",
+    "description": "What the order page says for each order status and tracking step. Empty fields use the shop default."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "statusAwaitingPayment": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusPaid": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusConfirmed": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusDeclined": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusExpired": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "statusNeedsReview": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "nextAwaitingPayment": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nextPaid": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nextConfirmed": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nextDeclined": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nextExpired": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nextNeedsReview": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "progressPlaced": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressShipped": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressReadyToCollect": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressDelivered": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressCollected": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressCancelled": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressReturned": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "progressRefunded": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateSent": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateReady": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateDelivered": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateCollected": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateCancelled": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "dateRefunded": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "courierFallback": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "trackingNumber": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "partPaid": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "toPay": {
+      "type": "string",
+      "maxLength": 120
+    }
+  }
+}

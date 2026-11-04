@@ -1,0 +1,49 @@
+---
+/*
+ * The GA4 tag (gtag.js) plus the page's queued events. Goes in the layout's <head>. Off when GA_MEASUREMENT_ID is
+ * empty or dev tags are on. Page addresses are sent without query strings (order tokens, search words stay private).
+ * Browser events: pages add <script type="application/json" data-ga-event> (GaEvent.astro) for load-time events;
+ * interactive ones go through window.coGa(name, params), which is safe to call when GA is off.
+ */
+import { gaId } from '../lib/ga.ts';
+import { devTagsOn } from '../lib/dev-tags.ts';
+const id = gaId();
+const on = !!id && !devTagsOn(Astro.cookies);
+---
+{on ? (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
+    <script is:inline define:vars={{ id }}>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', id, { page_location: location.origin + location.pathname, page_referrer: document.referrer ? new URL(document.referrer).origin : undefined });
+      window.coGa = function (name, params) { window.gtag('event', name, params || {}); };
+      // Product card clicks (select_item): cards carry their GA item in data-ga-item.
+      document.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a[data-ga-item]') : null;
+        if (!a) return;
+        try {
+          var item = JSON.parse(a.getAttribute('data-ga-item') || '{}');
+          window.gtag('event', 'select_item', { item_list_name: item.item_list_name, items: [item] });
+        } catch (_) {}
+      });
+      // Page events (GaEvent): sent on load, and again for content swapped in later (a filtered listing).
+      window.coGaEvents = function (root) {
+        root.querySelectorAll('script[data-ga-event]').forEach(function (el) {
+          try {
+            var e = JSON.parse(el.textContent || '{}');
+            if (e.once) {
+              var key = 'co-ga:' + e.once;
+              try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (_) {}
+            }
+            window.gtag('event', e.name, e.params || {});
+          } catch (_) {}
+        });
+      };
+      document.addEventListener('DOMContentLoaded', function () { window.coGaEvents(document); });
+    </script>
+  </>
+) : (
+  <script is:inline>window.coGa = function () {}; window.coGaEvents = function () {};</script>
+)}

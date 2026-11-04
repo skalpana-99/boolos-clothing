@@ -1,0 +1,48 @@
+---
+/*
+ * "Email not confirmed yet" (DN-15): shown to a signed-in customer whose email is not confirmed, on /account,
+ * /account/profile and /checkout (which it replaces: an unconfirmed email cannot check out). A plain same-origin form
+ * posts to /api/account/verify-resend ("Send the link again"), which comes back with ?verify=sent|limit|done|failed.
+ * In a demo shop (mock adapter, no email sent) it also shows the owner their confirmation link.
+ */
+import { account } from '../../content/account.ts';
+import { messageFor } from '../../lib/messages.ts';
+import { devVerifyLink } from '../../lib/account.ts';
+
+interface Props {
+  email: string;
+  /** The page to come back to after "Send the link again". */
+  back: '/account' | '/account/profile' | '/checkout';
+  /** The ?verify= status on this request, if any. */
+  status?: string | null;
+  /** An extra line under the message (checkout says why the form is not there). */
+  note?: string;
+  tag?: (part: string) => string | undefined;
+}
+const { email, back, status, note, tag = () => undefined } = Astro.props;
+const copy = account.verify;
+const said = status === 'sent' ? copy.resent : status === 'limit' ? copy.limit : status === 'failed' ? messageFor('unknown') : null;
+const devLink = devVerifyLink(email);
+---
+<section class="verify" aria-labelledby="verify-h" data-sc-id={tag('verify-email')} data-testid="verify-email">
+  <h2 id="verify-h" class="label">{copy.pendingTitle}</h2>
+  <p>{copy.pending(email)}</p>
+  {note && <p class="muted">{note}</p>}
+  {said && <p class="said" role="status">{said}</p>}
+  {devLink && (
+    <p class="dev">{copy.devLink} <a href={devLink} data-testid="dev-verify-link" data-sc-id={tag('verify-email__dev-link')}>{copy.devLinkOpen}</a></p>
+  )}
+  <form method="post" action="/api/account/verify-resend">
+    <input type="hidden" name="back" value={back} />
+    <button type="submit" class="form-submit form-submit--ghost" data-pending={copy.resending} data-sc-id={tag('verify-email__resend')}>{copy.resend}</button>
+  </form>
+</section>
+<style>
+  .verify { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1.25rem; border: 1px solid var(--sc-color-text); background: var(--sc-color-sand); }
+  h2 { margin: 0; }
+  p { margin: 0; max-width: 52ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); overflow-wrap: anywhere; }
+  .muted { color: var(--sc-color-muted); }
+  .said { font-weight: 500; }
+  .dev a { text-decoration: underline; text-underline-offset: 4px; }
+  form { margin-top: 0.25rem; }
+</style>

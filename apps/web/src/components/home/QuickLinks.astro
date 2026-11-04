@@ -1,0 +1,33 @@
+---
+/* Category quick links (demo component 14): four bordered buttons, the last one dark. */
+import Icon from '../Icon.astro';
+interface Item { label: string; sublabel?: string; href: string; primary?: boolean }
+interface Props { label: string; items: Item[]; tag?: (part: string) => string | undefined }
+const { label, items, tag = () => undefined } = Astro.props;
+---
+<nav class="page-container wrap" aria-label={label} data-sc-id={tag('quick-links')}>
+  <ul class="list">
+    {items.map((it, i) => (
+      <li>
+        <a class:list={['link', { primary: it.primary }]} href={it.href} data-sc-id={tag(`quick-links__link-${i + 1}`)}>
+          <span class="name">{it.label}{it.sublabel && <span class="sub">{it.sublabel}</span>}</span>
+          <Icon name="arrow-up-right" size={16} class="arrow" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+<style>
+  .wrap { padding-top: 3rem; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .link { display: flex; height: 3.5rem; align-items: center; justify-content: space-between; gap: 0.75rem; padding-inline: 1rem; border: 1px solid var(--sc-color-border-strong); color: var(--sc-color-text); text-decoration: none; transition: border-color 0.2s; }
+  .link:hover { border-color: var(--sc-color-text); }
+  .primary { border-color: var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .primary:hover { background: var(--sc-color-ink-soft); }
+  .name { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; font-weight: 500; }
+  .sub { display: none; font-size: var(--sc-font-size-xs); font-weight: 400; color: var(--sc-color-on-dark-muted); }
+  .link :global(.arrow) { transition: transform 0.2s var(--sc-ease); }
+  .link:hover :global(.arrow) { transform: translate(2px, -2px); }
+  @media (min-width: 640px) { .sub { display: inline; } }
+  @media (min-width: 768px) { .wrap { padding-top: 4rem; } .list { grid-template-columns: repeat(4, 1fr); gap: 1rem; } .link { height: 4rem; padding-inline: 1.5rem; } .name { font-size: var(--sc-font-size-base); } }
+</style>

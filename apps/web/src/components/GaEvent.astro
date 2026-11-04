@@ -1,0 +1,12 @@
+---
+/*
+ * Sends one GA4 event when the page loads, e.g. view_item or purchase. Renders nothing when GA is off.
+ * `once` makes it fire only once per browser for that key (used for purchase, so a reload doesn't count twice).
+ */
+import { gaId } from '../lib/ga.ts';
+import { devTagsOn } from '../lib/dev-tags.ts';
+interface Props { name: string; params: Record<string, unknown>; once?: string }
+const { name, params, once } = Astro.props;
+const on = !!gaId() && !devTagsOn(Astro.cookies);
+---
+{on && <script type="application/json" data-ga-event set:html={JSON.stringify({ name, params, once: once ?? null }).replace(/</g, '\\u003c')} />}

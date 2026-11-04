@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_facts",
+  "info": {
+    "displayName": "Fact",
+    "icon": "bulletList",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 80
+    },
+    "value": {
+      "type": "string",
+      "required": true,
+      "maxLength": 200
+    }
+  }
+}

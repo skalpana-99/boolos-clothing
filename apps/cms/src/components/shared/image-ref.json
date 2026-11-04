@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_shared_image_refs",
+  "info": {
+    "displayName": "Image",
+    "icon": "picture",
+    "description": "An upload plus its alt text. The site sets the size where it is shown."
+  },
+  "options": {},
+  "attributes": {
+    "file": {
+      "type": "media",
+      "allowedTypes": [
+        "images"
+      ],
+      "multiple": false
+    },
+    "alt": {
+      "type": "string",
+      "maxLength": 250
+    }
+  }
+}

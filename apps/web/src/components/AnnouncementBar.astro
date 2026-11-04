@@ -1,0 +1,28 @@
+---
+/* Scrolling offers bar above the header. Two identical lists make the loop seamless; hover pauses it. */
+interface Props { label: string; messages: string[]; devTag?: string }
+const { label, messages, devTag } = Astro.props;
+const group = [...messages, ...messages];
+---
+{messages.length > 0 && (
+  <div class="announcement" role="region" aria-label={label} data-sc-id={devTag}>
+    <p class="sr-only">{messages.join('. ')}</p>
+    <div class="track" aria-hidden="true">
+      {[0, 1].map(() => (
+        <ul>
+          {group.map((m) => <li class="label">{m}<span class="dot" /></li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+)}
+<style>
+  .announcement { overflow: hidden; background: var(--sc-color-steel); color: var(--sc-color-on-dark); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .track { display: flex; width: max-content; height: var(--sc-announcement-height); align-items: center; animation: marquee var(--sc-marquee-duration) linear infinite; }
+  @media (hover: hover) { .track:hover { animation-play-state: paused; } }
+  ul { display: flex; flex-shrink: 0; }
+  li { display: flex; align-items: center; white-space: nowrap; padding-inline: 1.5rem; }
+  .dot { display: inline-block; width: 4px; height: 4px; margin-left: 3rem; background: var(--sc-color-on-dark-muted); }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>

@@ -1,0 +1,45 @@
+---
+import Hero from './Hero.astro';
+import RichText from './RichText.astro';
+import ProductGrid from './ProductGrid.astro';
+import CtaBand from './CtaBand.astro';
+import Faq from './Faq.astro';
+
+/**
+ * Draws a CMS page's blocks (Strapi dynamic zone `blocks`) in order. Unknown blocks are skipped,
+ * so an older site keeps working when the CMS gains a new block type.
+ */
+interface Props {
+  blocks: { __component: string; [k: string]: unknown }[];
+  format: (minor: number) => string;
+  /** Products for a product-grid block, by collection handle (empty = all). */
+  loadProducts: (collection: string | null, limit: number) => Promise<Parameters<typeof ProductGrid>[0]['products']>;
+  mediaUrl: (m: unknown) => string | null;
+  /** Dev tags: when given, each block gets data-sc-id=devTag("<block>-<n>") for the browser extension. */
+  devTag?: (component: string) => string;
+}
+const { blocks, format, loadProducts, mediaUrl, devTag } = Astro.props;
+const s = (v: unknown) => (typeof v === 'string' ? v : null);
+
+const rendered = await Promise.all(
+  blocks.map(async (b) => (b.__component === 'blocks.product-grid' ? { b, products: await loadProducts(s(b.collection), Number(b.limit ?? 8)) } : { b, products: [] })),
+);
+---
+{rendered.map(({ b, products }, n) => (
+  <div data-sc-id={devTag?.(`${b.__component.replace('blocks.', '')}-${n + 1}`)} style="display:contents">
+  {(() => { switch (b.__component) {
+    case 'blocks.hero':
+      return <Hero heading={s(b.heading) ?? ''} text={s(b.text)} ctaLabel={s(b.ctaLabel)} ctaHref={s(b.ctaHref)} imageUrl={mediaUrl(b.image)} imageAlt={s((b.image as { alternativeText?: string } | null)?.alternativeText)} />;
+    case 'blocks.rich-text':
+      return <RichText heading={s(b.heading)} body={s(b.body)} />;
+    case 'blocks.product-grid':
+      return <ProductGrid title={s(b.heading)} products={products} format={format} />;
+    case 'blocks.cta-band':
+      return <CtaBand text={s(b.text) ?? ''} ctaLabel={s(b.ctaLabel)} ctaHref={s(b.ctaHref)} />;
+    case 'blocks.faq':
+      return <Faq heading={s(b.heading)} items={((b.items as { question: string; answer: string }[]) ?? [])} />;
+    default:
+      return null;
+  } })()}
+  </div>
+))}

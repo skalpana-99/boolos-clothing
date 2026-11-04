@@ -1,0 +1,36 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import { about } from '../../content/info-pages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+---
+<Shop title={about.seo.title} description={about.seo.description}>
+  <section class="hero" data-sc-id={tag('about__hero')}>
+    <img src={about.image.src} alt={about.image.alt} loading="eager" />
+  </section>
+  <section class="page-container intro" data-sc-id={tag('about__intro')}>
+    <p class="eyebrow">{about.eyebrow}</p>
+    <h1>{about.title}</h1>
+    <div class="copy">
+      {about.paragraphs.map((p) => <p>{p}</p>)}
+    </div>
+    <div class="buttons">
+      {about.buttons.map((b, i) => <a class="btn" href={b.href} data-sc-id={tag(`about__button-${i + 1}`)}>{b.label}</a>)}
+    </div>
+  </section>
+  <p class="page-container legal" data-sc-id={tag('about__legal')}>{about.legal}</p>
+</Shop>
+<style>
+  .hero { background: var(--sc-color-sand); }
+  .hero img { display: block; width: 100%; max-height: 28rem; aspect-ratio: 16 / 7; object-fit: cover; }
+  .intro { display: flex; flex-direction: column; gap: 1.25rem; padding-block: 3rem 2rem; }
+  h1 { margin: 0; max-width: 18ch; font-size: var(--sc-text-h1); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1.05; }
+  .copy { display: flex; flex-direction: column; gap: 1rem; max-width: 60ch; color: var(--sc-color-muted); line-height: var(--sc-line-height-relaxed); }
+  .copy p { margin: 0; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; transition: background 0.2s, color 0.2s; }
+  .btn:first-child { background: var(--sc-color-accent); color: var(--sc-color-accent-text); }
+  .btn:hover { background: var(--sc-color-ink-soft); color: var(--sc-color-on-dark); }
+  .legal { margin-block: 2rem 4rem; max-width: var(--sc-max-width); font-size: var(--sc-text-meta); letter-spacing: var(--sc-tracking-label); text-transform: uppercase; color: var(--sc-color-muted); }
+</style>

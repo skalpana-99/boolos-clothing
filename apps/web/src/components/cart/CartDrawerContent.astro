@@ -1,0 +1,122 @@
+---
+/*
+ * The inside of the cart drawer (recipe 10): title with count, deal nudges, lines, savings, subtotal after deals,
+ * delivery note, Checkout and View cart; or the empty state. Rendered in the page (Shop layout) and again by
+ * POST /api/cart/drawer-view after every change. Every amount comes from the server's cart.
+ */
+import type { Cart } from '@surge/ports';
+import Icon from '../Icon.astro';
+import CartLineItem from './CartLineItem.astro';
+import { money } from '../../lib/site.ts';
+import { drawer, emptyLinks, nudgeHref, nudgeText } from '../../content/cart.ts';
+
+interface Props {
+  cart: Cart | null;
+  tag?: (part: string) => string | undefined;
+  /** The page the drawer sits on, for the no-JavaScript forms. */
+  back?: string;
+}
+const { cart, tag = () => undefined, back = '/cart' } = Astro.props;
+const count = cart?.itemCount ?? 0;
+const lines = cart?.lines ?? [];
+const discounts = cart?.discounts ?? [];
+const nudges = cart?.nudges ?? [];
+const total = cart ? cart.totalMinor ?? cart.subtotalMinor : 0;
+---
+<div class="inner" data-cart-count-value={count}>
+  <div class="head">
+    <h2 class="label" id="cart-drawer-title">{drawer.title} (<span class="tabular">{count}</span>)</h2>
+    <button class="close" type="button" aria-label={drawer.close} data-cart-close data-sc-id={tag('cart-drawer__close')}><Icon name="x" size={20} /></button>
+  </div>
+
+  {lines.length === 0 ? (
+    <div class="empty" data-sc-id={tag('cart-drawer__empty')}>
+      <Icon name="shopping-bag" size={28} />
+      <p class="empty-heading font-warm">{drawer.empty.heading}</p>
+      <p class="empty-body">{drawer.empty.body}</p>
+      <div class="empty-buttons">
+        {emptyLinks.map((b, i) => <a class:list={['btn label', i === 0 ? 'primary' : 'secondary']} href={b.href} data-sc-id={tag(`cart-drawer__empty-${i + 1}`)}>{b.label}</a>)}
+      </div>
+    </div>
+  ) : (
+    <>
+      <div class="scroll">
+        {nudges.length > 0 && (
+          <ul class="nudges" aria-live="polite">
+            {nudges.map((n, i) => {
+              const t = nudgeText(n, money);
+              return (
+                <li>
+                  <a class="nudge" href={nudgeHref(n)} data-sc-id={tag(`deal-nudge-${i + 1}`)}>
+                    <span><span class="nudge-lead">{t.lead}</span> <span class="nudge-deal">{t.deal}</span></span>
+                    <Icon name="arrow-right" size={15} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <ul class="lines">
+          {lines.map((l, i) => <CartLineItem line={l} name={`cart-drawer__item-${i + 1}`} tag={tag} editable={cart!.editable} back={back} />)}
+        </ul>
+      </div>
+      <div class="foot">
+        <dl class="sums">
+          {discounts.length > 0 && (
+            <>
+              <div class="row muted"><dt>{drawer.items}</dt><dd class="tabular">{money(cart!.subtotalMinor)}</dd></div>
+              {discounts.map((d) => <div class="row steel" data-sc-id={tag(`cart-drawer__discount-${d.dealId}`)}><dt>{d.title}</dt><dd class="tabular">−{money(d.amountMinor)}</dd></div>)}
+            </>
+          )}
+          <div class="row total"><dt class="label">{drawer.subtotal}</dt><dd class="tabular" data-sc-id={tag('cart-drawer__subtotal')}>{money(total)}</dd></div>
+        </dl>
+        <p class="note">{drawer.note}</p>
+        <a class="btn label primary wide" href="/checkout" data-sc-id={tag('cart-drawer__checkout')}>{drawer.checkout}</a>
+        <a class="link-line view" href="/cart" data-sc-id={tag('cart-drawer__view-cart')}>{drawer.viewCart}</a>
+      </div>
+    </>
+  )}
+</div>
+<style>
+  .inner { display: flex; height: 100%; flex-direction: column; }
+  .head { display: flex; height: 4rem; flex: none; align-items: center; justify-content: space-between; padding: 0 1.25rem; border-bottom: 1px solid var(--sc-color-border); }
+  .head h2 { margin: 0; }
+  .close { display: grid; width: 2.75rem; height: 2.75rem; margin-right: -0.5rem; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .close:hover { background: var(--sc-color-sand); }
+
+  .scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .nudges { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.25rem 0; }
+  .nudge { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--sc-color-text); font-size: var(--sc-font-size-sm); text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+  .nudge-lead { font-weight: 500; }
+  .nudge-deal { color: var(--sc-color-muted); transition: color 0.2s; }
+  @media (hover: hover) {
+    .nudge:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+    .nudge:hover .nudge-deal { color: var(--sc-color-on-dark-muted); }
+  }
+  .lines { padding-inline: 1.25rem; }
+  .lines > :global(li + li) { border-top: 1px solid var(--sc-color-border); }
+
+  .foot { display: flex; flex: none; flex-direction: column; gap: 1rem; padding: 1.25rem; border-top: 1px solid var(--sc-color-border); }
+  .sums { display: flex; flex-direction: column; gap: 0.375rem; margin: 0; font-size: var(--sc-font-size-sm); }
+  .row { display: flex; justify-content: space-between; gap: 1rem; }
+  .row dt, .row dd { margin: 0; }
+  .muted { color: var(--sc-color-muted); }
+  .steel { color: var(--sc-color-steel); }
+  .total { align-items: baseline; padding-top: 0.25rem; }
+  .total dd { font-size: var(--sc-font-size-base); font-weight: 500; }
+  .note { margin: -0.5rem 0 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .view { align-self: center; text-decoration-line: underline; }
+
+  .btn { display: inline-flex; height: 2.75rem; align-items: center; justify-content: center; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .primary { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .primary:hover { background: var(--sc-color-ink-soft); }
+  .secondary { color: var(--sc-color-text); }
+  .secondary:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .wide { width: 100%; height: 3.25rem; }
+
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 5rem 1.5rem; text-align: center; }
+  .empty-heading { margin: 0; font-size: var(--sc-font-size-lg); font-weight: 500; }
+  .empty-body { margin: 0; max-width: 28ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  .empty-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .empty-buttons .btn { height: 2.25rem; padding-inline: 1rem; }
+</style>

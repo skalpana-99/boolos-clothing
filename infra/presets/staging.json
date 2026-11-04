@@ -1,0 +1,12 @@
+{
+  "name": "staging",
+  "version": 1,
+  "label": "Staging: the real ERP test site and PAYable sandbox",
+  "services": ["web", "cms", "db"],
+  "adapter": "connector",
+  "gateway": "payable-sandbox",
+  "domainPattern": "{site}.{stagingDomain}",
+  "noindex": true,
+  "deploy": "any-dev",
+  "replicas": 1
+}

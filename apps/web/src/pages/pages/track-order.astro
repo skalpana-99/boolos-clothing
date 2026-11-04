@@ -1,0 +1,67 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import { track } from '../../content/info-pages.ts';
+import { whatsapp } from '../../content/shell.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { messageFor, reasonOf } from '../../lib/messages.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+// The form posts to this same page. The order is looked up by its number and the checkout mobile (ports
+// trackOrder); a match opens the order page with its link token. Unknown number and wrong mobile get the same note.
+const values = { number: '', mobile: '' };
+const errors: Partial<Record<keyof typeof values, string>> = {};
+let notFound = false;
+let problem: string | null = null;
+if (Astro.request.method === 'POST') {
+  const data = await Astro.request.formData().catch(() => new FormData());
+  values.number = String(data.get('number') ?? '').trim().toUpperCase().slice(0, 40);
+  values.mobile = String(data.get('mobile') ?? '').trim().slice(0, 30);
+  if (!values.number) errors.number = 'Please enter your order number.';
+  if (!/^\+?[\d\s()-]{7,20}$/.test(values.mobile)) errors.mobile = 'Please enter the mobile number you used at checkout.';
+  if (Object.keys(errors).length === 0) {
+    try {
+      const { order, accessToken } = await shop().trackOrder(shopper(Astro.cookies), { number: values.number, mobile: values.mobile });
+      return Astro.redirect(`/orders/${order.orderId}?t=${encodeURIComponent(accessToken)}`, 303);
+    } catch (err) {
+      const reason = reasonOf(err);
+      if (reason === 'not_found' || reason === 'invalid_input') notFound = true;
+      else problem = reason === 'too_many_tries' ? 'Too many order lookups. Please try again in an hour, or WhatsApp us.' : messageFor(reason);
+    }
+  }
+}
+---
+<Shop title={track.seo.title} description={track.seo.description}>
+  <PageHeader title={track.title} intro={track.intro} tag={tag} />
+  <section class="page-container body" data-sc-id={tag('track-order')}>
+    <form method="post" action="/pages/track-order" novalidate data-sc-id={tag('track-order__form')}>
+      <Field name="number" label={track.fields.number.label} required placeholder={track.fields.number.placeholder} upper value={values.number} error={errors.number} tag={tag} tagName="track-order__number" />
+      <Field name="mobile" label={track.fields.mobile.label} type="tel" required placeholder={track.fields.mobile.placeholder} autocomplete="tel" inputmode="tel" value={values.mobile} error={errors.mobile} tag={tag} tagName="track-order__mobile" />
+      <button type="submit" data-sc-id={tag('track-order__submit')}>{track.submit}</button>
+    </form>
+    {problem && (
+      <div class="result" data-sc-id={tag('track-order__problem')}>
+        <Notice tone="error" name="track-order__error" tag={tag}>{problem}</Notice>
+      </div>
+    )}
+    {notFound && (
+      <div class="result" data-sc-id={tag('track-order__result')}>
+        <Notice tone="info" name="track-order__not-found" tag={tag}>{track.notFound}</Notice>
+        <a class="link-line" href={whatsapp.link(track.whatsappText(values.number))} target="_blank" rel="noopener" data-sc-id={tag('track-order__whatsapp')}>{track.whatsappLabel}</a>
+      </div>
+    )}
+  </section>
+</Shop>
+<style>
+  .body { padding-bottom: 5rem; }
+  form { display: grid; gap: 1rem; max-width: 42rem; }
+  button { min-height: 3rem; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-accent); color: var(--sc-color-accent-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; cursor: pointer; }
+  button:hover { background: var(--sc-color-ink-soft); }
+  .result { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; max-width: 42rem; margin-top: 2rem; }
+  @media (min-width: 640px) { form { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+</style>

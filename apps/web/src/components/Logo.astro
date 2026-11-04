@@ -1,0 +1,12 @@
+---
+/* The Comfort Outlet wordmark as outlines (no font needed). It takes the text colour around it. */
+import logo from '../../public/logo.svg?raw';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const svg = logo.replace('<svg ', '<svg aria-hidden="true" focusable="false" ').replace(/<title>.*?<\/title>/, '');
+---
+<span class={`logo ${cls}`} set:html={svg} />
+<style>
+  .logo { display: block; color: inherit; }
+  .logo :global(svg) { display: block; width: 100%; height: auto; }
+</style>

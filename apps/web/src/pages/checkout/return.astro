@@ -1,0 +1,52 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { money } from '../../lib/site.ts';
+
+// Where the gateway sends the shopper back. The address proves nothing: we ask the ports for the truth.
+const orderId = Astro.url.searchParams.get('order') ?? '';
+let order = null;
+try {
+  order = await shop().getOrderStatus(orderId, { ctx: shopper(Astro.cookies) });
+} catch {
+  order = null;
+}
+// Settled: the order page (same browser, so its session rule lets the shopper in) shows the order and what happens next.
+if (order && (order.status === 'confirmed' || order.status === 'needs_review')) return Astro.redirect(`/orders/${encodeURIComponent(order.orderId)}`, 303);
+const waiting = order?.status === 'awaiting_payment' || order?.status === 'paid';
+const tries = Number(Astro.url.searchParams.get('n') ?? 0);
+const again = `/checkout/return?order=${encodeURIComponent(orderId)}&n=${tries + 1}`;
+---
+<Shop title="Your order">
+  {waiting && tries < 30 && <meta slot="head" http-equiv="refresh" content={`2;url=${again}`} />}
+  <section class="sc-section">
+    <div class="sc-container" style="max-width:40rem" data-testid="order-result" data-status={order?.status ?? 'unknown'}>
+      {!order && (<><h1>We could not find that order</h1><p><a href="/cart">Back to your basket</a></p></>)}
+      {order?.status === 'confirmed' && (
+        <>
+          <h1>Thank you! Your order is confirmed.</h1>
+          <p>Order number <strong data-testid="order-number">{order.number}</strong>. We have sent the details to {order.email}.</p>
+          <p>Total paid: {money(order.totalMinor)}.</p>
+          <a class="sc-button" href="/collections">Keep shopping</a>
+        </>
+      )}
+      {waiting && (
+        <>
+          <h1>Checking your payment…</h1>
+          <p class="sc-muted">This page refreshes by itself. Please don't pay again.</p>
+          {tries >= 30 && <p>This is taking longer than usual. We will email {order!.email} as soon as the payment is confirmed.</p>}
+        </>
+      )}
+      {order?.status === 'declined' && (
+        <>
+          <h1>The payment did not go through</h1>
+          <p>No money was taken. Your basket is still here.</p>
+          <a class="sc-button" href="/checkout">Try again</a>
+        </>
+      )}
+      {order?.status === 'expired' && (<><h1>This payment timed out</h1><p>Your basket is still here.</p><a class="sc-button" href="/cart">Back to basket</a></>)}
+      {order?.status === 'needs_review' && (<><h1>We are checking your payment</h1><p>Our team will contact you at {order.email}.</p></>)}
+    </div>
+  </section>
+</Shop>

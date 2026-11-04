@@ -1,0 +1,112 @@
+# The template site on this PC: Postgres + Strapi (CMS) + Astro (web) with the MOCK ports, plus Mailpit.
+#   1. node scripts/make-env.mjs        (once: writes .env with fresh random secrets)
+#   2. docker compose up -d --build
+#   3. open http://127.0.0.1:4321 (shop) and http://127.0.0.1:4337/admin (CMS)
+# Every port is bound to 127.0.0.1 only, so nothing is reachable from other machines.
+name: comfort-outlet
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_DB: cms
+      POSTGRES_USER: cms
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?run node scripts/make-env.mjs first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms -d cms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit:v1.31.1
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-58025}:8025"
+
+  cms:
+    build:
+      context: .
+      dockerfile: apps/cms/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "1337"
+      DATABASE_HOST: db
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: cms
+      DATABASE_USERNAME: cms
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      APP_KEYS: ${APP_KEYS}
+      API_TOKEN_SALT: ${API_TOKEN_SALT}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT}
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      CMS_REFRESH_SECRET: ${CMS_REFRESH_SECRET}
+      WEB_REFRESH_URL: http://web:4321/api/cms/refresh
+      SEED_ON_BOOT: "true"
+      SEED_DATASET: ${SEED_DATASET:-test-shop}
+      SITE_DISPLAY_NAME: ${SITE_DISPLAY_NAME:-}
+      STRAPI_TELEMETRY_DISABLED: "true"
+    volumes:
+      - cms-uploads:/app/apps/cms/public/uploads
+    ports:
+      - "127.0.0.1:${CMS_PORT:-4337}:1337"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1337/_health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        SITE_ORIGIN: http://127.0.0.1:${WEB_PORT:-4321}
+    depends_on:
+      db:
+        condition: service_healthy
+      cms:
+        condition: service_started
+      mail:
+        condition: service_started
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4321"
+      APP_ENV: demo
+      PORTS_ADAPTER: mock
+      SITE_ORIGIN: http://127.0.0.1:${WEB_PORT:-4321}
+      SESSION_SECRET: ${SESSION_SECRET}
+      PORTS_SECRET: ${PORTS_SECRET}
+      CMS_URL: http://cms:1337
+      CMS_PUBLIC_URL: http://127.0.0.1:${CMS_PORT:-4337}
+      CMS_REFRESH_SECRET: ${CMS_REFRESH_SECRET}
+      STATS_TOKEN: ${STATS_TOKEN:-}
+      DEV_TAG_SECRET: ${DEV_TAG_SECRET:-}
+      SHOP_DATABASE_URL: postgres://cms:${DATABASE_PASSWORD}@db:5432/cms
+      SITE_CONFIG: /app/site.config.json
+      ASTRO_TELEMETRY_DISABLED: "1"
+      SMTP_HOST: mail
+      ANALYTICS_URL: ${ANALYTICS_URL:-}
+      ANALYTICS_WEBSITE_ID: ${ANALYTICS_WEBSITE_ID:-}
+      SMTP_PORT: "1025"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4321}:4321"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4321/livez').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  cms-uploads:

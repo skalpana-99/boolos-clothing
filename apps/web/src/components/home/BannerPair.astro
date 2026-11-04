@@ -1,0 +1,19 @@
+---
+/* Two offer tiles side by side (two-up even on mobile for the first pair; stacked on mobile for the lower pairs). */
+import Banner from './Banner.astro';
+import type { BannerCopy } from '../../content/home.ts';
+interface Props { first?: boolean; label: string; banners: BannerCopy[]; stackOnMobile?: boolean; name: string; tag?: (part: string) => string | undefined }
+const { first = false, label, banners, stackOnMobile = false, name, tag = () => undefined } = Astro.props;
+---
+<section class:list={['page-container', 'wrap', { first }]} aria-label={label} data-sc-id={tag(name)}>
+  <div class:list={['pair', { stack: stackOnMobile }]}>
+    {banners.map((b, i) => <Banner banner={b} size={stackOnMobile ? 'sm' : 'lg'} tag={tag(`${name}__banner-${i + 1}`)} />)}
+  </div>
+</section>
+<style>
+  .wrap { padding-top: 3rem; }
+  .first { padding-top: 1rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .stack { grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .wrap { padding-top: 4rem; } .first { padding-top: 1.5rem; } .pair { gap: 1rem; } .stack { grid-template-columns: 1fr 1fr; } }
+</style>

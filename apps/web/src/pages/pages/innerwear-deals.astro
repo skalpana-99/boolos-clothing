@@ -1,0 +1,71 @@
+---
+/* Innerwear Deals: header, a sort control, then one numbered section per deal. Deals and products come from shop(). */
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import DealSection from '../../components/home/DealSection.astro';
+import { dealsPage as T } from '../../content/deals-page.ts';
+import { shop } from '../../lib/shop.ts';
+import { percentOff } from '../../lib/listing.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import type { Product } from '@surge/ports';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+type Sort = 'featured' | 'newest' | 'price-asc' | 'price-desc' | 'discount';
+const asked = Astro.url.searchParams.get('sort') as Sort;
+const sort: Sort = (['featured', 'newest', 'price-asc', 'price-desc', 'discount'] as const).includes(asked) ? asked : 'featured';
+
+const [deals, everything] = await Promise.all([shop().getDeals(), shop().browse({ collection: 'all' })]);
+const byUid = new Map(everything.products.map((p) => [p.uid, p]));
+const sections = deals.map((d) => {
+  const list = d.productUids.map((uid) => byUid.get(uid)).filter((p): p is Product => !!p);
+  const soldOut = (p: Product) => (p.availability === 'out' || !p.purchasable ? 1 : 0);
+  const key: Record<Sort, (a: Product, b: Product) => number> = {
+    featured: () => 0,
+    newest: (a, b) => (b.listedAt ?? '').localeCompare(a.listedAt ?? ''),
+    'price-asc': (a, b) => a.priceMinor - b.priceMinor,
+    'price-desc': (a, b) => b.priceMinor - a.priceMinor,
+    discount: (a, b) => percentOff(b.priceMinor, b.compareAtMinor) - percentOff(a.priceMinor, a.compareAtMinor),
+  };
+  return { deal: d, products: [...list].sort((a, b) => soldOut(a) - soldOut(b) || key[sort](a, b)) };
+});
+const sortHref = (v: string) => (v === 'featured' ? Astro.url.pathname : `${Astro.url.pathname}?sort=${v}`);
+---
+<Shop title={T.title} description={T.description}>
+  <PageHeader title={T.h1} count={deals.length} intro={T.intro} tag={tag} />
+  <div class="bar" data-sc-id={tag('deals-sort')}>
+    <div class="page-container bar-inner">
+      <span class="note">{T.sortNote}</span>
+      <details class="sort">
+        <summary class="label"><span class="muted">{T.sortLabel}</span> <span>{T.sorts[sort]}</span> <Icon name="chevron-down" size={14} class="chevron" /></summary>
+        <ul class="panel" aria-label="Sort products">
+          {Object.entries(T.sorts).map(([v, label]) => (
+            <li><a class="label" href={sortHref(v)} aria-current={v === sort ? 'true' : undefined}>{label}{v === sort && <Icon name="check" size={15} class="check" />}</a></li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  </div>
+  <div class="page-container">
+    <ol class="deals">
+      {sections.map((s, i) => <DealSection deal={s.deal} number={String(i + 1).padStart(2, '0')} products={s.products} deals={deals} tag={tag} />)}
+    </ol>
+  </div>
+</Shop>
+<style>
+  .bar { border-block: 1px solid var(--sc-color-border); }
+  .bar-inner { display: flex; height: 3rem; align-items: center; justify-content: space-between; gap: 1rem; }
+  .note { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .sort { position: relative; }
+  summary { display: flex; align-items: center; gap: 0.375rem; height: 3rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .muted { color: var(--sc-color-muted); }
+  .sort :global(.chevron) { transition: transform 0.2s; }
+  .sort[open] :global(.chevron) { transform: rotate(180deg); }
+  .panel { position: absolute; right: 0; top: 100%; z-index: 40; min-width: 14rem; padding-block: 0.25rem; border: 1px solid var(--sc-color-text); background: var(--sc-color-surface); }
+  .panel a { display: flex; height: 2.5rem; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 1rem; color: var(--sc-color-ink-soft); text-decoration: none; }
+  .panel a:hover { background: var(--sc-color-sand); }
+  .panel a[aria-current] { color: var(--sc-color-text); font-weight: 600; }
+  .panel :global(.check) { color: var(--sc-color-steel); }
+  .deals { list-style: none; margin: 0; padding: 1rem 0 4rem; }
+</style>

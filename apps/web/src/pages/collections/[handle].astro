@@ -1,0 +1,89 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import ListingPage from '../../components/ListingPage.astro';
+import { collectionCopy, productTypeNames, saleIntro } from '../../content/collections.ts';
+import { readListing, toQuery } from '../../lib/listing.ts';
+import { shop } from '../../lib/shop.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+const handle = Astro.params.handle!;
+const [collection, deals] = await Promise.all([shop().getCollection(handle), shop().getDeals()]);
+if (!collection) return Astro.rewrite('/404');
+
+const copy = collectionCopy[handle] ?? { title: collection.title, intro: collection.description || undefined };
+const defaultSort = copy.defaultSort ?? 'newest';
+const path = `/collections/${handle}`;
+const state = readListing(Astro.url, defaultSort);
+const result = await shop().browse(toQuery(state, { collection: handle }));
+const dealStrip = copy.dealId ? deals.find((d) => d.id === copy.dealId) ?? null : null;
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+// The sale has category tabs with counts (from the whole sale, before filters).
+const isSale = handle === 'sale';
+const saleAll = isSale ? await shop().browse({ collection: 'sale' }) : null;
+const tabs = saleAll
+  ? [
+      { label: 'All', count: saleAll.total, href: path, current: !state.category.length },
+      ...Object.entries(productTypeNames)
+        .map(([value, label]) => ({ value, label, count: saleAll.facets.productTypes.find((t) => t.value === value)?.count ?? 0 }))
+        .filter((t) => t.count > 0)
+        .map((t) => ({ label: t.label, count: t.count, href: `${path}?category=${t.value}`, current: state.category.length === 1 && state.category[0] === t.value })),
+    ]
+  : [];
+const crumbs = [{ label: 'Home', href: '/' }, ...(copy.trail ?? []), { label: copy.title }];
+---
+<Shop title={copy.metaTitle ?? copy.title} description={copy.description ?? copy.intro}>
+  {isSale && saleAll && (
+    <section class="page-container sale-wrap" aria-label={saleIntro.label} data-sc-id={tag('sale-intro')}>
+      <div class="sale-intro">
+        <p>{saleIntro.lines[0]}</p>
+        <p class="label tabular">{saleIntro.lines[1].replace('{count}', String(saleAll.total)).split(' · ').map((part, i) => i === 0 ? part : <><span class="sep"> · </span>{part}</>)}</p>
+      </div>
+    </section>
+  )}
+  <ListingPage
+    path={path}
+    title={copy.title}
+    intro={copy.intro}
+    crumbs={crumbs}
+    result={result}
+    state={state}
+    deals={deals}
+    defaultSort={defaultSort}
+    wideFilters={copy.wideFilters}
+    dealStrip={dealStrip}
+    keep={state.category.length ? { category: state.category.join(',') } : {}}
+    tag={tag}
+  >
+    {tabs.length > 0 && (
+      <nav class="tabs" aria-label="Sale categories" slot="above-grid" data-sc-id={tag('sale-tabs')}>
+        <ul>
+          {tabs.map((t) => (
+            <li><a class:list={[{ current: t.current }]} href={t.href} aria-current={t.current ? 'page' : undefined}>{t.label} <span class="tabular">{t.count}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </ListingPage>
+</Shop>
+
+<style>
+  .sale-wrap { padding-top: 1rem; }
+  .sale-intro { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.875rem 1rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .sale-intro p { margin: 0; font-size: var(--sc-font-size-sm); color: var(--sc-color-on-dark-muted); }
+  .sale-intro .label { flex-shrink: 0; color: var(--sc-color-on-dark); }
+  .sale-intro .sep { color: var(--sc-color-on-dark-muted); }
+  .tabs { margin-inline: calc(var(--sc-gutter) * -1); padding: 1rem var(--sc-gutter) 0; }
+  .tabs ul { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs a { display: flex; height: 2.5rem; flex-shrink: 0; align-items: center; gap: 0.375rem; padding: 0 1rem; border: 1px solid var(--sc-color-border-strong); font-size: var(--sc-font-size-xs); font-weight: 500; white-space: nowrap; text-decoration: none; transition: border-color 0.15s; }
+  .tabs a:hover { border-color: var(--sc-color-text); }
+  .tabs a.current { border-color: var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .tabs .tabular { color: var(--sc-color-muted); }
+  .tabs a.current .tabular { color: var(--sc-color-on-dark-muted); }
+  .tabs + :global(.grid) { margin-top: 1rem; }
+  @media (min-width: 768px) {
+    .sale-wrap { padding-top: 1.5rem; }
+    .sale-intro { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding-inline: 1.5rem; }
+    .tabs { margin-inline: 0; padding-inline: 0; }
+  }
+</style>

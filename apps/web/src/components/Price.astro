@@ -1,0 +1,26 @@
+---
+/* A price with an optional "From" prefix and a struck-through compare-at price. Steel when reduced. */
+import { money } from '../lib/site.ts';
+interface Props { minor: number; compareAt?: number | null; from?: boolean; size?: 'sm' | 'md' | 'lg' }
+const { minor, compareAt = null, from = false, size = 'sm' } = Astro.props;
+const reduced = !!compareAt && compareAt > minor;
+---
+<span class={`price price--${size}`}>
+  {from && <span class="from">From</span>}
+  <span class:list={['now', { reduced }]}>{money(minor)}</span>
+  {reduced && <s><span class="sr-only">Was </span>{money(compareAt!)}</s>}
+  {reduced && size === 'lg' && <span class="off">-{Math.round((1 - minor / compareAt!) * 100)}%</span>}
+</span>
+<style>
+  .price { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; font-variant-numeric: tabular-nums; }
+  .price--sm { font-size: var(--sc-text-product); }
+  .price--md { font-size: 0.9375rem; }
+  .price--lg { font-size: var(--sc-font-size-xl); line-height: 1.3333; letter-spacing: -0.025em; }
+  .price--lg s { font-size: var(--sc-font-size-base); }
+  .now { font-weight: 500; }
+  .now.reduced { color: var(--sc-color-steel); }
+  .from { margin-right: -0.25rem; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .off { font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  s { color: var(--sc-color-muted); text-decoration-thickness: 1px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

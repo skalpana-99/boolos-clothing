@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_shared_link_column",
+  "info": {
+    "displayName": "Link column",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.link"
+    }
+  }
+}

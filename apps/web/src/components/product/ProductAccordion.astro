@@ -1,0 +1,25 @@
+---
+/* One native <details> row of the product accordions (demo recipe 28). Several can be open at once. No JS. */
+import Icon from '../Icon.astro';
+interface Props { title: string; id: string; open?: boolean; tag?: (part: string) => string | undefined }
+const { title, id, open = false, tag = () => undefined } = Astro.props;
+---
+<details open={open} data-sc-id={tag(id)}>
+  <summary class="label"><span>{title}</span><Icon name="plus" size={16} class="plus" /></summary>
+  <div class="body"><slot /></div>
+</details>
+<style>
+  details { border-bottom: 1px solid var(--sc-color-border); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.5rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  /* Opening and closing slide the answer's height (golden a0d53bd); a browser without ::details-content opens and closes at once. */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height var(--sc-duration-slow) var(--sc-ease), content-visibility var(--sc-duration-slow) allow-discrete; }
+  details[open]::details-content { height: auto; }
+  details :global(.plus) { transition: transform var(--sc-duration-slow) var(--sc-ease); }
+  details[open] :global(.plus) { transform: rotate(45deg); }
+  .body { padding-bottom: 1.5rem; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-ink-soft); }
+  .body :global(p) { margin: 0 0 0.75rem; }
+  .body :global(p:last-child) { margin-bottom: 0; }
+  .body :global(a:not(.link-line)) { text-decoration: underline; text-underline-offset: 4px; }
+</style>

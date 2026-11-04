@@ -1,0 +1,34 @@
+{
+  "collectionName": "components_shared_gallery_items",
+  "info": {
+    "displayName": "Gallery photo",
+    "icon": "picture",
+    "description": "One photo in a product's gallery: an ERP photo (keep it, hide it or move it) or your own upload. The list order is the order on the site; the first shown photo is the main one."
+  },
+  "options": {},
+  "attributes": {
+    "source": {
+      "type": "enumeration",
+      "enum": ["erp", "upload"],
+      "default": "upload",
+      "required": true
+    },
+    "erpImage": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "file": {
+      "type": "media",
+      "allowedTypes": ["images"],
+      "multiple": false
+    },
+    "alt": {
+      "type": "string",
+      "maxLength": 250
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

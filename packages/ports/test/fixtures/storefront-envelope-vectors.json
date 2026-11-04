@@ -1,0 +1,161 @@
+{
+  "generated": "2026-09-12T10:17:36.296Z",
+  "note": "Contract between the TypeScript and Python envelope implementations (DECISIONS L8/L9). Assert signing_input byte-for-byte, and assert signature_b64 verifies. Do NOT assert that your own signature equals signature_b64 - ECDSA is non-deterministic.",
+  "alg": "ES256",
+  "typ": "surge/env",
+  "v": 1,
+  "kid": "vectors.platform.00000001",
+  "key": {
+    "privateJwk": {
+      "kty": "EC",
+      "x": "HPxfjisGH0Nva0jZ3e0HTueFVGZGcZB-rSJX0j8LCw4",
+      "y": "8ABTz4hsPN58i4UIdmXW_hlFM_bX8ybatQKY1WUP8YA",
+      "crv": "P-256",
+      "d": "HBwGISB4AvdmCDHwMmNx3viDwdkVMoMk6LNPwRFZwCM"
+    },
+    "publicJwk": {
+      "kty": "EC",
+      "x": "HPxfjisGH0Nva0jZ3e0HTueFVGZGcZB-rSJX0j8LCw4",
+      "y": "8ABTz4hsPN58i4UIdmXW_hlFM_bX8ybatQKY1WUP8YA",
+      "crv": "P-256"
+    }
+  },
+  "cases": [
+    {
+      "name": "request/quote_cart",
+      "note": "The ordinary request shape. Non-ASCII in the body on purpose: UTF-8 handling is a real drift point.",
+      "header": {
+        "alg": "ES256",
+        "typ": "surge/env",
+        "v": 1,
+        "kid": "vectors.platform.00000001"
+      },
+      "header_b64": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ",
+      "payload": {
+        "iss": "surge-platform",
+        "aud": "connector",
+        "site": "dose.localhost",
+        "merchant": "dose",
+        "method": "storefront_connector.api.quote_cart",
+        "nonce": "0bb4f0a2-5f4d-4a1e-9f27-2b2f1a9c8d31",
+        "iat": 1789200000,
+        "exp": 1789200120,
+        "body": {
+          "cart_id": "018f2b4c-8d7e-7a1b-9c3d-4e5f60718293",
+          "lines": [
+            {
+              "storefront_uid": "018f2b4c-0000-7000-8000-000000000001",
+              "qty": 12,
+              "pack_instance_id": "pk_01",
+              "note": "Hoaders Pack (12 Cans) — lime × 3"
+            }
+          ],
+          "currency": "LKR"
+        }
+      },
+      "payload_b64": "eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsIm1ldGhvZCI6InN0b3JlZnJvbnRfY29ubmVjdG9yLmFwaS5xdW90ZV9jYXJ0Iiwibm9uY2UiOiIwYmI0ZjBhMi01ZjRkLTRhMWUtOWYyNy0yYjJmMWE5YzhkMzEiLCJpYXQiOjE3ODkyMDAwMDAsImV4cCI6MTc4OTIwMDEyMCwiYm9keSI6eyJjYXJ0X2lkIjoiMDE4ZjJiNGMtOGQ3ZS03YTFiLTljM2QtNGU1ZjYwNzE4MjkzIiwibGluZXMiOlt7InN0b3JlZnJvbnRfdWlkIjoiMDE4ZjJiNGMtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicXR5IjoxMiwicGFja19pbnN0YW5jZV9pZCI6InBrXzAxIiwibm90ZSI6IkhvYWRlcnMgUGFjayAoMTIgQ2Fucykg4oCUIGxpbWUgw5cgMyJ9XSwiY3VycmVuY3kiOiJMS1IifX0",
+      "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsIm1ldGhvZCI6InN0b3JlZnJvbnRfY29ubmVjdG9yLmFwaS5xdW90ZV9jYXJ0Iiwibm9uY2UiOiIwYmI0ZjBhMi01ZjRkLTRhMWUtOWYyNy0yYjJmMWE5YzhkMzEiLCJpYXQiOjE3ODkyMDAwMDAsImV4cCI6MTc4OTIwMDEyMCwiYm9keSI6eyJjYXJ0X2lkIjoiMDE4ZjJiNGMtOGQ3ZS03YTFiLTljM2QtNGU1ZjYwNzE4MjkzIiwibGluZXMiOlt7InN0b3JlZnJvbnRfdWlkIjoiMDE4ZjJiNGMtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicXR5IjoxMiwicGFja19pbnN0YW5jZV9pZCI6InBrXzAxIiwibm90ZSI6IkhvYWRlcnMgUGFjayAoMTIgQ2Fucykg4oCUIGxpbWUgw5cgMyJ9XSwiY3VycmVuY3kiOiJMS1IifX0",
+      "signature_b64": "dBpN6EpkGBCVg6-R6q6NgIVBt3HNHnN-TsAv33-3BQZPJNN1dtTaFmQCIBIfkbk5JdG1WcTNq-mpodbiOtM3Yw",
+      "envelope": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsIm1ldGhvZCI6InN0b3JlZnJvbnRfY29ubmVjdG9yLmFwaS5xdW90ZV9jYXJ0Iiwibm9uY2UiOiIwYmI0ZjBhMi01ZjRkLTRhMWUtOWYyNy0yYjJmMWE5YzhkMzEiLCJpYXQiOjE3ODkyMDAwMDAsImV4cCI6MTc4OTIwMDEyMCwiYm9keSI6eyJjYXJ0X2lkIjoiMDE4ZjJiNGMtOGQ3ZS03YTFiLTljM2QtNGU1ZjYwNzE4MjkzIiwibGluZXMiOlt7InN0b3JlZnJvbnRfdWlkIjoiMDE4ZjJiNGMtMDAwMC03MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicXR5IjoxMiwicGFja19pbnN0YW5jZV9pZCI6InBrXzAxIiwibm90ZSI6IkhvYWRlcnMgUGFjayAoMTIgQ2Fucykg4oCUIGxpbWUgw5cgMyJ9XSwiY3VycmVuY3kiOiJMS1IifX0.dBpN6EpkGBCVg6-R6q6NgIVBt3HNHnN-TsAv33-3BQZPJNN1dtTaFmQCIBIfkbk5JdG1WcTNq-mpodbiOtM3Yw"
+    },
+    {
+      "name": "response/quote_cart",
+      "note": "A signed reply carries the site, site_epoch, the connector build, a nonce and an expiry.",
+      "header": {
+        "alg": "ES256",
+        "typ": "surge/env",
+        "v": 1,
+        "kid": "vectors.platform.00000001"
+      },
+      "header_b64": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ",
+      "payload": {
+        "iss": "connector",
+        "aud": "surge-platform",
+        "site": "dose.localhost",
+        "merchant": "dose",
+        "site_epoch": "2026-09-12T09:00:00Z#a91c4f",
+        "connector_build": "0.1.0+local",
+        "nonce": "7c1de0a9-1f2b-4c3d-8e9f-0a1b2c3d4e5f",
+        "iat": 1789200000,
+        "exp": 1789200120,
+        "ok": true,
+        "body": {
+          "quote_id": "018f2b4c-1111-7000-8000-000000000002",
+          "grand_total_minor": 440000,
+          "currency": "LKR",
+          "key_id": "vectors.platform.00000001",
+          "lines": [
+            {
+              "item_code": "DOI-LIME-330",
+              "qty": 3,
+              "rate_minor": 36666,
+              "pack_instance_id": "pk_01"
+            }
+          ]
+        }
+      },
+      "payload_b64": "eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiN2MxZGUwYTktMWYyYi00YzNkLThlOWYtMGExYjJjM2Q0ZTVmIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjp0cnVlLCJib2R5Ijp7InF1b3RlX2lkIjoiMDE4ZjJiNGMtMTExMS03MDAwLTgwMDAtMDAwMDAwMDAwMDAyIiwiZ3JhbmRfdG90YWxfbWlub3IiOjQ0MDAwMCwiY3VycmVuY3kiOiJMS1IiLCJrZXlfaWQiOiJ2ZWN0b3JzLnBsYXRmb3JtLjAwMDAwMDAxIiwibGluZXMiOlt7Iml0ZW1fY29kZSI6IkRPSS1MSU1FLTMzMCIsInF0eSI6MywicmF0ZV9taW5vciI6MzY2NjYsInBhY2tfaW5zdGFuY2VfaWQiOiJwa18wMSJ9XX19",
+      "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiN2MxZGUwYTktMWYyYi00YzNkLThlOWYtMGExYjJjM2Q0ZTVmIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjp0cnVlLCJib2R5Ijp7InF1b3RlX2lkIjoiMDE4ZjJiNGMtMTExMS03MDAwLTgwMDAtMDAwMDAwMDAwMDAyIiwiZ3JhbmRfdG90YWxfbWlub3IiOjQ0MDAwMCwiY3VycmVuY3kiOiJMS1IiLCJrZXlfaWQiOiJ2ZWN0b3JzLnBsYXRmb3JtLjAwMDAwMDAxIiwibGluZXMiOlt7Iml0ZW1fY29kZSI6IkRPSS1MSU1FLTMzMCIsInF0eSI6MywicmF0ZV9taW5vciI6MzY2NjYsInBhY2tfaW5zdGFuY2VfaWQiOiJwa18wMSJ9XX19",
+      "signature_b64": "xlAzFnzLtYHHm4IWYmE6cy9HmJJ-9cTxMG7KCBbkSDBeVUD587wnksIGTw86GRVU-F--NuR0vkDiR36Qx71bdQ",
+      "envelope": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiN2MxZGUwYTktMWYyYi00YzNkLThlOWYtMGExYjJjM2Q0ZTVmIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjp0cnVlLCJib2R5Ijp7InF1b3RlX2lkIjoiMDE4ZjJiNGMtMTExMS03MDAwLTgwMDAtMDAwMDAwMDAwMDAyIiwiZ3JhbmRfdG90YWxfbWlub3IiOjQ0MDAwMCwiY3VycmVuY3kiOiJMS1IiLCJrZXlfaWQiOiJ2ZWN0b3JzLnBsYXRmb3JtLjAwMDAwMDAxIiwibGluZXMiOlt7Iml0ZW1fY29kZSI6IkRPSS1MSU1FLTMzMCIsInF0eSI6MywicmF0ZV9taW5vciI6MzY2NjYsInBhY2tfaW5zdGFuY2VfaWQiOiJwa18wMSJ9XX19.xlAzFnzLtYHHm4IWYmE6cy9HmJJ-9cTxMG7KCBbkSDBeVUD587wnksIGTw86GRVU-F--NuR0vkDiR36Qx71bdQ"
+    },
+    {
+      "name": "response/error",
+      "note": "A typed error is still a signed envelope; ok is false and body carries the taxonomy code.",
+      "header": {
+        "alg": "ES256",
+        "typ": "surge/env",
+        "v": 1,
+        "kid": "vectors.platform.00000001"
+      },
+      "header_b64": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ",
+      "payload": {
+        "iss": "connector",
+        "aud": "surge-platform",
+        "site": "dose.localhost",
+        "merchant": "dose",
+        "site_epoch": "2026-09-12T09:00:00Z#a91c4f",
+        "connector_build": "0.1.0+local",
+        "nonce": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "iat": 1789200000,
+        "exp": 1789200120,
+        "ok": false,
+        "body": {
+          "code": "DISPLAYED_PRICE_EXCEEDED",
+          "message": "quoted total is above the displayed pack price",
+          "retryable": false
+        }
+      },
+      "payload_b64": "eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiNWE0YjNjMmQtMWUwZi00YTliLThjN2QtNmU1ZjRhM2IyYzFkIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjpmYWxzZSwiYm9keSI6eyJjb2RlIjoiRElTUExBWUVEX1BSSUNFX0VYQ0VFREVEIiwibWVzc2FnZSI6InF1b3RlZCB0b3RhbCBpcyBhYm92ZSB0aGUgZGlzcGxheWVkIHBhY2sgcHJpY2UiLCJyZXRyeWFibGUiOmZhbHNlfX0",
+      "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiNWE0YjNjMmQtMWUwZi00YTliLThjN2QtNmU1ZjRhM2IyYzFkIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjpmYWxzZSwiYm9keSI6eyJjb2RlIjoiRElTUExBWUVEX1BSSUNFX0VYQ0VFREVEIiwibWVzc2FnZSI6InF1b3RlZCB0b3RhbCBpcyBhYm92ZSB0aGUgZGlzcGxheWVkIHBhY2sgcHJpY2UiLCJyZXRyeWFibGUiOmZhbHNlfX0",
+      "signature_b64": "xIPZipzdXyMdOPkoAaBQEL4yg6Au-kbJ3cCxEDm_wiWYV_BprEberMuAXCFO1WviCME64GnUWIW0UNL0mcYTpw",
+      "envelope": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJjb25uZWN0b3IiLCJhdWQiOiJzdXJnZS1wbGF0Zm9ybSIsInNpdGUiOiJkb3NlLmxvY2FsaG9zdCIsIm1lcmNoYW50IjoiZG9zZSIsInNpdGVfZXBvY2giOiIyMDI2LTA5LTEyVDA5OjAwOjAwWiNhOTFjNGYiLCJjb25uZWN0b3JfYnVpbGQiOiIwLjEuMCtsb2NhbCIsIm5vbmNlIjoiNWE0YjNjMmQtMWUwZi00YTliLThjN2QtNmU1ZjRhM2IyYzFkIiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsIm9rIjpmYWxzZSwiYm9keSI6eyJjb2RlIjoiRElTUExBWUVEX1BSSUNFX0VYQ0VFREVEIiwibWVzc2FnZSI6InF1b3RlZCB0b3RhbCBpcyBhYm92ZSB0aGUgZGlzcGxheWVkIHBhY2sgcHJpY2UiLCJyZXRyeWFibGUiOmZhbHNlfX0.xIPZipzdXyMdOPkoAaBQEL4yg6Au-kbJ3cCxEDm_wiWYV_BprEberMuAXCFO1WviCME64GnUWIW0UNL0mcYTpw"
+    },
+    {
+      "name": "request/empty-body",
+      "note": "Degenerate shapes must still round-trip identically in both languages.",
+      "header": {
+        "alg": "ES256",
+        "typ": "surge/env",
+        "v": 1,
+        "kid": "vectors.platform.00000001"
+      },
+      "header_b64": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ",
+      "payload": {
+        "iss": "surge-platform",
+        "aud": "connector",
+        "site": "client-b.localhost",
+        "merchant": "clientb",
+        "method": "storefront_connector.api.health_readiness",
+        "nonce": "11111111-2222-3333-4444-555555555555",
+        "iat": 1789200000,
+        "exp": 1789200120,
+        "body": {}
+      },
+      "payload_b64": "eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJjbGllbnQtYi5sb2NhbGhvc3QiLCJtZXJjaGFudCI6ImNsaWVudGIiLCJtZXRob2QiOiJzdG9yZWZyb250X2Nvbm5lY3Rvci5hcGkuaGVhbHRoX3JlYWRpbmVzcyIsIm5vbmNlIjoiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsImJvZHkiOnt9fQ",
+      "signing_input": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJjbGllbnQtYi5sb2NhbGhvc3QiLCJtZXJjaGFudCI6ImNsaWVudGIiLCJtZXRob2QiOiJzdG9yZWZyb250X2Nvbm5lY3Rvci5hcGkuaGVhbHRoX3JlYWRpbmVzcyIsIm5vbmNlIjoiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsImJvZHkiOnt9fQ",
+      "signature_b64": "DTQpHxihfLIyc-5LkAWUAVYPDILrNQwyLQG_3zj1wHybX3ycA3mzysy7kR2un_hCYf3Ee4REVc85pNsHS3jcYw",
+      "envelope": "eyJhbGciOiJFUzI1NiIsInR5cCI6InN1cmdlL2VudiIsInYiOjEsImtpZCI6InZlY3RvcnMucGxhdGZvcm0uMDAwMDAwMDEifQ.eyJpc3MiOiJzdXJnZS1wbGF0Zm9ybSIsImF1ZCI6ImNvbm5lY3RvciIsInNpdGUiOiJjbGllbnQtYi5sb2NhbGhvc3QiLCJtZXJjaGFudCI6ImNsaWVudGIiLCJtZXRob2QiOiJzdG9yZWZyb250X2Nvbm5lY3Rvci5hcGkuaGVhbHRoX3JlYWRpbmVzcyIsIm5vbmNlIjoiMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1IiwiaWF0IjoxNzg5MjAwMDAwLCJleHAiOjE3ODkyMDAxMjAsImJvZHkiOnt9fQ.DTQpHxihfLIyc-5LkAWUAVYPDILrNQwyLQG_3zj1wHybX3ycA3mzysy7kR2un_hCYf3Ee4REVc85pNsHS3jcYw"
+    }
+  ]
+}

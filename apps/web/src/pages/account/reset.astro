@@ -1,0 +1,112 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { site } from '../../lib/site.ts';
+import { field, fromThisSite, passwordAccounts } from '../../lib/account.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { LIMITS } from '@surge/ports';
+
+/*
+ * Password reset, two steps on one page:
+ *   /account/reset                the request form (mobile or email). The answer is always the same, account or not.
+ *   /account/reset?token=…        the new-password form, from the emailed link. Saving signs the shopper in.
+ * The token travels in the form body when posted (never logged, never in a URL we make), and the page sends no referrer to other sites.
+ * Reset links go by email only, to the address on the account (DN-15: the form asks for the email; mobile sign-in is off).
+ */
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+if (!passwordAccounts()) return redirect('/account');
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const copy = account.reset;
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+let token = Astro.url.searchParams.get('token') ?? '';
+const values = { login: '' };
+const errors: { login?: string; password?: string } = {};
+let error: string | null = null;
+let sent = false;
+let devLink: string | null = null;
+let deadLink = false;
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  if (f.get('step') === 'set') {
+    token = field(f, 'token', 64);
+    const password = field(f, 'password', 1000, false);
+    if (password.length < LIMITS.PASSWORD_MIN_LENGTH || password.length > 200) errors.password = account.errors.newPassword;
+    else if (!TOKEN.test(token)) deadLink = true;
+    else {
+      try {
+        await shop().resetPassword(ctx, { token, password });
+        return redirect('/account');
+      } catch (err) {
+        const reason = reasonOf(err);
+        if (reason === 'token_invalid') deadLink = true;
+        else if (reason === 'invalid_input') errors.password = account.errors.newPassword;
+        else error = messageFor(reason);
+      }
+    }
+  } else {
+    token = '';
+    values.login = field(f, 'login');
+    if (!values.login) errors.login = account.errors.login;
+    else {
+      try {
+        const res = await shop().requestPasswordReset(shopper(Astro.cookies, { request: Astro.request, clientAddress: () => Astro.clientAddress }), { login: values.login });
+        sent = true;
+        devLink = res.devLink ?? null; // mock adapter only: no email leaves a demo shop
+      } catch (err) {
+        const reason = reasonOf(err);
+        error = reason === 'too_many_tries' ? (err as Error).message : messageFor(reason);
+      }
+    }
+  }
+} else if (token && !TOKEN.test(token)) {
+  deadLink = true;
+}
+const setStep = !!token && !deadLink;
+---
+<Shop title={copy.seo.title} description={copy.seo.description} noindex>
+  <meta slot="head" name="referrer" content="same-origin" /><!-- no referrer (with the token) to other sites; same-origin keeps the Origin header for the CSRF check -->
+  <PageHeader title={setStep ? copy.newTitle : copy.title} intro={setStep ? copy.newIntro : copy.intro} tag={tag} />
+  <section class="page-container body" data-sc-id={tag('reset')}>
+    {setStep ? (
+      <form method="post" action="/account/reset" class="form-stack" data-sc-id={tag('reset-form')}>
+        {error && <Notice tone="error" name="reset-form__error" tag={tag}>{error}</Notice>}
+        <input type="hidden" name="step" value="set" />
+        <input type="hidden" name="token" value={token} />
+        <Field name="password" label={copy.newPassword} type="password" required hint={account.register.passwordHint} autocomplete="new-password" error={errors.password} tag={tag} tagName="reset-form__password" />
+        <button type="submit" class="form-submit" data-pending={copy.newPending} data-sc-id={tag('reset-form__submit')}>{copy.newSubmit}</button>
+      </form>
+    ) : (
+      <form method="post" action="/account/reset" class="form-stack" data-sc-id={tag('reset-form')}>
+        {deadLink && <Notice tone="error" name="reset-form__dead-link" tag={tag}>{messageFor('token_invalid')}</Notice>}
+        {error && <Notice tone="error" name="reset-form__error" tag={tag}>{error}</Notice>}
+        {sent && <Notice tone="info" name="reset-form__sent" tag={tag}>{copy.sent}</Notice>}
+        {devLink && (
+          <Notice tone="info" name="reset-form__dev-link" tag={tag}>
+            {copy.devLink}{' '}<a href={devLink} data-testid="dev-reset-link" data-sc-id={tag('reset-form__dev-link-open')}>{copy.newTitle}</a>
+          </Notice>
+        )}
+        <input type="hidden" name="step" value="request" />
+        <Field name="login" label={copy.login} type="email" required autocomplete="username" value={values.login} error={errors.login} tag={tag} tagName="reset-form__login" />
+        <button type="submit" class="form-submit" data-pending={copy.pending} data-sc-id={tag('reset-form__submit')}>{deadLink ? copy.again : copy.submit}</button>
+      </form>
+    )}
+    <a class="link-line back" href={copy.back.href} data-sc-id={tag('reset-form__back')}>{copy.back.label}</a>
+  </section>
+  <PendingSubmit />
+</Shop>
+<style>
+  .body { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 5rem; }
+  .back { align-self: flex-start; }
+  .body :global(.notice a) { text-decoration: underline; text-underline-offset: 4px; }
+</style>

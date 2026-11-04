@@ -1,0 +1,109 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Field from '../../components/Field.astro';
+import Notice from '../../components/Notice.astro';
+import PendingSubmit from '../../components/account/PendingSubmit.astro';
+import { account } from '../../content/account.ts';
+import { shop } from '../../lib/shop.ts';
+import { shopper } from '../../lib/session.ts';
+import { site } from '../../lib/site.ts';
+import { field, fromThisSite, passwordAccounts } from '../../lib/account.ts';
+import { messageFor, reasonOf, redirect } from '../../lib/messages.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { LIMITS, PortsError } from '@surge/ports';
+
+/*
+ * Account setup (DN-16): a guest's first order makes an account with no password and emails one link
+ *   /account/setup?token=…      "Set your password": new password, confirm password, the sign-up consent tick. Saving
+ *                               sets the password, confirms the email and signs the shopper in (-> /account).
+ *   a dead or missing link      points to "Forgot password", which sends a new setup link to an account with no
+ *                               password (DC, 3 Nov: no separate resend).
+ * The token travels in the form body when posted (never logged, never in a URL we make), and the page sends no referrer
+ * to other sites (same-origin keeps the Origin header for the CSRF check).
+ */
+if (site().commerce.signIn === 'none') return Astro.rewrite('/404');
+if (!passwordAccounts()) return redirect('/account');
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const ctx = shopper(Astro.cookies);
+const copy = account.setup;
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+let token = Astro.url.searchParams.get('token') ?? '';
+type Key = 'password' | 'confirmPassword' | 'consent';
+const errors: Partial<Record<Key, string>> = {};
+let consent = false;
+let error: string | null = null;
+let deadLink = !!token && !TOKEN.test(token);
+
+if (Astro.request.method === 'POST') {
+  if (!fromThisSite(Astro.request)) return new Response('Refused', { status: 403 });
+  const f = await Astro.request.formData().catch(() => new FormData());
+  token = field(f, 'token', 64);
+  const password = field(f, 'password', 1000, false);
+  const confirmPassword = field(f, 'confirmPassword', 1000, false);
+  consent = f.get('consent') === '1';
+  if (password.length < LIMITS.PASSWORD_MIN_LENGTH || password.length > 200) errors.password = account.errors.newPassword;
+  else if (confirmPassword !== password) errors.confirmPassword = account.errors.confirmPassword;
+  if (!consent) errors.consent = account.errors.consent;
+  if (!TOKEN.test(token)) deadLink = true;
+  else if (!Object.keys(errors).length) {
+    try {
+      await shop().setupAccount(ctx, { token, password, confirmPassword, consent: { accepted: true, version: account.register.consentVersion } });
+      return redirect('/account?ready=1');
+    } catch (err) {
+      const reason = reasonOf(err);
+      const at = err instanceof PortsError ? err.field : undefined;
+      if (reason === 'token_invalid') deadLink = true;
+      else if (reason === 'invalid_input' && (at === 'confirmPassword' || at === 'consent')) errors[at] = account.errors[at];
+      else if (reason === 'invalid_input' && at !== 'token') errors.password = account.errors.newPassword;
+      else if (reason === 'invalid_input') deadLink = true;
+      else error = reason === 'too_many_tries' ? (err as Error).message : messageFor(reason);
+    }
+  }
+}
+const setStep = !!token && !deadLink;
+const c = account.register.consent;
+---
+<Shop title={copy.seo.title} description={copy.seo.description} noindex>
+  <meta slot="head" name="referrer" content="same-origin" /><!-- no referrer (with the token) to other sites; same-origin keeps the Origin header for the CSRF check -->
+  <PageHeader title={copy.title} intro={setStep ? copy.intro : undefined} tag={tag} />
+  <section class="page-container body" data-sc-id={tag('setup')}>
+    {setStep ? (
+      <form method="post" action="/account/setup" class="form-stack" novalidate data-sc-id={tag('setup-form')}>
+        {error && <Notice tone="error" name="setup-form__error" tag={tag}>{error}</Notice>}
+        <input type="hidden" name="step" value="set" />
+        <input type="hidden" name="token" value={token} />
+        <Field name="password" label={copy.password} type="password" required hint={account.register.passwordHint} autocomplete="new-password" error={errors.password} tag={tag} tagName="setup-form__password" />
+        <Field name="confirmPassword" label={copy.confirmPassword} type="password" required autocomplete="new-password" error={errors.confirmPassword} tag={tag} tagName="setup-form__confirm-password" />
+        <div class="consent" data-sc-id={tag('setup-form__consent')}>
+          <label class="check">
+            <input type="checkbox" name="consent" value="1" checked={consent} required aria-invalid={errors.consent ? 'true' : undefined} aria-describedby={errors.consent ? 'f-consent-e' : undefined} />
+            <span>{c.before}<a href={c.terms.href}>{c.terms.label}</a>{c.middle}<a href={c.privacy.href}>{c.privacy.label}</a>{c.after}</span>
+          </label>
+          {errors.consent && <p class="err" id="f-consent-e">{errors.consent}</p>}
+        </div>
+        <button type="submit" class="form-submit" data-pending={copy.pending} data-sc-id={tag('setup-form__submit')}>{copy.submit}</button>
+      </form>
+    ) : (
+      <div class="form-stack" data-sc-id={tag('setup-dead')}>
+        <Notice tone={deadLink ? 'error' : 'info'} name="setup-dead__notice" tag={tag}>{deadLink ? copy.dead : copy.missing}</Notice>
+        <a class="link-line" href={copy.forgot.href} data-sc-id={tag('setup-dead__forgot')}>{copy.forgot.label}</a>
+      </div>
+    )}
+    <a class="link-line back" href={copy.back.href} data-sc-id={tag('setup__back')}>{copy.back.label}</a>
+  </section>
+  <PendingSubmit />
+</Shop>
+<style>
+  .body { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 5rem; }
+  .back { align-self: flex-start; }
+  .body :global(.notice a) { text-decoration: underline; text-underline-offset: 4px; }
+  .consent { display: flex; flex-direction: column; gap: 0.375rem; }
+  .check { display: flex; align-items: flex-start; gap: 0.625rem; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); cursor: pointer; }
+  .check input { flex: none; width: 1rem; height: 1rem; margin: 0.25rem 0 0; border-radius: 0; accent-color: var(--sc-color-text); }
+  .check a { color: var(--sc-color-text); text-decoration: underline; text-underline-offset: 4px; }
+  .err { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-low); }
+</style>

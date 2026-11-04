@@ -1,0 +1,35 @@
+---
+import Shop from '../../layouts/Shop.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Prose from '../../components/Prose.astro';
+import Notice from '../../components/Notice.astro';
+import HelpAside from '../../components/HelpAside.astro';
+import { policyByHandle } from '../../content/policies.ts';
+import { homeCrumb } from '../../content/info-pages.ts';
+import { inline } from '../../lib/inline-md.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+
+// Policy text lives in src/content/policies.ts until the CMS step.
+const policy = policyByHandle(Astro.params.slug ?? '');
+if (!policy) return Astro.rewrite('/404');
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+---
+<Shop title={policy.seo.title} description={policy.seo.description}>
+  <PageHeader title={policy.title} intro={policy.intro} crumbs={[homeCrumb, { label: policy.title }]} tag={tag} />
+  <div class:list={['page-container', 'layout', { aside: policy.helpAside }]}>
+    <div class="main">
+      <Notice html={inline(policy.draft)} name="policy__draft-note" tag={tag} />
+      <Prose sections={policy.sections} name="policy__body" tag={tag} />
+    </div>
+    {policy.helpAside && <div class="side"><HelpAside tag={tag} /></div>}
+  </div>
+</Shop>
+<style>
+  .layout { display: grid; gap: 2.5rem; padding-block: 1rem 5rem; }
+  .main { display: flex; flex-direction: column; gap: 2rem; max-width: 68ch; }
+  @media (min-width: 768px) {
+    .layout { padding-block: 1.5rem 6rem; }
+    .layout.aside { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; }
+    .side { align-self: start; position: sticky; top: 6rem; }
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+/* Form notice (recipe 40). tone: info (status) or error (alert). `html` is inline-markdown output. */
+interface Props { tone?: 'info' | 'error'; html?: string; tag?: (part: string) => string | undefined; name?: string }
+const { tone = 'info', html, tag = () => undefined, name = 'notice' } = Astro.props;
+---
+<div class={`notice ${tone}`} role={tone === 'error' ? 'alert' : 'status'} data-sc-id={tag(name)}>
+  {html ? <Fragment set:html={html} /> : <slot />}
+</div>
+<style>
+  .notice { border: 1px solid var(--sc-color-border); background: var(--sc-color-sand); padding: 0.75rem 1rem; font-size: var(--sc-font-size-sm); color: var(--sc-color-text); }
+  .notice.error { border-color: var(--sc-color-low); background: var(--sc-color-low-soft); color: var(--sc-color-low); }
+</style>

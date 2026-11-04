@@ -1,0 +1,12 @@
+{
+  "name": "demo",
+  "version": 1,
+  "label": "Demo: mock shop data and mock payments",
+  "services": ["web", "cms", "db"],
+  "adapter": "mock",
+  "gateway": "mock",
+  "domainPattern": "{site}-demo.{stagingDomain}",
+  "noindex": true,
+  "deploy": "any-dev",
+  "replicas": 1
+}

@@ -1,0 +1,14 @@
+---
+/** A thin bar above the header. Shows nothing when there is no message. */
+interface Props { message?: string | null; href?: string | null }
+const { message, href } = Astro.props;
+---
+{message && (
+  <div class="sc-announcement" role="region" aria-label="Announcement">
+    <div class="sc-container">{href ? <a href={href}>{message}</a> : message}</div>
+  </div>
+)}
+<style>
+  .sc-announcement { background: var(--sc-color-accent); color: var(--sc-color-accent-text); text-align: center; font-size: 0.9rem; padding: var(--sc-space-2) 0; }
+  .sc-announcement a { color: inherit; }
+</style>

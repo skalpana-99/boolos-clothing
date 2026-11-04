@@ -1,0 +1,12 @@
+---
+/* The design swaps a form's button label while it is sending ("Signing in…"). Buttons opt in with data-pending="…". */
+---
+<script>
+  document.addEventListener('submit', (e) => {
+    const form = e.target as HTMLFormElement;
+    const button = form.querySelector<HTMLButtonElement>('button[data-pending]');
+    if (!button || e.defaultPrevented) return;
+    button.textContent = button.dataset.pending ?? button.textContent;
+    button.setAttribute('aria-disabled', 'true'); // not `disabled`: that would drop it from the form data
+  });
+</script>

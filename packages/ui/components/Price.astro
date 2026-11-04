@@ -1,0 +1,10 @@
+---
+/** A price, with the old price struck through when it was higher. `format` turns minor units into text. */
+interface Props { minor: number; compareAtMinor?: number | null; format: (minor: number) => string }
+const { minor, compareAtMinor, format } = Astro.props;
+const onSale = compareAtMinor != null && compareAtMinor > minor;
+---
+<span class="sc-price">
+  {format(minor)}
+  {onSale && <s aria-label={`was ${format(compareAtMinor!)}`}>{format(compareAtMinor!)}</s>}
+</span>

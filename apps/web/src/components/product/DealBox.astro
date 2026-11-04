@@ -1,0 +1,25 @@
+---
+/* The deal under the price: a bundle ("Buy 2 for ...") or a Change Pack note. The whole box is a link to the deal. */
+import type { Deal } from '@surge/ports';
+interface Props { deal: Deal; tag?: (part: string) => string | undefined }
+const { deal, tag = () => undefined } = Astro.props;
+const pack = deal.kind === 'pack';
+const headline = pack ? `Change Pack · ${deal.title}` : deal.headline;
+const body = pack ? `${deal.title}: the saving on singles is already in the pack price.` : `${deal.description} Applied automatically in your cart.`;
+---
+<a class="deal" href={`/pages/innerwear-deals#${deal.id}`} data-sc-id={tag('deal-box')}>
+  <span class="badge label">Deal</span>
+  <span class="text">
+    <span class="headline">{headline}</span>
+    <span class="body">{body}</span>
+    <span class="link-line more">See all Innerwear Deals</span>
+  </span>
+</a>
+<style>
+  .deal { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--sc-color-text); color: var(--sc-color-text); text-decoration: none; }
+  .badge { flex-shrink: 0; padding: 0.25rem 0.5rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .text { display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--sc-font-size-sm); }
+  .headline { font-weight: 500; }
+  .body { color: var(--sc-color-muted); }
+  .more { align-self: flex-start; margin-top: 0.25rem; font-size: var(--sc-font-size-xs); color: var(--sc-color-text); }
+</style>
