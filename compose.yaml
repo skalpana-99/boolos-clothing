@@ -3,7 +3,7 @@
 #   2. docker compose up -d --build
 #   3. open http://127.0.0.1:4321 (shop) and http://127.0.0.1:4337/admin (CMS)
 # Every port is bound to 127.0.0.1 only, so nothing is reachable from other machines.
-name: comfort-outlet
+name: boolos-store
 
 services:
   db:
@@ -50,11 +50,13 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       CMS_REFRESH_SECRET: ${CMS_REFRESH_SECRET}
-      WEB_REFRESH_URL: http://web:4321/api/cms/refresh
+      WEB_REFRESH_URL: ${WEB_REFRESH_URL:-http://host.docker.internal:4321/api/cms/refresh}
       SEED_ON_BOOT: "true"
       SEED_DATASET: ${SEED_DATASET:-test-shop}
       SITE_DISPLAY_NAME: ${SITE_DISPLAY_NAME:-}
       STRAPI_TELEMETRY_DISABLED: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - cms-uploads:/app/apps/cms/public/uploads
     ports:
