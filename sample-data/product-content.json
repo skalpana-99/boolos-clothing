@@ -1,524 +1,188 @@
 {
- "clr-chino-shorts": {
-  "fabric": "98% cotton, 2% elastane twill",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/shorts-khaki.jpg",
-    "alt": "Chino Shorts, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-30710089.jpeg",
-    "alt": "Chino Shorts, sample photo 2"
-   }
-  ]
- },
- "clr-classic-polo": {
-  "fabric": "100% cotton pique",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-11100267.jpeg",
-    "alt": "Pique Polo Shirt, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-8850895.jpeg",
-    "alt": "Pique Polo Shirt, sample photo 2"
-   }
-  ]
- },
- "clr-co-colour-vest": {
-  "fabric": "100% combed cotton",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-20550904.jpeg",
-    "alt": "Colour Crew Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-26510727.jpeg",
-    "alt": "Colour Crew Vest, sample photo 2"
-   }
-  ]
- },
- "clr-co-pattern-socks": {
-  "fabric": "Cotton blend",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-8187629.jpeg",
-    "alt": "Pattern Crew Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594414.jpeg",
-    "alt": "Pattern Crew Socks, sample photo 2"
-   }
-  ]
- },
- "clr-graphic-tee": {
-  "fabric": "100% cotton, 180 gsm",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/tee-green-graphic.jpg",
-    "alt": "Graphic Print Tee, sample photo 1"
-   }
-  ]
- },
- "clr-henley-tee": {
-  "fabric": "100% slub cotton",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/henley-maroon.jpg",
-    "alt": "Henley Tee, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-14254077.jpeg",
-    "alt": "Henley Tee, sample photo 2"
-   }
-  ]
- },
- "clr-linen-shirt": {
-  "fabric": "55% linen, 45% cotton",
-  "fit": "Relaxed fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-22441291.jpeg",
-    "alt": "Linen Blend Shirt, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-22441297.jpeg",
-    "alt": "Linen Blend Shirt, sample photo 2"
-   }
-  ]
- },
- "clr-lounge-pants": {
-  "fabric": "Cotton-modal jersey",
-  "fit": "Relaxed fit.",
-  "images": [
-   {
-    "url": "/images/products/lounge-pants-grey.jpg",
-    "alt": "Lounge Pyjama Pants, sample photo 1"
-   },
-   {
-    "url": "/images/products/joggers-navy.jpg",
-    "alt": "Lounge Pyjama Pants, sample photo 2"
-   }
-  ]
- },
- "clr-oxford-shirt": {
-  "fabric": "100% cotton Oxford",
-  "fit": "Tailored fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-34335454.jpeg",
-    "alt": "Oxford Shirt, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-13381986.jpeg",
-    "alt": "Oxford Shirt, sample photo 2"
-   }
-  ]
- },
- "clr-performance-tee": {
-  "fabric": "Polyester, elastane",
-  "fit": "Athletic fit.",
-  "images": [
-   {
-    "url": "/images/products/tee-red-performance.jpg",
-    "alt": "Performance Tee, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-32694255.jpeg",
-    "alt": "Performance Tee, sample photo 2"
-   }
-  ]
- },
- "clr-swim-shorts": {
-  "fabric": "Recycled polyester",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-31940690.jpeg",
-    "alt": "Swim Shorts, sample photo 1"
-   }
-  ]
- },
- "clr-track-jacket": {
-  "fabric": "Polyester tricot",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-37124604.jpeg",
-    "alt": "Track Jacket, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-37124606.jpeg",
-    "alt": "Track Jacket, sample photo 2"
-   }
-  ]
- },
- "clr-w-lounge-bralette": {
-  "fabric": "Modal, elastane",
-  "fit": "Wire-free. Light support.",
-  "images": [
-   {
-    "url": "/images/products/pexels-6311566.jpeg",
-    "alt": "Lounge Bralette, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-6311626.jpeg",
-    "alt": "Lounge Bralette, sample photo 2"
-   }
-  ]
- },
- "clr-w-seamless-2-pack": {
-  "fabric": "Nylon, elastane",
-  "fit": "Mid rise.",
-  "images": [
-   {
-    "url": "/images/products/pexels-7281994.jpeg",
-    "alt": "Seamless Briefs 2-Pack, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-8783684.jpeg",
-    "alt": "Seamless Briefs 2-Pack, sample photo 2"
-   }
-  ]
- },
- "clr-w-vneck-tee": {
-  "fabric": "100% slub cotton",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/women-vneck-tee-black.jpg",
-    "alt": "Women's V-neck Tee, sample photo 1"
-   },
-   {
-    "url": "/images/products/women-vneck-tee-teal.jpg",
-    "alt": "Women's V-neck Tee, sample photo 2"
-   }
-  ]
- },
- "clr-xyxx-printed-trunk": {
-  "fabric": "Micro modal, elastane",
-  "fit": "Snug fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-8874708.jpeg",
-    "alt": "Printed Trunk, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-8874709.jpeg",
-    "alt": "Printed Trunk, sample photo 2"
-   }
-  ]
- },
- "co-active-gym-vest": {
-  "fabric": "88% polyester, 12% elastane, quick-dry",
-  "fit": "Athletic fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-31492771.jpeg",
-    "alt": "Active Gym Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-31492766.jpeg",
-    "alt": "Active Gym Vest, sample photo 2"
-   }
-  ]
- },
- "co-ankle-socks": {
-  "fabric": "80% cotton, 18% polyamide, 2% elastane",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594141.jpeg",
-    "alt": "Ankle Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594145.jpeg",
-    "alt": "Ankle Socks, sample photo 2"
-   }
-  ]
- },
- "co-bamboo-socks": {
-  "fabric": "75% bamboo viscose, 22% polyamide, 3% elastane",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594148.jpeg",
-    "alt": "Bamboo Crew Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594141.jpeg",
-    "alt": "Bamboo Crew Socks, sample photo 2"
-   }
-  ]
- },
- "co-classic-crew-vest": {
-  "fabric": "100% combed cotton, 160 gsm",
-  "fit": "Regular fit. True to size.",
-  "images": [
-   {
-    "url": "/images/products/vest-white-crew-model.jpg",
-    "alt": "Classic Crew Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-36451815.jpeg",
-    "alt": "Classic Crew Vest, sample photo 2"
-   },
-   {
-    "url": "/images/products/pexels-36451808.jpeg",
-    "alt": "Classic Crew Vest, sample photo 3"
-   },
-   {
-    "url": "/images/products/pexels-36451749.jpeg",
-    "alt": "Classic Crew Vest, sample photo 4"
-   }
-  ]
- },
- "co-everyday-crew-socks": {
-  "fabric": "80% cotton, 17% polyamide, 3% elastane",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594142.jpeg",
-    "alt": "Everyday Crew Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-5746076.jpeg",
-    "alt": "Everyday Crew Socks, sample photo 2"
-   }
-  ]
- },
- "co-no-show-socks": {
-  "fabric": "Cotton blend with silicone grip",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594146.jpeg",
-    "alt": "No-Show Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-5746076.jpeg",
-    "alt": "No-Show Socks, sample photo 2"
-   }
-  ]
- },
- "co-office-socks": {
-  "fabric": "Mercerised cotton blend",
-  "fit": "One size, fits UK 6–11.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594145.jpeg",
-    "alt": "Office Dress Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594141.jpeg",
-    "alt": "Office Dress Socks, sample photo 2"
-   }
-  ]
- },
- "co-ribbed-tank-vest": {
-  "fabric": "95% cotton, 5% elastane rib",
-  "fit": "Slim fit. Size up for a relaxed feel.",
-  "images": [
-   {
-    "url": "/images/products/pexels-31870436.jpeg",
-    "alt": "Ribbed Tank Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-31870435.jpeg",
-    "alt": "Ribbed Tank Vest, sample photo 2"
-   }
-  ]
- },
- "co-seamless-vest": {
-  "fabric": "92% nylon, 8% elastane",
-  "fit": "Close fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-31585340.jpeg",
-    "alt": "Seamless Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-29219308.jpeg",
-    "alt": "Seamless Vest, sample photo 2"
-   }
-  ]
- },
- "co-sleeveless-muscle-vest": {
-  "fabric": "100% cotton jersey",
-  "fit": "Relaxed fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-15072826.jpeg",
-    "alt": "Sleeveless Muscle Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-36451773.jpeg",
-    "alt": "Sleeveless Muscle Vest, sample photo 2"
-   }
-  ]
- },
- "co-sport-cushion-socks": {
-  "fabric": "Cotton, polyester, elastane",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-5746076.jpeg",
-    "alt": "Sport Cushion Socks, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594142.jpeg",
-    "alt": "Sport Cushion Socks, sample photo 2"
-   }
-  ]
- },
- "co-thermal-vest": {
-  "fabric": "Cotton waffle knit",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-25000735.jpeg",
-    "alt": "Light Thermal Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-26510777.jpeg",
-    "alt": "Light Thermal Vest, sample photo 2"
-   }
-  ]
- },
- "co-v-neck-vest": {
-  "fabric": "100% cotton, 150 gsm",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-31849220.jpeg",
-    "alt": "Cotton V-Neck Vest, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-31870435.jpeg",
-    "alt": "Cotton V-Neck Vest, sample photo 2"
-   }
-  ]
- },
- "socks-change-pack": {
-  "fabric": "80% cotton, 17% polyamide, 3% elastane",
-  "fit": "S/M fits UK 5–8, L/XL fits UK 9–12.",
-  "images": [
-   {
-    "url": "/images/products/pexels-9594414.jpeg",
-    "alt": "Socks Change Pack, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-9594142.jpeg",
-    "alt": "Socks Change Pack, sample photo 2"
-   }
-  ]
- },
- "underwear-change-pack": {
-  "fabric": "Micro modal, elastane",
-  "fit": "Snug fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-6799855.jpeg",
-    "alt": "Underwear Change Pack, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-4440576.jpeg",
-    "alt": "Underwear Change Pack, sample photo 2"
-   }
-  ]
- },
- "vest-change-pack": {
-  "fabric": "100% combed cotton, 160 gsm",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-4440574.jpeg",
-    "alt": "Vest Change Pack, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-36451787.jpeg",
-    "alt": "Vest Change Pack, sample photo 2"
-   }
-  ]
- },
- "xyxx-boxer-brief": {
-  "fabric": "Modal blend, elastane",
-  "fit": "Snug fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-17510796.jpeg",
-    "alt": "Long Boxer Brief, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-8874904.jpeg",
-    "alt": "Long Boxer Brief, sample photo 2"
-   }
-  ]
- },
- "xyxx-cotton-brief": {
-  "fabric": "95% cotton, 5% elastane",
-  "fit": "Regular fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-30595224.jpeg",
-    "alt": "Cotton Stretch Brief, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-5301540.jpeg",
-    "alt": "Cotton Stretch Brief, sample photo 2"
-   }
-  ]
- },
- "xyxx-modal-trunk": {
-  "fabric": "Micro modal, elastane",
-  "fit": "Snug fit. True to size.",
-  "images": [
-   {
-    "url": "/images/products/xyxx-trunk-grey-model.jpg",
-    "alt": "Modal Trunk, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-6799855.jpeg",
-    "alt": "Modal Trunk, sample photo 2"
-   },
-   {
-    "url": "/images/products/pexels-8874872.jpeg",
-    "alt": "Modal Trunk, sample photo 3"
-   }
-  ]
- },
- "xyxx-sport-trunk": {
-  "fabric": "Polyester, elastane",
-  "fit": "Compression fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-8874872.jpeg",
-    "alt": "Sport Trunk, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-17510796.jpeg",
-    "alt": "Sport Trunk, sample photo 2"
-   }
-  ]
- },
- "xyxx-tencel-trunk": {
-  "fabric": "Tencel lyocell, elastane",
-  "fit": "Snug fit.",
-  "images": [
-   {
-    "url": "/images/products/pexels-8874904.jpeg",
-    "alt": "Tencel Trunk, sample photo 1"
-   },
-   {
-    "url": "/images/products/pexels-32735440.jpeg",
-    "alt": "Tencel Trunk, sample photo 2"
-   }
-  ]
- }
+  "loyalty-t": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "Relaxed, dropped-shoulder fit. Take your usual size for an oversized look, or size down for a closer fit.",
+    "images": [
+      {
+        "url": "/img/1000443551.jpg",
+        "alt": "Boolos Loyalty T in Olive Green"
+      },
+      {
+        "url": "/img/1000443543.jpg",
+        "alt": "Boolos Loyalty T in Olive Green"
+      },
+      {
+        "url": "/img/1000443542.jpg",
+        "alt": "Boolos Loyalty T in Navy Blue"
+      },
+      {
+        "url": "/img/1000443546.jpg",
+        "alt": "Boolos Loyalty T in Navy Blue"
+      },
+      {
+        "url": "/img/1000443547.jpg",
+        "alt": "Boolos Loyalty T in Navy Blue"
+      }
+    ]
+  },
+  "two-tone-cami": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "Close, cropped fit that sits at the waist. True to size.",
+    "images": [
+      {
+        "url": "/img/1000693344.jpg",
+        "alt": "Two Tone Boolos Cami in Black / Grey"
+      },
+      {
+        "url": "/img/1000693343.jpg",
+        "alt": "Two Tone Boolos Cami in Black / Grey"
+      },
+      {
+        "url": "/img/1000693340.jpg",
+        "alt": "Two Tone Boolos Cami in Black / Grey"
+      },
+      {
+        "url": "/img/1000693341.jpg",
+        "alt": "Two Tone Boolos Cami in Black / Grey"
+      },
+      {
+        "url": "/img/1000693342.jpg",
+        "alt": "Two Tone Boolos Cami in Black / Grey"
+      }
+    ]
+  },
+  "boyfriend-pants": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "Relaxed wide leg with a drawstring waist. Take your usual size.",
+    "images": [
+      {
+        "url": "/img/1000790871.jpg",
+        "alt": "The Boyfriend Pants in Black"
+      },
+      {
+        "url": "/img/1000790870.jpg",
+        "alt": "The Boyfriend Pants in Black"
+      }
+    ]
+  },
+  "t-shape-tank-top": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "Fitted through the body. True to size.",
+    "images": [
+      {
+        "url": "/img/1000693300.jpg",
+        "alt": "T Shape Tank Top in Black"
+      },
+      {
+        "url": "/img/1000693301.jpg",
+        "alt": "T Shape Tank Top in Black"
+      }
+    ]
+  },
+  "insulated-bottle": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. Holds 750 ml.",
+    "images": [
+      {
+        "url": "/img/fit-bottle-green.jpg",
+        "alt": "Insulated Steel Bottle 750 ml in Forest Green"
+      },
+      {
+        "url": "/img/fit-bottle-white.jpg",
+        "alt": "Insulated Steel Bottle 750 ml in White"
+      }
+    ]
+  },
+  "protein-shaker": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. Holds 600 ml.",
+    "images": [
+      {
+        "url": "/img/fit-shaker.jpg",
+        "alt": "Protein Shaker 600 ml in Blush"
+      }
+    ]
+  },
+  "wrist-wraps": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. 45 cm long.",
+    "images": [
+      {
+        "url": "/img/fit-wraps.jpg",
+        "alt": "Lifting Wrist Wraps in Black"
+      }
+    ]
+  },
+  "training-socks": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "S fits UK 3 to 5, M fits UK 6 to 8, L fits UK 9 to 11.",
+    "images": [
+      {
+        "url": "/img/fit-socks.jpg",
+        "alt": "Cushioned Training Socks in Oat"
+      }
+    ]
+  },
+  "yoga-mat": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. 183 x 61 cm.",
+    "images": [
+      {
+        "url": "/img/fit-mat.jpg",
+        "alt": "Grip Yoga Mat 6 mm in Olive Green"
+      },
+      {
+        "url": "/img/fit-mat-2.jpg",
+        "alt": "Grip Yoga Mat 6 mm in Olive Green"
+      },
+      {
+        "url": "/img/fit-mat.jpg",
+        "alt": "Grip Yoga Mat 6 mm in Clay"
+      },
+      {
+        "url": "/img/fit-mat-2.jpg",
+        "alt": "Grip Yoga Mat 6 mm in Clay"
+      }
+    ]
+  },
+  "foam-roller": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. 33 x 14 cm.",
+    "images": [
+      {
+        "url": "/img/fit-roller.jpg",
+        "alt": "Textured Foam Roller in Black"
+      }
+    ]
+  },
+  "recovery-slides": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "UK sizes. If you're between sizes, size up.",
+    "images": [
+      {
+        "url": "/img/fit-slides-recovery.jpg",
+        "alt": "Recovery Slides in White / Orange"
+      }
+    ]
+  },
+  "classic-slides": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "UK sizes. True to size.",
+    "images": [
+      {
+        "url": "/img/fit-slides-classic.jpg",
+        "alt": "Everyday Slides in Black"
+      }
+    ]
+  },
+  "gym-towels": {
+    "fabric": "Heavyweight cotton / premium stretch rib / stainless steel",
+    "fit": "One size. 30 x 80 cm each.",
+    "images": [
+      {
+        "url": "/img/fit-towels.jpg",
+        "alt": "Gym Towel Set (3 pack) in White"
+      }
+    ]
+  }
 }

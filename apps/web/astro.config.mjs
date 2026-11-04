@@ -1,5 +1,14 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Automatically load local .env if present and not already in environment
+for (const p of [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')]) {
+  if (existsSync(p) && typeof process.loadEnvFile === 'function') {
+    try { process.loadEnvFile(p); } catch {}
+  }
+}
 
 // The site runs as a Node server: shop pages (cart, checkout, account) need the server, and content is
 // read from Strapi at request time with a short cache.

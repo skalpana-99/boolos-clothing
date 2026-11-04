@@ -1,8 +1,6 @@
 /*
- * Sample copy for the info pages (FAQ, About, Contact, Track order), taken from the approved design.
- * It moves to Strapi in the CMS step; until then the pages read it from here.
- * This shop has no store pickup, so the design's pickup wording is removed.
- * Links use the Shopify-style URLs (/pages, /policies, /collections).
+ * Copy for the info pages (FAQ, About, Contact, Track order) for Boolos.
+ * Moves to Strapi in the CMS step.
  */
 import { whatsapp } from './shell.ts';
 
@@ -16,75 +14,82 @@ export const help = {
 };
 
 export const faq = {
-  seo: { title: 'FAQ', description: 'Delivery, cash on delivery, Koko and Mintpay, returns and sizing.' },
-  title: 'FAQ',
-  intro: 'Quick answers about delivery, payment and returns.',
+  seo: { title: 'FAQ', description: 'Answers about delivery, orders, card payments and sizing.' },
+  title: 'Frequently Asked Questions',
+  intro: 'Quick answers about delivery, payment, sizing and exchanges.',
   groups: [
     {
-      heading: 'Delivery',
+      heading: 'Delivery & Shipping',
       items: [
-        { q: 'Where do you deliver?', a: 'Anywhere in Sri Lanka, by courier. See [Delivery](/policies/shipping-policy) for charges.' },
-        { q: 'How do I track my order?', a: 'Use [Track your order](/pages/track-order) with your order number and mobile. We also send a tracking link when the courier collects your parcel.' },
-        { q: 'Do you ship outside Sri Lanka?', a: 'Not at the moment. We deliver within Sri Lanka only.' },
+        { q: 'Where do you deliver?', a: 'We deliver island-wide to all 25 districts in Sri Lanka via registered couriers.' },
+        { q: 'How much does delivery cost?', a: 'Orders over Rs 10,000 get free delivery. For orders under Rs 10,000, we charge a flat fee of Rs 450.' },
+        { q: 'How long does delivery take?', a: 'Delivery takes 2 to 4 working days after dispatch.' },
+        { q: 'How do I track my order?', a: 'Use our [Track your order](/pages/track-order) page with your order number and mobile phone number.' },
       ],
     },
     {
-      heading: 'Payment',
+      heading: 'Payments',
       items: [
-        { q: 'Can I pay cash on delivery?', a: 'Yes. Choose cash on delivery at checkout and pay the courier when your order arrives. We may call to confirm your order first.' },
-        { q: 'How do Koko and Mintpay work?', a: "Both let you split your payment into instalments. Choose Koko or Mintpay at checkout and you'll complete the plan on their secure page." },
-        { q: 'Which cards do you accept?', a: 'Visa, Mastercard and American Express, processed securely by Payable.' },
-        { q: 'Do prices include tax?', a: 'The price you see is the price you pay. There are no extra taxes added at checkout.' },
+        { q: 'Which payment methods do you accept?', a: 'We accept Visa and Mastercard credit and debit cards processed through PAYable.' },
+        { q: 'Is card payment secure?', a: 'Yes. All payments are processed on PAYable’s secure checkout. Boolos does not store your card details.' },
       ],
     },
     {
-      heading: 'Returns & sizing',
+      heading: 'Sizing & Exchanges',
       items: [
-        { q: 'Can I return or exchange an item?', a: "We don't offer returns or exchanges. If something arrives wrong or damaged, WhatsApp us within 24 hours of delivery with photos and we'll arrange a replacement or refund. [Read the returns policy](/policies/refund-policy)." },
-        { q: 'How do I find my size?', a: "Each product links to our [size guide](/pages/size-guide). If you're between sizes, take the larger one, or WhatsApp us your measurements." },
-        { q: 'Why is some stock on sale?', a: "Our store is changing to focus on innerwear, so we're clearing genuine stock from the other brands we've carried at up to 50% off. Quantities are limited and items disappear once sold out." },
+        { q: 'How do sizes run?', a: 'The Loyalty T and Boyfriend Pants have an oversized, relaxed fit. The camis and tanks have a fitted, true-to-size cut. Check our [size guide](/pages/size-guide) or WhatsApp us for advice.' },
+        { q: 'Can I exchange an item?', a: 'Yes. We offer 7-day exchanges on unworn clothing with original tags attached. Fitness accessories cannot be exchanged once opened.' },
       ],
     },
   ],
 };
 
 export const about = {
-  seo: { title: 'About us', description: 'A Colombo concept store for premium everyday essentials.' },
-  image: { src: '/images/site/pexels-4440574.jpeg', alt: 'Folded everyday essentials (sample image)' },
-  eyebrow: 'About Comfort Outlet',
-  title: 'Everyday essentials, chosen carefully.',
+  seo: { title: 'About us', description: 'Everyday clothing and active lifestyle pieces for young Sri Lanka.' },
+  image: { src: '/img/1000443546.jpg', alt: 'Model wearing Boolos Drop 01' },
+  eyebrow: 'About Boolos',
+  title: 'Wear it your way. Made for the everyday.',
   paragraphs: [
-    'Comfort Outlet is a curated concept store for premium everyday essentials, on Duplication Road in Colombo 3. We focus on the pieces you wear every day: our own CO vests and socks, plus underwear from XYXX, with Innerwear Deals and Change Packs that make it easy to stock up.',
-    "We're narrowing our store to do innerwear properly. That's why you'll also find a sale: genuine stock from the brands we've carried, moving on at lower prices.",
-    'Shop online with island-wide delivery and cash on delivery.',
+    'Boolos is an online clothing and active lifestyle brand based in Sri Lanka.',
+    'Our pieces are designed for effortless daily wear: oversized tees in heavyweight cotton, double-strap camis in soft stretch rib, and relaxed wide-leg pants that move from training sessions to weekend downtime.',
+    'Every piece in Drop 01 is designed to mix and match. Delivered island-wide to all 25 districts.',
   ],
   buttons: [
-    { label: 'Innerwear Deals', href: '/pages/innerwear-deals' },
-    { label: 'Shop the sale', href: '/collections/sale' },
-    { label: 'Visit the store', href: '/pages/contact' },
+    { label: 'Shop Drop 01', href: '/collections/all' },
+    { label: 'T-Shirts & Tops', href: '/collections/tops' },
+    { label: 'Contact us', href: '/pages/contact' },
   ],
-  legal: 'Independent retailer. Brand names used for product identification only.',
+  legal: 'Boolos Apparel (Pvt) Ltd. All rights reserved.',
 };
 
 export const contact = {
-  seo: { title: 'Contact us', description: 'Visit Comfort Outlet on Duplication Road, Colombo 3, or reach us on WhatsApp.' },
+  seo: { title: 'Contact us', description: 'Questions about sizing, your order or an exchange? Reach Boolos on WhatsApp or online.' },
   title: 'Contact us',
-  intro: "The fastest way to reach us is WhatsApp. We're also happy to see you in store.",
+  intro: 'The fastest way to reach us is WhatsApp. You can also send us a message below.',
   cards: {
-    whatsapp: { label: 'WhatsApp or call', value: whatsapp.number, cta: { label: 'Chat on WhatsApp', href: whatsapp.link(whatsapp.question) } },
-    visit: {
-      label: 'Visit the store',
-      lines: ['The Comfort Outlet (Pvt) Ltd', 'Duplication Road, Colombo 3, Sri Lanka'],
-      cta: { label: 'Open in Google Maps', href: 'https://www.google.com/maps/search/?api=1&query=Comfort%20Outlet%2C%20Duplication%20Road%2C%20Colombo%203%2C%20Sri%20Lanka' },
+    whatsapp: {
+      label: 'WhatsApp or call',
+      value: whatsapp.number,
+      cta: { label: 'Chat on WhatsApp', href: whatsapp.link(whatsapp.question) },
     },
-    hours: { label: 'Opening hours', rows: [{ term: 'Mon – Thu', def: '9.30am – 8.00pm' }, { term: 'Fri – Sun', def: '9.30am – 8.30pm' }] },
+    visit: {
+      label: 'Brand studio',
+      lines: ['Boolos Apparel (Pvt) Ltd', 'Colombo, Sri Lanka'],
+      cta: { label: 'Visit Instagram', href: 'https://instagram.com/boolos.lk' },
+    },
+    hours: {
+      label: 'Support hours',
+      rows: [
+        { term: 'Mon – Fri', def: '9.00am – 7.00pm' },
+        { term: 'Sat – Sun', def: '10.00am – 5.00pm' },
+      ],
+    },
   },
   form: {
     heading: 'Send us a message',
-    intro: "Questions about sizing, an order or stock? Leave a message and we'll get back to you. For an existing order, include your order number.",
+    intro: 'Questions about sizing, an order or stock? Leave a message and we will get back to you. For an existing order, include your order number.',
     sideLink: { label: 'Track an order instead', href: '/pages/track-order' },
     submit: 'Send message',
-    // The demo's confirmation text was not observable; this is a plain stand-in.
     thanks: "Thank you. We've received your message and will get back to you soon.",
     fields: {
       name: { label: 'Name' },
@@ -96,15 +101,14 @@ export const contact = {
 };
 
 export const track = {
-  seo: { title: 'Track your order', description: 'Check your Comfort Outlet order status with your order number and mobile.' },
+  seo: { title: 'Track your order', description: 'Check your Boolos order status with your order number and mobile.' },
   title: 'Track your order',
   intro: 'Enter the order number from your confirmation and the mobile number you used at checkout. No account needed.',
   fields: {
-    number: { label: 'Order number', placeholder: 'CO-10241' },
+    number: { label: 'Order number', placeholder: 'BLS-10001' },
     mobile: { label: 'Mobile used at checkout', placeholder: '077 123 4567' },
   },
   submit: 'Track',
-  // The demo has no "not found" copy; plain sentence.
   notFound: "We couldn't find that order yet. Check the order number and mobile number, or WhatsApp us and we'll help.",
   whatsappLabel: 'WhatsApp us',
   whatsappText: (n: string) => `Hi, I have a question about order ${n}.`,

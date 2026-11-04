@@ -69,7 +69,7 @@ record('headers', headerProblems.length === 0, headerProblems.length ? `${header
 // 3. key pages
 const firstProduct = home.text.match(/href="(\/products\/[^"#?]+)"/)?.[1];
 const firstCollection = home.text.match(/href="(\/collections\/[^"#?]+)"/)?.[1];
-const keyPages = ['/', '/collections/all', '/collections/sale', firstCollection, firstProduct, '/search?q=vest', '/cart', '/checkout', '/pages/innerwear-deals', '/pages/faq', '/policies/shipping-policy', '/account/login'].filter((p, i, a) => p && a.indexOf(p) === i);
+const keyPages = ['/', '/collections/all', '/collections/sale', firstCollection, firstProduct, '/search?q=loyalty', '/cart', '/checkout', '/pages/innerwear-deals', '/pages/faq', '/policies/shipping-policy', '/account/login'].filter((p, i, a) => p && a.indexOf(p) === i);
 const keyFails = [];
 for (const p of keyPages) {
   const r = await get(p);

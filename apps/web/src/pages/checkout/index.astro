@@ -22,7 +22,7 @@ import { codeOf, messageFor, reasonOf } from '../../lib/messages.ts';
 import { tagger, devTagsOn } from '../../lib/dev-tags.ts';
 import GaEvent from '../../components/GaEvent.astro';
 import { gaCartItem, gaId, gaValue } from '../../lib/ga.ts';
-import { LIMITS, blankValues, fromContact, fromProfile, isSavedAddress, isSavedBilling, readForm, shipToBilling, toContact, toSavedAddress, toSavedBilling, validate, withAddress, withBilling, type CheckoutErrors, type CheckoutValues } from '../../lib/checkout.ts';
+import { blankValues, fromContact, fromProfile, isSavedAddress, isSavedBilling, readForm, shipToBilling, toContact, toSavedAddress, toSavedBilling, validate, withAddress, withBilling, type CheckoutErrors, type CheckoutValues } from '../../lib/checkout.ts';
 import VerifyNotice from '../../components/account/VerifyNotice.astro';
 import { checkout as copy, districts, emptyLinks, lineMeta, paymentMethods } from '../../content/cart.ts';
 import { account } from '../../content/account.ts';

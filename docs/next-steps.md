@@ -1,48 +1,17 @@
 # Next steps
 
-Written 4 Nov 2026 when Damitha paused. Staging (Railway, project Comfort Outlet, environment Staging) runs main.
-
-## 1. Bring over the rest of the company Strapi template (approved by Damitha)
-
-Reference: `J:\0-Surge\headless-template-astro-strapi` (Strapi 5.52, TypeScript, template 0.4.0; read only). Port to our JavaScript Strapi.
-Done already: the public role reads nothing; the website reads with the Read Only API token (`CMS_TOKEN`).
-
-Fixes (do these first):
-- [ ] Start-up settings check: refuse to start on Railway with a missing or half-set group (bucket, refresh URL and secret). (`apps/cms/src/env.ts` in the template)
-- [ ] Rename the bucket settings `AWS_*` to `S3_*` (config, docs, the cms service's Railway variables).
-- [ ] Uploads: refuse HTML, XHTML and XML; cap the size; clean SVGs (needs dompurify and jsdom: ask before installing).
-- [ ] CORS: allow only listed origins (`CORS_ORIGINS`).
-- [ ] `proxy: true` always; Postgres TLS on by default with keepalive.
-- [ ] Log unhandled rejections so one bad request cannot crash the CMS.
-- [ ] Every core router lists only the actions it needs (`only:`).
-- [ ] No sample content on live: seed version marker, seeding opt-in under `NODE_ENV=production`.
-- [ ] First admin created from settings on a fresh deploy (`BOOTSTRAP_ADMIN_*`).
-- [ ] Cold-start and second-boot test (anonymous refused, token works, nothing created twice).
-- [ ] Sidebar order by number prefix (editor experience).
-- [ ] `/api/shop-products` is open to anyone: limit it to signed-in admins.
-
-Plugins (from the template's `apps/cms/src/plugins/`):
-- [ ] redirects: editor-managed redirects with hit counts; the shop must follow them.
-- [ ] activity-log: who changed what, CSV export.
-- [ ] seo: check first what it adds beyond our page and Product story SEO fields; skip any overlap.
-- [ ] site-health: check first against our Site speed plugin; bring only what it doesn't cover.
-
-Not to copy: streaming uploads through Strapi (we use signed bucket links), the webhook store (we have the publish ping), the bucket required locally, forms, the page-builder sections and the template-diff tools.
-
-## 2. Waiting on Damitha's checks on staging
-
-- [ ] Site speed page after a run: scores, vitals, To improve, trend, Report link, daily pages saved.
-- [ ] Sign in and forgot password (Comfort Outlet branding), product picker, a photo upload reaching the bucket.
-
-## 3. Waiting on others
-
-- [ ] ERP product photos: built on the connector's local branch (8e33b73), waiting for the ERP team (change C). Then golden-template maps them in the adapter, and the Strapi gallery switches from photo address to the photo's permanent key.
-- [ ] golden-template to bring in: BrowseQuery.inStock, listings without reloads, search keeping the listing on empty filters.
-
-## 4. Before going live
-
-- [ ] Resend API key (`SMTP_PASS`) for emails.
-- [ ] Staging ERP with PAYable instead of the demo (mock) adapter.
-- [ ] Comfort Outlet's own pages and wording into Strapi (the CMS still holds the template's sample content).
-- [ ] Cloudflare in front; `TRUSTED_PROXY_HOPS=2` then.
-- [ ] Live sign-off by Damitha.
+1. [x] Start fresh repo from Comfort Outlet commit `a1ed1d2`.
+2. [x] Update Strapi (`apps/cms`) from `surge-cloud-headless-core` (`golden-template`).
+3. [x] Configure `site.config.json` with store id `boolos`, prefix `BLS-`, brand kit `boolos`.
+4. [x] Create `packages/ui/brands/boolos/tokens.css` with Boolos design tokens.
+5. [x] Create build plan `plan/Boolos - Build Plan - 2026-11-04.md`.
+6. [x] Port 13 Boolos products from prototype to `sample-data/catalogue.json` and copy product photos to `apps/web/public/img/`.
+7. [x] Adapt Astro storefront pages in `apps/web` to match Boolos layout and navigation 1:1 with dev tags.
+8. [x] Generate local secrets via `scripts/make-env.mjs` and verify with `pnpm test` (100% pass across all 5 packages) and `npx astro check` (0 errors across 127 files).
+9. [x] Run `scripts/qa-dev-tags.mjs` to generate `docs/dev-tags.md` (all 26 pages pass, 782 tags mapped).
+10. [x] Run `node scripts/smoke-checkout.mjs` (14/14 steps pass, order `BLS-10001` confirmed).
+11. [x] Run `node scripts/qa.mjs` comprehensive QA suite (health, headers, 11 key pages, 32-page crawler, SEO, checkout, phone/desktop browser checks all pass).
+12. [ ] Launch local Postgres via Docker Desktop (`compose.yaml`).
+13. [ ] Start Strapi 5 (`apps/cms`) and create first admin user.
+14. [ ] Seed Strapi content (navigation, order copy, product stories for Drop 01) and connect `CMS_TOKEN`.
+15. [ ] Coordinate with DC and ERP team for live ERPNext connector keys and PAYable sandbox credentials.

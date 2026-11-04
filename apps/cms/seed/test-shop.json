@@ -1,20 +1,22 @@
 {
-  "site-setting": { "siteName": "Test Shop", "tagline": "A neutral sample shop for the Surge Cloud site factory." },
+  "site-setting": { "siteName": "Boolos", "tagline": "Online clothing and active lifestyle brand based in Sri Lanka." },
   "navigation": {
     "header": [
-      { "label": "Shop", "href": "/collections" },
-      { "label": "New in", "href": "/collections/new-in" },
-      { "label": "Gifts", "href": "/collections/gifts" }
+      { "label": "Drop 01", "href": "/collections/all" },
+      { "label": "T-Shirts", "href": "/collections/t-shirts" },
+      { "label": "Tops", "href": "/collections/tops" },
+      { "label": "Bottoms", "href": "/collections/bottoms" },
+      { "label": "Accessories", "href": "/collections/accessories" }
     ]
   },
   "footer": {
-    "text": "Small things, made well. This is sample content: change it in the CMS.",
+    "text": "Everyday clothing and active lifestyle pieces for young Sri Lanka.",
     "columns": [
-      { "title": "Shop", "links": [ { "label": "All products", "href": "/collections" }, { "label": "Essentials", "href": "/collections/essentials" } ] },
-      { "title": "Help", "links": [ { "label": "Delivery", "href": "/policies/delivery" }, { "label": "Returns", "href": "/policies/returns" }, { "label": "Privacy", "href": "/policies/privacy" } ] }
+      { "title": "Shop", "links": [ { "label": "All products", "href": "/collections/all" }, { "label": "T-Shirts & Tops", "href": "/collections/tops" } ] },
+      { "title": "Help", "links": [ { "label": "Delivery", "href": "/policies/shipping-policy" }, { "label": "Returns & Exchanges", "href": "/policies/refund-policy" }, { "label": "Privacy", "href": "/policies/privacy-policy" } ] }
     ]
   },
-  "announcement": { "enabled": true, "message": "Free pickup from our store, every day.", "href": "/policies/delivery" },
+  "announcement": { "enabled": true, "message": "Free island-wide delivery on orders over Rs 10,000.", "href": "/collections/all" },
   "order-copy": {
     "statusAwaitingPayment": "Waiting for payment",
     "statusPaid": "Paid, being confirmed",

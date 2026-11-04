@@ -7,7 +7,7 @@ import type { Deal } from '../src/contract.ts';
 import { CONTACT, ctx, setup } from './helpers.ts';
 
 // Every test cart measured on the approved design's /cart (behaviour.md §5.2), priced with the sample catalogue.
-const catalogue = JSON.parse(readFileSync(new URL('../../../sample-data/catalogue.json', import.meta.url), 'utf8'));
+const catalogue = JSON.parse(readFileSync(new URL('./fixtures/multibuy-catalogue.json', import.meta.url), 'utf8'));
 const products: CatalogueItem[] = catalogue.products;
 const deals: Deal[] = catalogue.deals;
 const byUid = sellables(products);

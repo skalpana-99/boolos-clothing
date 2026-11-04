@@ -1,7 +1,7 @@
 {
   "$comment": "foundationVersion and template are kept so the site can join a planned central system later.",
-  "id": "comfort-outlet",
-  "displayName": "Comfort Outlet",
+  "id": "boolos",
+  "displayName": "Boolos",
   "status": "draft",
   "foundationVersion": "0.1.0",
   "template": "standard",
@@ -10,15 +10,15 @@
     "currency": "LKR",
     "language": "en",
     "timeZone": "Asia/Colombo",
-    "moneyFormat": "LKR {{amount_no_decimals}}"
+    "moneyFormat": "Rs {{amount_no_decimals}}"
   },
   "look": {
-    "brandKit": "comfort-outlet",
+    "brandKit": "boolos",
     "devTagPrefix": ""
   },
   "contact": {
-    "supportEmail": null,
-    "supportPhone": "+94 77 287 2626"
+    "supportEmail": "hello@boolos.lk",
+    "supportPhone": "+94 77 123 4567"
   },
   "commerce": {
     "guestCheckout": true,
@@ -27,11 +27,11 @@
     "fulfilment": [
       "delivery"
     ],
-    "orderPrefix": "CO"
+    "orderPrefix": "BLS"
   },
   "erp": {
-    "merchant": "comfort-outlet",
-    "channel": "comfort-outlet-web"
+    "merchant": "boolos",
+    "channel": "boolos-web"
   },
   "environments": {
     "demo": {

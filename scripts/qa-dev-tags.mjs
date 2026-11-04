@@ -31,10 +31,10 @@ const siteId = JSON.parse(readFileSync(new URL('../site.config.json', import.met
 const SHELL = ['announcement', 'header', 'header__logo', 'header__cart', 'main', 'footer'];
 const PAGES = {
   '/': ['quick-links'],
-  '/collections/vests': ['listing-header', 'toolbar', 'toolbar__filter', 'toolbar__sort', 'product-grid', 'product-card-1', 'filter-drawer'],
+  '/collections/tops': ['listing-header', 'toolbar', 'toolbar__filter', 'toolbar__sort', 'product-grid', 'product-card-1', 'filter-drawer'],
   '/collections/sale': ['sale-intro', 'sale-tabs', 'product-grid'],
-  '/search?q=vest': ['product-grid'],
-  '/products/co-classic-crew-vest': ['add-to-cart', 'size-guide-dialog'],
+  '/search?q=loyalty': ['product-grid'],
+  '/products/loyalty-t': ['add-to-cart', 'size-guide-dialog'],
   '/pages/innerwear-deals': [],
   '/pages/faq': [],
   '/pages/size-guide': [],
@@ -95,7 +95,7 @@ await member.fill('#f-password', 'qa password 1');
 await Promise.all([member.waitForURL(`${base}/account`), member.click('form[action="/account/login"] button[type=submit]')]);
 // A basket, so /checkout shows its form (or, unconfirmed, the reminder) instead of "your basket is empty".
 const added = await member.request.post(`${base}/api/cart/lines`, {
-  form: { handle: 'co-classic-crew-vest', qty: '1', 'option.Colour': 'White', 'option.Size': 'M', 'option.Pack': 'Single', back: '/cart' },
+  form: { handle: 'loyalty-t', qty: '1', 'option.Colour': 'Olive Green', 'option.Size': 'M', back: '/cart' },
   headers: { origin: base }, maxRedirects: 0,
 });
 assert.equal(added.status(), 303, 'adding to the basket failed');

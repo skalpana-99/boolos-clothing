@@ -1,0 +1,96 @@
+/*
+ * Brand kit "boolos".
+ * Values from the approved Boolos design:
+ * Purple brand (#55066b, #3d044d, #f2e6f5, #ce90df), near-white #FAF8FB background, #121014 ink, #6e6873 muted, #e7e2ea borders.
+ * Display: Oswald / Bebas Neue; Body: Manrope.
+ * Sharp square corners (radius: 0), 3:4 portrait product images.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600&display=swap");
+
+:root {
+  --sc-font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sc-font-heading: "Oswald", "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --sc-font-warm: "Playfair Display", Georgia, serif;
+  --sc-font-size-base: 1rem;
+  --sc-font-size-xs: 0.75rem;
+  --sc-font-size-sm: 0.875rem;
+  --sc-font-size-lg: 1.125rem;
+  --sc-font-size-xl: 1.5rem;
+  --sc-line-height: 1.5;
+  --sc-line-height-relaxed: 1.625;
+
+  --sc-color-bg: #ffffff;
+  --sc-color-surface: #ffffff;
+  --sc-color-text: #121014;
+  --sc-color-muted: #6e6873;
+  --sc-color-border: #e7e2ea;
+  --sc-color-border-strong: #cfc7d4;
+  --sc-color-hover: #f5f3f6;
+  --sc-color-pressed: #e7e2ea;
+  --sc-color-disabled: #a09aa6;
+  --sc-color-backdrop: rgb(18 16 20 / 40%);
+  --sc-color-accent: #55066b;
+  --sc-color-accent-strong: #3d044d;
+  --sc-color-accent-text: #ffffff;
+  --sc-color-accent-soft: #f2e6f5;
+  --sc-color-accent-light: #ce90df;
+  --sc-color-sale: #55066b;
+  --sc-color-error: #b3261e;
+  --sc-color-success: #1e7a4c;
+  --sc-color-warning: #a35f00;
+  --sc-color-focus: #55066b;
+
+  --sc-radius: 0;
+  --sc-radius-small: 0;
+  --sc-control-size: 3rem;
+  --sc-product-image-ratio: 3 / 4;
+  --sc-space-1: 0.25rem;
+  --sc-space-2: 0.5rem;
+  --sc-space-3: 0.75rem;
+  --sc-space-4: 1rem;
+  --sc-space-5: 1.25rem;
+  --sc-space-6: 1.5rem;
+  --sc-space-8: 2rem;
+  --sc-space-12: 3rem;
+  --sc-space-16: 4rem;
+  --sc-max-width: 90rem;
+  --sc-shadow: none;
+
+  /* Boolos store tokens */
+  --sc-color-ink-soft: #26222b;
+  --sc-color-faint: #6e6873;
+  --sc-color-sand: #f5f3f6;
+  --sc-color-steel: #55066b;
+  --sc-color-steel-soft: #f2e6f5;
+  --sc-color-low: #a35f00;
+  --sc-color-low-soft: #faebd7;
+  --sc-color-on-dark: #ffffff;
+  --sc-color-on-dark-muted: rgb(255 255 255 / 70%);
+  --sc-color-on-dark-faint: rgb(255 255 255 / 50%);
+  --sc-color-line-on-dark: rgb(255 255 255 / 15%);
+
+  --sc-text-display: clamp(2.75rem, 7vw, 5.5rem);
+  --sc-text-h1: clamp(2.25rem, 5vw, 3.75rem);
+  --sc-text-h2: clamp(1.75rem, 3.4vw, 2.5rem);
+  --sc-text-tile: clamp(1.75rem, 4.4vw, 3.5rem);
+  --sc-text-tile-sm: clamp(1.5rem, 3vw, 2.25rem);
+  --sc-text-product: 0.875rem;
+  --sc-text-meta: 0.75rem;
+  --sc-text-micro: 0.6875rem;
+  --sc-tracking-heading: 0.005em;
+  --sc-tracking-title: 0.01em;
+  --sc-tracking-label: 0.08em;
+  --sc-tracking-eyebrow: 0.14em;
+
+  --sc-gutter: clamp(1rem, 3vw, 2.5rem);
+  --sc-gutter-md: 2rem;
+  --sc-header-height: 4.5rem;
+  --sc-announcement-height: 2.25rem;
+  --sc-drawer-width: 440px;
+  --sc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sc-duration-fast: 150ms;
+  --sc-duration: 200ms;
+  --sc-duration-slow: 250ms;
+  --sc-shadow-hover: 0 6px 16px -10px rgb(0 0 0 / 25%);
+  --sc-marquee-duration: 35s;
+}

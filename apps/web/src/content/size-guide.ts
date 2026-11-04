@@ -1,8 +1,8 @@
 /*
- * Sample size charts taken word for word from the approved design. They move to Strapi in the CMS step;
+ * Size charts for Boolos. Moves to Strapi in the CMS step;
  * until then the SizeGuide component and /pages/size-guide read them from here.
  */
-export type SizeCategory = 'vests' | 'socks' | 'underwear';
+export type SizeCategory = 'tops' | 'bottoms' | 'accessories';
 
 export interface SizeChart {
   id: SizeCategory;
@@ -15,50 +15,52 @@ export interface SizeChart {
 
 export const sizeGuide = {
   title: 'Size guide',
-  intro: 'Measure over light clothing with a soft tape, keeping it snug but not tight. Between two sizes? Take the larger one for a relaxed fit.',
+  intro: 'Measure over light clothing with a soft tape, keeping it snug but not tight. Between two sizes? Take the larger one for an oversized relaxed fit.',
   navLabel: 'Size charts',
-  footnote: "Not sure? WhatsApp us your measurements and we'll help you pick. Because we don't offer returns or exchanges, it's worth checking before you order.",
-  seo: { title: 'Size guide', description: 'Size charts for underwear, vests and socks.' },
+  footnote: "Not sure? WhatsApp us your measurements and we will help you pick.",
+  seo: { title: 'Size guide', description: 'Size charts for tops, t-shirts, pants, and accessories.' },
 };
 
 export const sizeCharts: SizeChart[] = [
   {
-    id: 'vests',
-    heading: 'Vests',
-    intro: 'Measure around the fullest part of your chest, under the arms.',
-    shopLink: { label: 'Shop vests', href: '/collections/vests' },
-    headers: ['Size', 'Chest (cm)', 'Chest (in)', 'Length (cm)'],
+    id: 'tops',
+    heading: 'T-Shirts & Tops',
+    intro: 'Measurements are for the garment laid flat. Fits true to size with a modern relaxed drape.',
+    shopLink: { label: 'Shop tops', href: '/collections/tops' },
+    headers: ['Size', 'Chest (in)', 'Length (in)', 'Shoulder (in)'],
     rows: [
-      ['S', '86 – 91', '34 – 36', '66'],
-      ['M', '91 – 97', '36 – 38', '68'],
-      ['L', '97 – 102', '38 – 40', '70'],
-      ['XL', '102 – 107', '40 – 42', '72'],
-      ['XXL', '107 – 112', '42 – 44', '74'],
+      ['S', '38 - 40', '27', '18'],
+      ['M', '40 - 42', '28', '19'],
+      ['L', '42 - 44', '29', '20'],
+      ['XL', '44 - 46', '30', '21'],
+      ['XXL', '46 - 48', '31', '22'],
     ],
   },
   {
-    id: 'socks',
-    heading: 'Socks',
-    intro: 'Choose by your usual shoe size.',
-    shopLink: { label: 'Shop socks', href: '/collections/socks' },
-    headers: ['Size', 'UK shoe', 'EU shoe'],
+    id: 'bottoms',
+    heading: 'Pants & Bottoms',
+    intro: 'Relaxed fit through the hip and leg with an elasticated waistband.',
+    shopLink: { label: 'Shop bottoms', href: '/collections/bottoms' },
+    headers: ['Size', 'Waist (in)', 'Hip (in)', 'Length (in)'],
     rows: [
-      ['S/M', '5 – 8', '38 – 42'],
-      ['L/XL', '9 – 12', '43 – 47'],
-      ['One size (office)', '6 – 11', '39 – 45'],
+      ['S', '28 - 30', '38', '39'],
+      ['M', '30 - 32', '40', '40'],
+      ['L', '32 - 34', '42', '41'],
+      ['XL', '34 - 36', '44', '42'],
     ],
   },
   {
-    id: 'underwear',
-    heading: 'Underwear',
-    intro: 'Measure around your waist where the waistband sits.',
-    shopLink: { label: 'Shop underwear', href: '/collections/underwear' },
-    headers: ['Size', 'Waist (cm)', 'Waist (in)'],
+    id: 'accessories',
+    heading: 'Accessories & Gear',
+    intro: 'Our accessories and fitness gear are designed to fit all body types.',
+    shopLink: { label: 'Shop accessories', href: '/collections/accessories' },
+    headers: ['Item', 'Size', 'Details'],
     rows: [
-      ['S', '71 – 76', '28 – 30'],
-      ['M', '76 – 81', '30 – 32'],
-      ['L', '81 – 86', '32 – 34'],
-      ['XL', '86 – 91', '34 – 36'],
+      ['Training Socks', 'One size', 'Fits shoe size UK 6 - 11'],
+      ['Wrist Wraps', 'One size', 'Adjustable thumb loop and strap'],
+      ['Gym Towel', 'One size', '100cm x 50cm quick-dry microfiber'],
+      ['Insulated Bottle', '750 ml', 'Double-wall stainless steel'],
+      ['Protein Shaker', '700 ml', 'BPA-free with stainless whisk ball'],
     ],
   },
 ];

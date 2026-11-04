@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setup } from './helpers.ts';
 
-// The shop's sample catalogue (the approved design's 37 products) as test data for listings.
-const catalogue = JSON.parse(readFileSync(new URL('../../../sample-data/catalogue.json', import.meta.url), 'utf8'));
+// A sample innerwear catalogue (37 products with colour/size/pack variants, a sale and deals) as test data.
+const catalogue = JSON.parse(readFileSync(new URL('./fixtures/multibuy-catalogue.json', import.meta.url), 'utf8'));
 const handles = (r: { products: { handle: string }[] }) => r.products.map((p) => p.handle);
 
 test('a collection lists its products with filter values from that collection', async () => {

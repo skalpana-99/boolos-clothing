@@ -1,0 +1,8043 @@
+{
+ "note": "Test fixture: an innerwear shop catalogue with variants (colour, size, pack), a sale and multi-buy deals. Used by browse and deal tests only.",
+ "products": [
+  {
+   "uid": "fbf3fdce-6865-5361-acc4-16fb6a5a7389",
+   "handle": "clr-chino-shorts",
+   "title": "Chino Shorts",
+   "summary": "Mid-length chino shorts with a stretch waistband.",
+   "vendor": "Sample Brand",
+   "productType": "bottoms",
+   "priceMinor": 299000,
+   "compareAtMinor": 529000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 18,
+   "images": [
+    {
+     "url": "/images/products/shorts-khaki.jpg",
+     "alt": "Chino Shorts, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-30710089.jpeg",
+     "alt": "Chino Shorts, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-02",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Olive",
+       "swatch": "#5d6248"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "30"
+      },
+      {
+       "value": "32"
+      },
+      {
+       "value": "34"
+      },
+      {
+       "value": "36"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "79efd24b-50a9-5f8d-a327-703f6c38a494",
+     "sku": "clr-chino-shorts-sand-30-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "30"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "a8e252f9-fccf-52db-b798-7a4c6278dcb3",
+     "sku": "clr-chino-shorts-sand-32-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "32"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "32952162-d923-5896-8b69-03ef2e7e53da",
+     "sku": "clr-chino-shorts-sand-34-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "34"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "d079f1e4-b699-5350-8793-cf0d7318902e",
+     "sku": "clr-chino-shorts-sand-36-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "36"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "46edfd0e-c521-5280-8436-29735aab5b11",
+     "sku": "clr-chino-shorts-navy-30-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "30"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "bc029968-c820-5e69-9505-e2566f63ce27",
+     "sku": "clr-chino-shorts-navy-32-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "32"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b49e5559-376f-5e3d-ab6e-d0bd6e818e3a",
+     "sku": "clr-chino-shorts-navy-34-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "34"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "ad833af9-0f11-5375-8dfc-b0387a876a31",
+     "sku": "clr-chino-shorts-navy-36-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "36"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "af8f99a5-9e92-51ff-b813-ddb74bc6e3bc",
+     "sku": "clr-chino-shorts-olive-30-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "30"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "9f55e7a6-90e1-5495-bac6-5f54bebb5da7",
+     "sku": "clr-chino-shorts-olive-32-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "32"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "514e7cb1-8c82-5d76-85df-bc80ce901cc8",
+     "sku": "clr-chino-shorts-olive-34-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "34"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "422496cd-93be-5e29-830f-94e168dfc434",
+     "sku": "clr-chino-shorts-olive-36-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "36"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": 529000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    }
+   ]
+  },
+  {
+   "uid": "8303dfed-2c33-52bd-8539-326c507eea4a",
+   "handle": "clr-classic-polo",
+   "title": "Pique Polo Shirt",
+   "summary": "A classic pique polo with a two-button placket.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 249000,
+   "compareAtMinor": 449000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 16,
+   "images": [
+    {
+     "url": "/images/products/pexels-11100267.jpeg",
+     "alt": "Pique Polo Shirt, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-8850895.jpeg",
+     "alt": "Pique Polo Shirt, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-01",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Maroon",
+       "swatch": "#5e2a31"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "866bb723-cf08-5cd0-9902-b18ce8d6f5c1",
+     "sku": "clr-classic-polo-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "7f2f6cb2-2873-56b9-87ee-b26232189a63",
+     "sku": "clr-classic-polo-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "c11b0713-9f65-5859-b32f-033202a68c11",
+     "sku": "clr-classic-polo-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "c03e80b8-f894-5b15-91da-cb090d4f1e81",
+     "sku": "clr-classic-polo-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "9b7d8be4-73c0-55aa-a3b7-9aaef2a0056f",
+     "sku": "clr-classic-polo-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "4f421c78-1b9f-5d66-9c31-acfef78f4787",
+     "sku": "clr-classic-polo-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "7aeffb9c-6a98-5297-8a67-1de7ec9afcf9",
+     "sku": "clr-classic-polo-maroon-m-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "95d679a0-71e0-5be0-af94-2b13f9fa8803",
+     "sku": "clr-classic-polo-maroon-l-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b940681d-cb01-50a1-b4cc-5f80b587918f",
+     "sku": "clr-classic-polo-maroon-xl-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": 449000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    }
+   ]
+  },
+  {
+   "uid": "22452894-fa11-5100-a5a1-2c9789b914bf",
+   "handle": "clr-co-colour-vest",
+   "title": "Colour Crew Vest",
+   "summary": "Our classic crew vest in discontinued colours.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 79000,
+   "compareAtMinor": 129000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 16,
+   "images": [
+    {
+     "url": "/images/products/pexels-20550904.jpeg",
+     "alt": "Colour Crew Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-26510727.jpeg",
+     "alt": "Colour Crew Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-08",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Olive",
+       "swatch": "#5d6248"
+      },
+      {
+       "value": "Maroon",
+       "swatch": "#5e2a31"
+      },
+      {
+       "value": "Steel blue",
+       "swatch": "#5b7f9e"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "526e9abf-2a6b-5f88-bbf2-6e13ce9d62ef",
+     "sku": "clr-co-colour-vest-olive-s-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "599f32c5-aec2-539a-96fd-e48f495363e1",
+     "sku": "clr-co-colour-vest-olive-m-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "f680992f-c021-5fd1-9def-6a9fae0dbab8",
+     "sku": "clr-co-colour-vest-olive-l-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "ae263b2c-ca35-5fe4-babe-4af1a13a51a8",
+     "sku": "clr-co-colour-vest-olive-xl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "6e31733f-e996-5e86-88e6-e4829f2d1f61",
+     "sku": "clr-co-colour-vest-olive-xxl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "27ed8482-8bc2-59ce-b86e-6767a93f1194",
+     "sku": "clr-co-colour-vest-maroon-s-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "06dc9365-618a-58d9-a325-95cd5e7b435a",
+     "sku": "clr-co-colour-vest-maroon-m-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "bab17d0a-20d1-504b-bd4d-1beeea55d2fb",
+     "sku": "clr-co-colour-vest-maroon-l-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "d81d33f0-dd85-5184-bacc-ac5a9d79976b",
+     "sku": "clr-co-colour-vest-maroon-xl-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "a0665ba5-ec69-5f00-ac91-4ef6a2f279c4",
+     "sku": "clr-co-colour-vest-maroon-xxl-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "4bd2b94e-f724-5bcc-9729-7e0673c01dac",
+     "sku": "clr-co-colour-vest-steel-blue-s-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "9d4c2227-8774-5917-9c5c-1300ce50d74e",
+     "sku": "clr-co-colour-vest-steel-blue-m-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "9238a526-a447-5dcc-b7f8-dd0b1554992d",
+     "sku": "clr-co-colour-vest-steel-blue-l-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "6a5dbe0a-1f63-52c7-a450-80af6d407f01",
+     "sku": "clr-co-colour-vest-steel-blue-xl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "214b8ac6-56d4-5d74-a8b1-e52b264c2ebf",
+     "sku": "clr-co-colour-vest-steel-blue-xxl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": 129000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    }
+   ]
+  },
+  {
+   "uid": "b14ea763-067a-5f47-acaf-015760a4049b",
+   "handle": "clr-co-pattern-socks",
+   "title": "Pattern Crew Socks",
+   "summary": "Patterned crew socks from last season.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 35000,
+   "compareAtMinor": 59000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 2,
+   "images": [
+    {
+     "url": "/images/products/pexels-8187629.jpeg",
+     "alt": "Pattern Crew Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594414.jpeg",
+     "alt": "Pattern Crew Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-09",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Maroon",
+       "swatch": "#5e2a31"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "443e1684-7b21-53a4-bb27-743e2cd4f98c",
+     "sku": "clr-co-pattern-socks-navy-s-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S/M"
+     },
+     "packSize": 1,
+     "priceMinor": 35000,
+     "compareAtMinor": 59000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "600cf38e-b005-5847-9405-62801b18d849",
+     "sku": "clr-co-pattern-socks-navy-l-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L/XL"
+     },
+     "packSize": 1,
+     "priceMinor": 35000,
+     "compareAtMinor": 59000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "fab21a39-4920-5c1e-a30b-cd2eddbb5bb0",
+     "sku": "clr-co-pattern-socks-maroon-s-m-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "S/M"
+     },
+     "packSize": 1,
+     "priceMinor": 35000,
+     "compareAtMinor": 59000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "c36af368-d26e-5ed0-a6bc-67326a8eb0e3",
+     "sku": "clr-co-pattern-socks-maroon-l-xl-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "L/XL"
+     },
+     "packSize": 1,
+     "priceMinor": 35000,
+     "compareAtMinor": 59000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "37ae8595-6ece-591f-8094-3a8e42ecd60f",
+   "handle": "clr-graphic-tee",
+   "title": "Graphic Print Tee",
+   "summary": "Heavyweight cotton tee with a front art print.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 159000,
+   "compareAtMinor": 279000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 6,
+   "images": [
+    {
+     "url": "/images/products/tee-green-graphic.jpg",
+     "alt": "Graphic Print Tee, sample photo 1"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-15",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Forest green",
+       "swatch": "#2f4a35"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "ce895442-e748-5565-bde1-4eecec4d45c0",
+     "sku": "clr-graphic-tee-forest-green-s-1",
+     "options": {
+      "Colour": "Forest green",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "1d83a109-e2d2-535d-8224-6743cbd26246",
+     "sku": "clr-graphic-tee-forest-green-m-1",
+     "options": {
+      "Colour": "Forest green",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "56dce582-ad28-59e9-b87d-56493b75f32e",
+     "sku": "clr-graphic-tee-forest-green-l-1",
+     "options": {
+      "Colour": "Forest green",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "cbedf895-0194-5dee-9d0f-3d6bcb856c2f",
+     "sku": "clr-graphic-tee-forest-green-xl-1",
+     "options": {
+      "Colour": "Forest green",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    }
+   ]
+  },
+  {
+   "uid": "708c5c21-3e28-5a18-9096-a660b90d72f6",
+   "handle": "clr-henley-tee",
+   "title": "Henley Tee",
+   "summary": "Three-button henley in slub cotton.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 179000,
+   "compareAtMinor": 299000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 5,
+   "images": [
+    {
+     "url": "/images/products/henley-maroon.jpg",
+     "alt": "Henley Tee, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-14254077.jpeg",
+     "alt": "Henley Tee, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-11",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Maroon",
+       "swatch": "#5e2a31"
+      },
+      {
+       "value": "Charcoal",
+       "swatch": "#45474b"
+      },
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "70fac845-a430-5434-a03d-d8bf892ac9d6",
+     "sku": "clr-henley-tee-maroon-s-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "36c6e82d-7e9a-57e2-9c55-ccc2d720cc42",
+     "sku": "clr-henley-tee-maroon-m-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "1c70fc9d-1b8d-540c-9a00-eb36714a48f9",
+     "sku": "clr-henley-tee-maroon-l-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "1574d922-c910-5e1b-b23d-a96d2da1388a",
+     "sku": "clr-henley-tee-charcoal-s-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "d5af057c-86f7-50ed-8b55-1a883b75008b",
+     "sku": "clr-henley-tee-charcoal-m-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "171327d4-c40e-51b4-a5b9-074ac8f6f797",
+     "sku": "clr-henley-tee-charcoal-l-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "8402f86d-5210-52b5-8b18-4aed94b1be17",
+     "sku": "clr-henley-tee-sand-s-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "e4cfb386-31df-55a6-9116-68285144d9ac",
+     "sku": "clr-henley-tee-sand-m-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "51b420e3-7a0c-5ca7-b770-885d371cd9fb",
+     "sku": "clr-henley-tee-sand-l-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 179000,
+     "compareAtMinor": 299000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "fc206c46-21ca-5d11-a16b-f44e28352112",
+   "handle": "clr-linen-shirt",
+   "title": "Linen Blend Shirt",
+   "summary": "Breezy linen-blend shirt with a camp collar.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 329000,
+   "compareAtMinor": 599000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 11,
+   "images": [
+    {
+     "url": "/images/products/pexels-22441291.jpeg",
+     "alt": "Linen Blend Shirt, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-22441297.jpeg",
+     "alt": "Linen Blend Shirt, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-06",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      },
+      {
+       "value": "Olive",
+       "swatch": "#5d6248"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "5434b5df-bf14-5afc-a036-ac7b09265e07",
+     "sku": "clr-linen-shirt-sand-m-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "d7eb1c04-1b59-57d1-972c-d582a71440f6",
+     "sku": "clr-linen-shirt-sand-l-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "4aef98b4-8303-5af6-a3f3-7987c6068d1a",
+     "sku": "clr-linen-shirt-sand-xl-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "f483647c-0eab-557e-8eab-c2bf4ab89443",
+     "sku": "clr-linen-shirt-olive-m-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "c8bca5e6-081e-53aa-879f-1c3790f77e55",
+     "sku": "clr-linen-shirt-olive-l-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "5508f704-117c-5d11-acf8-a8d919a01c9a",
+     "sku": "clr-linen-shirt-olive-xl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": 599000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    }
+   ]
+  },
+  {
+   "uid": "60ab827c-79bf-5881-b595-d279582add01",
+   "handle": "clr-lounge-pants",
+   "title": "Lounge Pyjama Pants",
+   "summary": "Soft jersey pyjama pants with a drawstring waist and side pockets.",
+   "vendor": "Sample Brand",
+   "productType": "bottoms",
+   "priceMinor": 219000,
+   "compareAtMinor": 369000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 10,
+   "images": [
+    {
+     "url": "/images/products/lounge-pants-grey.jpg",
+     "alt": "Lounge Pyjama Pants, sample photo 1"
+    },
+    {
+     "url": "/images/products/joggers-navy.jpg",
+     "alt": "Lounge Pyjama Pants, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-16",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "27bb4556-9ed1-5db4-9d46-06f4a7e0b12a",
+     "sku": "clr-lounge-pants-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "18807a77-d248-5aea-b7c7-8547f6078ddc",
+     "sku": "clr-lounge-pants-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "d8190ae1-dd69-554f-aa5c-6b666b651d0a",
+     "sku": "clr-lounge-pants-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "c2c0b3aa-0a0a-552b-b2b3-dad52fb1bbe4",
+     "sku": "clr-lounge-pants-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "7196015f-df80-53e6-8627-11f7ff6cdaa2",
+     "sku": "clr-lounge-pants-navy-s-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "c246a2a1-0106-5923-af27-3a5e8b14c5b4",
+     "sku": "clr-lounge-pants-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "c3ca6474-c5ad-5e3f-9917-36a8607ec8aa",
+     "sku": "clr-lounge-pants-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "4200d645-b495-558f-924e-099ab07a4e87",
+     "sku": "clr-lounge-pants-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": 369000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "1276b42f-e5fc-540c-b667-ccc43880f979",
+   "handle": "clr-oxford-shirt",
+   "title": "Oxford Shirt",
+   "summary": "Button-down Oxford for office and weekends.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 349000,
+   "compareAtMinor": 699000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 14,
+   "images": [
+    {
+     "url": "/images/products/pexels-34335454.jpeg",
+     "alt": "Oxford Shirt, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-13381986.jpeg",
+     "alt": "Oxford Shirt, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-04",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Steel blue",
+       "swatch": "#5b7f9e"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "15"
+      },
+      {
+       "value": "15.5"
+      },
+      {
+       "value": "16"
+      },
+      {
+       "value": "16.5"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "afd655a9-a5b2-5e13-af2f-3f1b5f765b6e",
+     "sku": "clr-oxford-shirt-white-15-1",
+     "options": {
+      "Colour": "White",
+      "Size": "15"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "1f7e822e-952a-5c57-bd46-b2ebff9f5808",
+     "sku": "clr-oxford-shirt-white-15-5-1",
+     "options": {
+      "Colour": "White",
+      "Size": "15.5"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "b91c5982-2e2d-5e76-8c5b-19bb5ea60fad",
+     "sku": "clr-oxford-shirt-white-16-1",
+     "options": {
+      "Colour": "White",
+      "Size": "16"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "7abeaa6a-bab8-5ae9-b3d4-29a146862347",
+     "sku": "clr-oxford-shirt-white-16-5-1",
+     "options": {
+      "Colour": "White",
+      "Size": "16.5"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "f536c620-fa8d-5e2d-980f-d6082da63a78",
+     "sku": "clr-oxford-shirt-steel-blue-15-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "15"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "8cfd46c9-7e96-5f39-ab20-a68100c81b06",
+     "sku": "clr-oxford-shirt-steel-blue-15-5-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "15.5"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "5e9a3d07-9feb-5c5c-a0b8-98b1d8c8d615",
+     "sku": "clr-oxford-shirt-steel-blue-16-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "16"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "0f4cee3f-c171-571b-809e-c355645a8941",
+     "sku": "clr-oxford-shirt-steel-blue-16-5-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "16.5"
+     },
+     "packSize": 1,
+     "priceMinor": 349000,
+     "compareAtMinor": 699000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    }
+   ]
+  },
+  {
+   "uid": "4187383a-0be3-5da0-a52d-ed766a336163",
+   "handle": "clr-performance-tee",
+   "title": "Performance Tee",
+   "summary": "Lightweight training tee with a quick-dry finish.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 199000,
+   "compareAtMinor": 399000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 3,
+   "images": [
+    {
+     "url": "/images/products/tee-red-performance.jpg",
+     "alt": "Performance Tee, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-32694255.jpeg",
+     "alt": "Performance Tee, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-03",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Red",
+       "swatch": "#b3262e"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "bd933a05-5bd4-5580-babc-087986f7c01f",
+     "sku": "clr-performance-tee-red-s-1",
+     "options": {
+      "Colour": "Red",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "d2ed9449-94bc-5a22-87ae-011de077ed88",
+     "sku": "clr-performance-tee-red-m-1",
+     "options": {
+      "Colour": "Red",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "eb529ebf-85f1-5a1a-aa16-b71d26ed3748",
+     "sku": "clr-performance-tee-red-l-1",
+     "options": {
+      "Colour": "Red",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "0db26ec4-3893-5895-8d9c-42208922d1de",
+     "sku": "clr-performance-tee-red-xl-1",
+     "options": {
+      "Colour": "Red",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "aab6ad50-629e-5385-ac9c-19707a41dfc0",
+     "sku": "clr-performance-tee-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b15d2e30-9177-549a-92ba-e2e5f01e9bef",
+     "sku": "clr-performance-tee-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "1dad2b02-948a-506b-a920-cef00d3426c1",
+     "sku": "clr-performance-tee-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "648bc2d7-4443-52de-ac13-0354266fa538",
+     "sku": "clr-performance-tee-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "f9bdffa6-9633-5486-aed5-ae88193069fb",
+   "handle": "clr-swim-shorts",
+   "title": "Swim Shorts",
+   "summary": "Quick-dry swim shorts with mesh lining.",
+   "vendor": "Sample Brand",
+   "productType": "bottoms",
+   "priceMinor": 229000,
+   "compareAtMinor": 399000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 10,
+   "images": [
+    {
+     "url": "/images/products/pexels-31940690.jpeg",
+     "alt": "Swim Shorts, sample photo 1"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-12",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Deep teal",
+       "swatch": "#2f5656"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "9b61d7ba-7a37-58bb-b7b5-3bd8acc7f318",
+     "sku": "clr-swim-shorts-deep-teal-s-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "e7e83e75-f091-5ba5-a5f7-cc0ab7cfc7ef",
+     "sku": "clr-swim-shorts-deep-teal-m-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "8c31e801-dfb5-5b10-856c-c7afafdb2233",
+     "sku": "clr-swim-shorts-deep-teal-l-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b0a8ec14-1289-5a07-9443-c7e079b02a26",
+     "sku": "clr-swim-shorts-deep-teal-xl-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "3f9a5916-4b5d-5e82-b1ee-33c866e2a037",
+     "sku": "clr-swim-shorts-navy-s-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "331114c8-c964-5cc9-a341-50bebbd14c38",
+     "sku": "clr-swim-shorts-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "6cd36282-ad39-5266-9a3f-fe3811058c76",
+     "sku": "clr-swim-shorts-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "dd20ad05-318c-5c78-b454-d8fb0b82dc17",
+     "sku": "clr-swim-shorts-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 229000,
+     "compareAtMinor": 399000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "911a92a6-b1ea-5bed-907d-8ea96ecffc9f",
+   "handle": "clr-track-jacket",
+   "title": "Track Jacket",
+   "summary": "Zip-through track jacket with side pockets.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 399000,
+   "compareAtMinor": 799000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 6,
+   "images": [
+    {
+     "url": "/images/products/pexels-37124604.jpeg",
+     "alt": "Track Jacket, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-37124606.jpeg",
+     "alt": "Track Jacket, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-10",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "7cfe12df-bf9e-5c9b-b7fd-d180a9891a30",
+     "sku": "clr-track-jacket-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "557d90e4-7d8c-55d8-9365-102a283fb076",
+     "sku": "clr-track-jacket-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "559f33f4-4fc5-5a47-b966-597d4fb81db4",
+     "sku": "clr-track-jacket-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "8c55f1b3-1197-5d5f-bb08-70602f10619a",
+     "sku": "clr-track-jacket-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "c8ae69a0-28d3-5f4a-b3cb-9d32e5cafc95",
+     "sku": "clr-track-jacket-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b7124d51-5ccd-5741-b2e6-1cf3fb5bbc31",
+     "sku": "clr-track-jacket-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 399000,
+     "compareAtMinor": 799000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "f20039c7-bca1-5e01-a914-75e154fc327b",
+   "handle": "clr-w-lounge-bralette",
+   "title": "Lounge Bralette",
+   "summary": "Last season's padded lounge bralette.",
+   "vendor": "Sample Brand",
+   "productType": "underwear",
+   "priceMinor": 149000,
+   "compareAtMinor": 279000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 3,
+   "images": [
+    {
+     "url": "/images/products/pexels-6311566.jpeg",
+     "alt": "Lounge Bralette, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-6311626.jpeg",
+     "alt": "Lounge Bralette, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-13",
+   "tags": [
+    "women"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Sage",
+       "swatch": "#9aab95"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "XS"
+      },
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "c9d42bfc-05d4-575b-b8c6-e29c0594a19c",
+     "sku": "clr-w-lounge-bralette-white-xs-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XS"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "6809c29a-cdff-58ed-ba8e-c156e40cf17e",
+     "sku": "clr-w-lounge-bralette-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "b8431251-0e44-55c7-b6af-f2a832acbdc2",
+     "sku": "clr-w-lounge-bralette-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "d199f936-17eb-50c3-af45-30a8a8ef4020",
+     "sku": "clr-w-lounge-bralette-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "06ac02dc-dcfa-5ac7-975f-09f407c9dbcc",
+     "sku": "clr-w-lounge-bralette-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "d9b7060c-5235-5334-bf2d-c4d99917e801",
+     "sku": "clr-w-lounge-bralette-sage-xs-1",
+     "options": {
+      "Colour": "Sage",
+      "Size": "XS"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "595a816e-c9fc-578b-8f0f-59ef379d929c",
+     "sku": "clr-w-lounge-bralette-sage-s-1",
+     "options": {
+      "Colour": "Sage",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "37d1460e-a111-5f4f-a78f-d523340be439",
+     "sku": "clr-w-lounge-bralette-sage-m-1",
+     "options": {
+      "Colour": "Sage",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "a07845c8-4437-50f7-8ee3-096be11fa5c4",
+     "sku": "clr-w-lounge-bralette-sage-l-1",
+     "options": {
+      "Colour": "Sage",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "9de04dcf-55a1-59bd-a548-7ce1fe6c4a4d",
+     "sku": "clr-w-lounge-bralette-sage-xl-1",
+     "options": {
+      "Colour": "Sage",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "bbe342ab-6075-5234-adb6-2d52f6cc53bd",
+   "handle": "clr-w-seamless-2-pack",
+   "title": "Seamless Briefs 2-Pack",
+   "summary": "Two seamless briefs in discontinued colours.",
+   "vendor": "Sample Brand",
+   "productType": "underwear",
+   "priceMinor": 129000,
+   "compareAtMinor": 229000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 7,
+   "images": [
+    {
+     "url": "/images/products/pexels-7281994.jpeg",
+     "alt": "Seamless Briefs 2-Pack, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-8783684.jpeg",
+     "alt": "Seamless Briefs 2-Pack, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-14",
+   "tags": [
+    "women"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Powder blue",
+       "swatch": "#a9bfdc"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "XS"
+      },
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "9f925a77-fa95-5e28-bf63-253bbf6cffdb",
+     "sku": "clr-w-seamless-2-pack-powder-blue-xs-1",
+     "options": {
+      "Colour": "Powder blue",
+      "Size": "XS"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": 229000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "271f8164-42a7-5647-9b4b-14b828a29ebf",
+     "sku": "clr-w-seamless-2-pack-powder-blue-s-1",
+     "options": {
+      "Colour": "Powder blue",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": 229000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "f2b94278-78be-597c-bb71-798998db7dfd",
+     "sku": "clr-w-seamless-2-pack-powder-blue-m-1",
+     "options": {
+      "Colour": "Powder blue",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": 229000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "2efe4ae6-3306-59c2-81b9-310b31c62a19",
+     "sku": "clr-w-seamless-2-pack-powder-blue-l-1",
+     "options": {
+      "Colour": "Powder blue",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": 229000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "21233d2f-4e6a-522f-b075-aaeb9df74104",
+     "sku": "clr-w-seamless-2-pack-powder-blue-xl-1",
+     "options": {
+      "Colour": "Powder blue",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": 229000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    }
+   ]
+  },
+  {
+   "uid": "6829449f-3dcf-5a6e-886a-b87d95989239",
+   "handle": "clr-w-vneck-tee",
+   "title": "Women's V-neck Tee",
+   "summary": "A soft slub-cotton tee with a flattering V-neck.",
+   "vendor": "Sample Brand",
+   "productType": "tops",
+   "priceMinor": 149000,
+   "compareAtMinor": 249000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 17,
+   "images": [
+    {
+     "url": "/images/products/women-vneck-tee-black.jpg",
+     "alt": "Women's V-neck Tee, sample photo 1"
+    },
+    {
+     "url": "/images/products/women-vneck-tee-teal.jpg",
+     "alt": "Women's V-neck Tee, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-15",
+   "tags": [
+    "women"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Deep teal",
+       "swatch": "#2f5656"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "XS"
+      },
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "e8ab9bfb-ffca-53ed-b9e2-12ddd17ee0db",
+     "sku": "clr-w-vneck-tee-black-xs-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XS"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "00c77255-9aa6-53c5-b13d-4d83f5568c3e",
+     "sku": "clr-w-vneck-tee-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "d5190454-ca2c-5740-b44d-72bff055e4c0",
+     "sku": "clr-w-vneck-tee-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "e2d9d737-eb6f-5ccf-821f-e3e2cef079b0",
+     "sku": "clr-w-vneck-tee-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "43abae6a-05ae-5c33-ba8a-f6dbd4fec74b",
+     "sku": "clr-w-vneck-tee-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "834329a4-98e6-5b53-84fd-5232aa1d4205",
+     "sku": "clr-w-vneck-tee-deep-teal-xs-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "XS"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "31c50423-49a2-5e98-994a-9efad84ec4aa",
+     "sku": "clr-w-vneck-tee-deep-teal-s-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "2efd76b6-f837-5129-9d9a-4996c14032a1",
+     "sku": "clr-w-vneck-tee-deep-teal-m-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 1
+    },
+    {
+     "uid": "59af06f8-f8f5-55e0-9865-31418042e517",
+     "sku": "clr-w-vneck-tee-deep-teal-l-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "e44faada-8287-5e7b-9eea-e29389f25c50",
+     "sku": "clr-w-vneck-tee-deep-teal-xl-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": 249000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "543d423b-3c35-5632-8057-fc06e01147dc",
+   "handle": "clr-xyxx-printed-trunk",
+   "title": "Printed Trunk",
+   "summary": "Last-season print in micro modal.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 169000,
+   "compareAtMinor": 279000,
+   "currency": "LKR",
+   "availability": "low",
+   "purchasable": true,
+   "sellableQty": 18,
+   "images": [
+    {
+     "url": "/images/products/pexels-8874708.jpeg",
+     "alt": "Printed Trunk, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-8874709.jpeg",
+     "alt": "Printed Trunk, sample photo 2"
+    }
+   ],
+   "collections": [
+    "sale"
+   ],
+   "listedAt": "2026-10-07",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Deep teal",
+       "swatch": "#2f5656"
+      },
+      {
+       "value": "Maroon",
+       "swatch": "#5e2a31"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "aa3dfc9a-d152-5b28-8eb7-20f25cd6879f",
+     "sku": "clr-xyxx-printed-trunk-deep-teal-s-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "84462b54-ff30-50c8-b9a0-abd502fcb4bb",
+     "sku": "clr-xyxx-printed-trunk-deep-teal-m-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "e594a0c8-8543-50e4-ab8e-40de0d01597e",
+     "sku": "clr-xyxx-printed-trunk-deep-teal-l-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "81e8297b-6731-5aa6-a558-e4fb13ee081e",
+     "sku": "clr-xyxx-printed-trunk-deep-teal-xl-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    },
+    {
+     "uid": "ce5a3f4a-2ae0-5bb3-b180-c72fd7b394d2",
+     "sku": "clr-xyxx-printed-trunk-maroon-s-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "ca4c6d3f-7f36-5e12-abc7-ba27e838ff47",
+     "sku": "clr-xyxx-printed-trunk-maroon-m-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "916cadcf-2d1e-5a3d-9e19-ada67b8c6810",
+     "sku": "clr-xyxx-printed-trunk-maroon-l-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 2
+    },
+    {
+     "uid": "8c050d64-0b20-5be9-8b3a-cb06048c814f",
+     "sku": "clr-xyxx-printed-trunk-maroon-xl-1",
+     "options": {
+      "Colour": "Maroon",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 169000,
+     "compareAtMinor": 279000,
+     "availability": "low",
+     "purchasable": true,
+     "sellableQty": 3
+    }
+   ]
+  },
+  {
+   "uid": "f86edf2a-c287-539b-8ade-59d3edf9f082",
+   "handle": "co-active-gym-vest",
+   "title": "Active Gym Vest",
+   "summary": "Quick-dry, deep armholes and a dropped back hem for training days.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 189000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 264,
+   "images": [
+    {
+     "url": "/images/products/pexels-31492771.jpeg",
+     "alt": "Active Gym Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-31492766.jpeg",
+     "alt": "Active Gym Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-10-14",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Charcoal",
+       "swatch": "#45474b"
+      },
+      {
+       "value": "Steel blue",
+       "swatch": "#5b7f9e"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "af54d405-73f4-5f5f-b8bc-b84bd27bbfdc",
+     "sku": "co-active-gym-vest-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "de4d5866-8a21-5686-918d-63bf803da3ed",
+     "sku": "co-active-gym-vest-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "76be6a2c-cd67-5de9-9d3f-76a65ff1ebe9",
+     "sku": "co-active-gym-vest-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "620938e8-af35-5461-85ee-8492aa5c7737",
+     "sku": "co-active-gym-vest-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "855e9a84-c5cb-51d6-ba56-f0d8aabba327",
+     "sku": "co-active-gym-vest-black-xxl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "042e03ca-fc04-5692-8925-fcb8cf4c960a",
+     "sku": "co-active-gym-vest-charcoal-s-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 6
+    },
+    {
+     "uid": "7c596a49-1b5e-5ca8-9c9f-488ff92b73f8",
+     "sku": "co-active-gym-vest-charcoal-m-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "878d79fd-3d31-5c27-96a2-c8233f0f1a98",
+     "sku": "co-active-gym-vest-charcoal-l-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "fca3c0a8-e383-56a0-a5b5-8e7bf538121d",
+     "sku": "co-active-gym-vest-charcoal-xl-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "8d917721-06f7-5c27-bd9e-1b9b951e237a",
+     "sku": "co-active-gym-vest-charcoal-xxl-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    },
+    {
+     "uid": "31140920-35d4-5e9f-9cd1-f1e65ab10004",
+     "sku": "co-active-gym-vest-steel-blue-s-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "839ead33-2aed-5da5-999d-e90cd11a0eb5",
+     "sku": "co-active-gym-vest-steel-blue-m-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "d59581c5-9abd-594c-9d29-21ce5511bd9c",
+     "sku": "co-active-gym-vest-steel-blue-l-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "2cab4f04-a1f1-50f7-8b86-633c0a97f043",
+     "sku": "co-active-gym-vest-steel-blue-xl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 13
+    },
+    {
+     "uid": "4a2d02a0-ebb8-5545-92bf-91800247f9a3",
+     "sku": "co-active-gym-vest-steel-blue-xxl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 189000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    }
+   ]
+  },
+  {
+   "uid": "6cdd4625-cf13-51e9-9eba-74a57c16e447",
+   "handle": "co-ankle-socks",
+   "title": "Ankle Socks",
+   "summary": "Low-cut socks that sit just above the shoe line.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 49000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 227,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594141.jpeg",
+     "alt": "Ankle Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594145.jpeg",
+     "alt": "Ankle Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-08-22",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "1fe2d7dc-a4f9-5ea2-a872-6fe9e135125d",
+     "sku": "co-ankle-socks-white-s-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 10
+    },
+    {
+     "uid": "8dec1696-67f1-5b0e-a073-5a432c47cad9",
+     "sku": "co-ankle-socks-white-s-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    },
+    {
+     "uid": "b3a18cb5-875f-5f9d-8ee6-77d75ec39dad",
+     "sku": "co-ankle-socks-white-l-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "07cfec45-80aa-5bde-9f78-3becc36f21fb",
+     "sku": "co-ankle-socks-white-l-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    },
+    {
+     "uid": "7a58aa0d-038d-54d0-a6b5-447c86de877b",
+     "sku": "co-ankle-socks-black-s-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "aa8c01fd-43fe-5f83-b943-bce290aeb8e2",
+     "sku": "co-ankle-socks-black-s-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "922e1113-e188-5853-8f5a-6868cad33436",
+     "sku": "co-ankle-socks-black-l-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "08a463b0-ea11-5ac1-bf12-006d6a12a1c7",
+     "sku": "co-ankle-socks-black-l-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "89ce821c-84a2-5590-af70-d7297fa2b4ae",
+     "sku": "co-ankle-socks-grey-melange-s-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "2e949ab3-623d-5475-9eb0-c70d3e061ac6",
+     "sku": "co-ankle-socks-grey-melange-s-m-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "16efcb9f-fa03-539b-b278-389c4e72acd2",
+     "sku": "co-ankle-socks-grey-melange-l-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 49000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "87bac865-4322-571d-b127-3e8592083d97",
+     "sku": "co-ankle-socks-grey-melange-l-xl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    }
+   ]
+  },
+  {
+   "uid": "7873dfce-8a71-5536-a4c3-2b9ebf6c211f",
+   "handle": "co-bamboo-socks",
+   "title": "Bamboo Crew Socks",
+   "summary": "Bamboo viscose stays cool and soft through long days.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 89000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "out",
+   "purchasable": false,
+   "sellableQty": 0,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594148.jpeg",
+     "alt": "Bamboo Crew Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594141.jpeg",
+     "alt": "Bamboo Crew Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-06-18",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Olive",
+       "swatch": "#5d6248"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "855d2082-b24d-5248-bbd9-97718dc96979",
+     "sku": "co-bamboo-socks-grey-melange-s-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S/M"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "8564fda2-9c8f-5a7f-90e7-0152ab4bfdcd",
+     "sku": "co-bamboo-socks-grey-melange-l-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L/XL"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "16e191c6-69e0-5f31-bd14-8b33bc71be58",
+     "sku": "co-bamboo-socks-navy-s-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S/M"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "ba866187-8530-58c4-8d63-01e1c33a58c4",
+     "sku": "co-bamboo-socks-navy-l-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L/XL"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "925f6e5c-7082-522c-8156-31e0e06a8943",
+     "sku": "co-bamboo-socks-olive-s-m-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "S/M"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "5c01cd28-910a-5e2d-8719-b51435170bdc",
+     "sku": "co-bamboo-socks-olive-l-xl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "L/XL"
+     },
+     "packSize": 1,
+     "priceMinor": 89000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "ca93950a-41f5-5e94-94e7-2a074131043e",
+   "handle": "co-classic-crew-vest",
+   "title": "Classic Crew Vest",
+   "summary": "The everyday vest. Soft combed cotton, a clean crew neck and a length that stays tucked.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 129000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 503,
+   "images": [
+    {
+     "url": "/images/products/vest-white-crew-model.jpg",
+     "alt": "Classic Crew Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-36451815.jpeg",
+     "alt": "Classic Crew Vest, sample photo 2"
+    },
+    {
+     "url": "/images/products/pexels-36451808.jpeg",
+     "alt": "Classic Crew Vest, sample photo 3"
+    },
+    {
+     "url": "/images/products/pexels-36451749.jpeg",
+     "alt": "Classic Crew Vest, sample photo 4"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-09-02",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "c3af0409-e500-5f32-a3c0-6af370aa1a3f",
+     "sku": "co-classic-crew-vest-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "58f77724-8b88-58e5-9cc5-a60b3d6a050a",
+     "sku": "co-classic-crew-vest-white-s-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "4913ff53-4478-59e9-8dc7-598a69d4b62d",
+     "sku": "co-classic-crew-vest-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 32
+    },
+    {
+     "uid": "e9096d59-a1f6-5c2b-a37d-5abddabf5f5d",
+     "sku": "co-classic-crew-vest-white-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "e2da3b57-4e1a-5fec-8e4f-3290b923ed0e",
+     "sku": "co-classic-crew-vest-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "e8fc6800-1b52-5bee-9557-122b7837a7dc",
+     "sku": "co-classic-crew-vest-white-l-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "98342c1d-e6c5-5862-b892-44c49e916596",
+     "sku": "co-classic-crew-vest-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "9a7ab570-6850-543d-812e-3247668c8ca0",
+     "sku": "co-classic-crew-vest-white-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 29
+    },
+    {
+     "uid": "29711e0c-b1eb-5a23-8e41-3918b6772961",
+     "sku": "co-classic-crew-vest-white-xxl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "32bfca79-b9c2-5db3-b2ee-a6d2f4f06f1e",
+     "sku": "co-classic-crew-vest-white-xxl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    },
+    {
+     "uid": "9ba5e8c0-2f99-5ab0-a0fc-babb2fc7d614",
+     "sku": "co-classic-crew-vest-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "7fbd1830-0a1d-5070-bf4b-90852d385d3a",
+     "sku": "co-classic-crew-vest-black-s-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "4ffb7cfe-5d03-5dce-9e43-682761e0a94a",
+     "sku": "co-classic-crew-vest-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "421c3984-4370-5b0c-8fa3-4adcdad2895c",
+     "sku": "co-classic-crew-vest-black-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    },
+    {
+     "uid": "75fcbe8b-7485-51e6-a534-d7586248f432",
+     "sku": "co-classic-crew-vest-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 18
+    },
+    {
+     "uid": "8cdacbd1-56a1-51b5-985f-1f35bf634d5b",
+     "sku": "co-classic-crew-vest-black-l-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 18
+    },
+    {
+     "uid": "40ce7fb3-6e72-5d74-b0dc-422c89a90300",
+     "sku": "co-classic-crew-vest-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "67648b1f-e048-51ca-82f1-6e889f00fd00",
+     "sku": "co-classic-crew-vest-black-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "62fab198-5a4b-5504-bbf2-bdfe28dd13ef",
+     "sku": "co-classic-crew-vest-black-xxl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XXL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 4
+    },
+    {
+     "uid": "da290ad7-e7b5-5af2-abbe-5118aaf066cb",
+     "sku": "co-classic-crew-vest-black-xxl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "XXL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "d9a4e6e8-2d79-5371-93ec-4f53003c6f2b",
+     "sku": "co-classic-crew-vest-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "f9074306-209c-5573-ab09-8a7ab54de104",
+     "sku": "co-classic-crew-vest-grey-melange-s-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "22825c31-0cf9-501d-92be-103604e1ce9c",
+     "sku": "co-classic-crew-vest-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "348921c6-b4c9-5530-83f4-f3fbbd980f45",
+     "sku": "co-classic-crew-vest-grey-melange-m-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    },
+    {
+     "uid": "586a5d54-30bb-5b74-8f3b-655b4ca45d2f",
+     "sku": "co-classic-crew-vest-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "8509e9aa-b307-5301-8864-881cf8d84b75",
+     "sku": "co-classic-crew-vest-grey-melange-l-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "c4aa73ba-be91-58f6-931c-e219fce4c42c",
+     "sku": "co-classic-crew-vest-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "08f1348d-f87c-5ed9-bda3-3b489e104f41",
+     "sku": "co-classic-crew-vest-grey-melange-xl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "8320b3a5-b0a3-5d58-8835-7604ff287ff3",
+     "sku": "co-classic-crew-vest-grey-melange-xxl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 129000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 4
+    },
+    {
+     "uid": "e03cb51a-9bf0-53d7-9901-3f1f39ad1e19",
+     "sku": "co-classic-crew-vest-grey-melange-xxl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    }
+   ]
+  },
+  {
+   "uid": "237cfa01-318e-5182-8c05-f8fb4feb87c1",
+   "handle": "co-everyday-crew-socks",
+   "title": "Everyday Crew Socks",
+   "summary": "Mid-calf cotton socks with a reinforced heel and toe.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 59000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 339,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594142.jpeg",
+     "alt": "Everyday Crew Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-5746076.jpeg",
+     "alt": "Everyday Crew Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-09-05",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "9e312ac8-3119-5f7d-9272-4390d7696436",
+     "sku": "co-everyday-crew-socks-black-s-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "827f9a49-2e29-582f-b212-e9361ad1f6ea",
+     "sku": "co-everyday-crew-socks-black-s-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 18
+    },
+    {
+     "uid": "5c124fbc-db1a-548e-b62a-92a53a5975ca",
+     "sku": "co-everyday-crew-socks-black-l-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "4b37cd1e-65d6-588a-b770-16d86a1198c9",
+     "sku": "co-everyday-crew-socks-black-l-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "f3d63e97-db1a-5ff6-943e-a29bafacbb9d",
+     "sku": "co-everyday-crew-socks-white-s-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "13dbb79c-db2d-5ab8-9524-96b773fdc92d",
+     "sku": "co-everyday-crew-socks-white-s-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "2f93c154-59c2-58a4-9d24-976a2ae069a1",
+     "sku": "co-everyday-crew-socks-white-l-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "7b428b18-33a1-5afc-a89b-5ef23b7a7cf7",
+     "sku": "co-everyday-crew-socks-white-l-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "be770605-dbfc-5314-ac29-52da261ea4ee",
+     "sku": "co-everyday-crew-socks-navy-s-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    },
+    {
+     "uid": "f0691631-9cda-5d06-a5e0-5921543c93ea",
+     "sku": "co-everyday-crew-socks-navy-s-m-3",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "bdfd8890-6afa-55ce-8467-67b698d40d62",
+     "sku": "co-everyday-crew-socks-navy-l-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "89d6816d-a30e-5304-82cf-ceb5a75ff633",
+     "sku": "co-everyday-crew-socks-navy-l-xl-3",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "7bdc1c97-2c93-5208-a82c-f383f49be853",
+     "sku": "co-everyday-crew-socks-grey-melange-s-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "ddd0fb77-b1fe-5488-a415-129364cea78a",
+     "sku": "co-everyday-crew-socks-grey-melange-s-m-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "97eabd82-53e7-5272-b45d-41be93745a9a",
+     "sku": "co-everyday-crew-socks-grey-melange-l-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 59000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "aee8d27e-6109-57e5-a86d-56c5da27d89d",
+     "sku": "co-everyday-crew-socks-grey-melange-l-xl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 13
+    }
+   ]
+  },
+  {
+   "uid": "46720b5a-1892-5f9d-a845-1bc6925909ba",
+   "handle": "co-no-show-socks",
+   "title": "No-Show Socks",
+   "summary": "Hidden under loafers and sneakers, with a silicone heel grip.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 55000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 172,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594146.jpeg",
+     "alt": "No-Show Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-5746076.jpeg",
+     "alt": "No-Show Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-10-12",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      },
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "e7460a31-43dd-5a9e-bc88-e2a2e7c23402",
+     "sku": "co-no-show-socks-black-s-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "292c74b0-23a3-541b-a166-0e6aacde01d3",
+     "sku": "co-no-show-socks-black-s-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "0084707f-ce09-5827-b0e1-d7c89f7677d2",
+     "sku": "co-no-show-socks-black-l-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "c14f868d-e62f-5f40-95bc-4a466a75dc0e",
+     "sku": "co-no-show-socks-black-l-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "7d5440d6-05ce-54ac-b7cf-98ab4e15f430",
+     "sku": "co-no-show-socks-sand-s-m-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 6
+    },
+    {
+     "uid": "90cabc78-a812-5866-baa1-ec572001a6a1",
+     "sku": "co-no-show-socks-sand-s-m-3",
+     "options": {
+      "Colour": "Sand",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "1980472f-dc94-521f-8cf0-22e1e68e58eb",
+     "sku": "co-no-show-socks-sand-l-xl-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "ae3e17e8-e933-5ff1-9eeb-c581d5fd86a8",
+     "sku": "co-no-show-socks-sand-l-xl-3",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "53900901-9741-5c26-a5c3-50aaefd45959",
+     "sku": "co-no-show-socks-white-s-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "2002ba2b-9ec6-5dbc-bad3-f7d7f4c6fc49",
+     "sku": "co-no-show-socks-white-s-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "f3be560d-036c-5363-ab94-ec39dd81c334",
+     "sku": "co-no-show-socks-white-l-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 55000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "e81449a6-de32-5615-a20f-2204f2dc66c9",
+     "sku": "co-no-show-socks-white-l-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    }
+   ]
+  },
+  {
+   "uid": "b073113d-1f55-539c-a671-d0f7ad28aebb",
+   "handle": "co-office-socks",
+   "title": "Office Dress Socks",
+   "summary": "Fine-gauge socks with a smooth toe seam for formal shoes.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 69000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 97,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594145.jpeg",
+     "alt": "Office Dress Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594141.jpeg",
+     "alt": "Office Dress Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-07-03",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Charcoal",
+       "swatch": "#45474b"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "One size"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "732810a1-ee73-56d9-ba06-ce77b0b73045",
+     "sku": "co-office-socks-navy-one-size-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "One size",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 69000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "d465d9f6-5d62-5723-8cde-fcc3e4083c1c",
+     "sku": "co-office-socks-navy-one-size-3",
+     "options": {
+      "Colour": "Navy",
+      "Size": "One size",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 179000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "42b3c1af-820b-50a2-a261-75df499969f8",
+     "sku": "co-office-socks-black-one-size-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "One size",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 69000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "cfb9cc6f-ef0e-5619-b3ee-cd6b2f39695e",
+     "sku": "co-office-socks-black-one-size-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "One size",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 179000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "2910e557-64c0-57a7-812f-ced387946807",
+     "sku": "co-office-socks-charcoal-one-size-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "One size",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 69000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "4fe3ea61-332c-581b-acf6-1e5e11d9a032",
+     "sku": "co-office-socks-charcoal-one-size-3",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "One size",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 179000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    }
+   ]
+  },
+  {
+   "uid": "74ec4f75-953f-5bd3-9eac-7d77a300de5f",
+   "handle": "co-ribbed-tank-vest",
+   "title": "Ribbed Tank Vest",
+   "summary": "A fine-rib tank that sits close without clinging. Wear it under a shirt or on its own.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 149000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 289,
+   "images": [
+    {
+     "url": "/images/products/pexels-31870436.jpeg",
+     "alt": "Ribbed Tank Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-31870435.jpeg",
+     "alt": "Ribbed Tank Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-10-10",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "ccb14ef5-d10c-547b-9575-093027374706",
+     "sku": "co-ribbed-tank-vest-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "d473f901-1770-534e-a5b0-1bedf720bb88",
+     "sku": "co-ribbed-tank-vest-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 4
+    },
+    {
+     "uid": "fe139865-21d8-5667-8415-1c74f8c2884e",
+     "sku": "co-ribbed-tank-vest-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "2b0c5799-a020-5315-9126-1ac95e6bbff2",
+     "sku": "co-ribbed-tank-vest-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "7129981f-3292-5631-94db-8412ad795de4",
+     "sku": "co-ribbed-tank-vest-white-xxl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 32
+    },
+    {
+     "uid": "91f3e4b0-50fa-5915-83d5-a843f4ee3887",
+     "sku": "co-ribbed-tank-vest-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "5b7f5829-9356-59b4-b1a4-474d1f8980c0",
+     "sku": "co-ribbed-tank-vest-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "07841830-9b02-541c-b721-09edc392b991",
+     "sku": "co-ribbed-tank-vest-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "31dbbb47-c729-58fd-bebb-ba0ab3c14d0b",
+     "sku": "co-ribbed-tank-vest-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "3a62a4ef-2580-5fec-84f4-0254c50fd7db",
+     "sku": "co-ribbed-tank-vest-black-xxl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "3047a90f-6501-50d6-a7fe-978f58bf2399",
+     "sku": "co-ribbed-tank-vest-navy-s-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 33
+    },
+    {
+     "uid": "b9b61efb-8d99-5833-a0f9-93b550d3da03",
+     "sku": "co-ribbed-tank-vest-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "2a5b1a06-0975-54df-9387-046a8321dbe5",
+     "sku": "co-ribbed-tank-vest-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "c370d043-6cff-5de0-9f3f-58ff7322fc04",
+     "sku": "co-ribbed-tank-vest-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "3478a4b1-1a4a-5dbd-9458-f8af778a370d",
+     "sku": "co-ribbed-tank-vest-navy-xxl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 149000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    }
+   ]
+  },
+  {
+   "uid": "262e2841-c624-50b4-881a-0c0ffdab0ba4",
+   "handle": "co-seamless-vest",
+   "title": "Seamless Vest",
+   "summary": "Knitted in one piece, so there are no side seams to rub.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 219000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 199,
+   "images": [
+    {
+     "url": "/images/products/pexels-31585340.jpeg",
+     "alt": "Seamless Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-29219308.jpeg",
+     "alt": "Seamless Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-07-28",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "193cd4fb-c96b-5126-8203-0e2820b986a6",
+     "sku": "co-seamless-vest-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "59b9de40-eba7-5739-8b9b-a718808fefb1",
+     "sku": "co-seamless-vest-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "4bc42f95-a5cb-5d54-a110-bb3102f1e104",
+     "sku": "co-seamless-vest-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "3dc6f05f-700d-5239-8f67-2f6404488e7e",
+     "sku": "co-seamless-vest-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "5064ebda-00a9-5285-8fc6-e45c266d713d",
+     "sku": "co-seamless-vest-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 29
+    },
+    {
+     "uid": "8e20e41c-3150-50f4-b2d5-de46c06137fe",
+     "sku": "co-seamless-vest-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "359936fa-8633-56bd-aed7-d04a75791b32",
+     "sku": "co-seamless-vest-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 13
+    },
+    {
+     "uid": "ab57acd3-9cec-59ab-a76d-5ba7e498158c",
+     "sku": "co-seamless-vest-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    },
+    {
+     "uid": "8c0d1046-e747-5257-afa9-476c0004124a",
+     "sku": "co-seamless-vest-sand-s-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 6
+    },
+    {
+     "uid": "bd29edf6-ffd2-5140-9246-6c1b578e87bd",
+     "sku": "co-seamless-vest-sand-m-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "e0bc8acd-6829-542c-af41-f47afd34e1cf",
+     "sku": "co-seamless-vest-sand-l-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "f7f0d9d9-2742-55d3-95ca-d98a660c449c",
+     "sku": "co-seamless-vest-sand-xl-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 219000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    }
+   ]
+  },
+  {
+   "uid": "eeea833f-3a83-5cdf-b4b8-ce79537e0f7a",
+   "handle": "co-sleeveless-muscle-vest",
+   "title": "Sleeveless Muscle Vest",
+   "summary": "Wide cut-away armholes and a boxy body.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 159000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 318,
+   "images": [
+    {
+     "url": "/images/products/pexels-15072826.jpeg",
+     "alt": "Sleeveless Muscle Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-36451773.jpeg",
+     "alt": "Sleeveless Muscle Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-06-30",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      },
+      {
+       "value": "Olive",
+       "swatch": "#5d6248"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "8ac68066-5408-5394-bbc4-384f14dd742c",
+     "sku": "co-sleeveless-muscle-vest-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "1af063e9-4788-568b-9275-2e08a5473ca8",
+     "sku": "co-sleeveless-muscle-vest-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "f103bf87-a17d-5c53-a6c4-3cc535b2621e",
+     "sku": "co-sleeveless-muscle-vest-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "a36def29-419c-516e-aa49-3549a898c296",
+     "sku": "co-sleeveless-muscle-vest-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "cfc3bd8a-17ce-50d9-95f5-5ae8866038ca",
+     "sku": "co-sleeveless-muscle-vest-grey-melange-xxl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "50653726-0626-5668-be44-b73555484af0",
+     "sku": "co-sleeveless-muscle-vest-olive-s-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    },
+    {
+     "uid": "972eb76d-47fb-5de4-805d-14931b313fdb",
+     "sku": "co-sleeveless-muscle-vest-olive-m-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "552e219b-7746-51db-948c-a833e4436d8c",
+     "sku": "co-sleeveless-muscle-vest-olive-l-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "78cae152-4cb0-5775-b5bc-aa84cd6f3c47",
+     "sku": "co-sleeveless-muscle-vest-olive-xl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    },
+    {
+     "uid": "b70aadd7-106c-55a5-ae2a-9c1e48011f38",
+     "sku": "co-sleeveless-muscle-vest-olive-xxl-1",
+     "options": {
+      "Colour": "Olive",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 32
+    },
+    {
+     "uid": "45f1d7a6-4e66-55ea-8262-584b157a3782",
+     "sku": "co-sleeveless-muscle-vest-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    },
+    {
+     "uid": "7d9e022e-1e59-5cd3-a574-bef91ef731e5",
+     "sku": "co-sleeveless-muscle-vest-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 10
+    },
+    {
+     "uid": "d0aa11ba-77ae-5107-81c6-2b8418bc3e15",
+     "sku": "co-sleeveless-muscle-vest-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "a1486333-6659-503a-9400-77e074868da4",
+     "sku": "co-sleeveless-muscle-vest-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "8d49a968-ac72-50c5-9fb8-e698cf56ceda",
+     "sku": "co-sleeveless-muscle-vest-black-xxl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 159000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 29
+    }
+   ]
+  },
+  {
+   "uid": "0b645640-5deb-5976-84b4-0fcdc02e5118",
+   "handle": "co-sport-cushion-socks",
+   "title": "Sport Cushion Socks",
+   "summary": "Cushioned sole, arch support and a breathable mesh top.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 79000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 180,
+   "images": [
+    {
+     "url": "/images/products/pexels-5746076.jpeg",
+     "alt": "Sport Cushion Socks, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594142.jpeg",
+     "alt": "Sport Cushion Socks, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks"
+   ],
+   "listedAt": "2026-09-29",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "40ab4c6a-2bb8-570b-83bd-768eaf91a7b1",
+     "sku": "co-sport-cushion-socks-white-s-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 33
+    },
+    {
+     "uid": "e378aa85-8dc0-5611-bab2-024124f14ed7",
+     "sku": "co-sport-cushion-socks-white-s-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "a2222917-fee3-552d-b830-dda36076acc9",
+     "sku": "co-sport-cushion-socks-white-l-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "5c995dce-d405-545b-8f68-8add41f96806",
+     "sku": "co-sport-cushion-socks-white-l-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "dab6b088-a68e-5596-bb96-7dc8b261784d",
+     "sku": "co-sport-cushion-socks-black-s-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 33
+    },
+    {
+     "uid": "bd3b3545-747d-5f47-b325-2636a2fd5879",
+     "sku": "co-sport-cushion-socks-black-s-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "62e2e96c-55ad-5fbb-a8a0-5dbe968c7f4e",
+     "sku": "co-sport-cushion-socks-black-l-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 79000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "0094e144-ee07-55b6-bc1b-b4f940fae554",
+     "sku": "co-sport-cushion-socks-black-l-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 14
+    }
+   ]
+  },
+  {
+   "uid": "fd2c31b2-98e0-55eb-8e7d-167f0ab3b58f",
+   "handle": "co-thermal-vest",
+   "title": "Light Thermal Vest",
+   "summary": "A waffle-knit layer for air-conditioned offices and hill-country trips.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 199000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "out",
+   "purchasable": false,
+   "sellableQty": 0,
+   "images": [
+    {
+     "url": "/images/products/pexels-25000735.jpeg",
+     "alt": "Light Thermal Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-26510777.jpeg",
+     "alt": "Light Thermal Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-05-12",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "c43d59d2-2479-50cb-910f-1b84382f02ef",
+     "sku": "co-thermal-vest-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "1e9d02ea-29af-5d03-aba3-dcac3f532bc2",
+     "sku": "co-thermal-vest-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "b3b28bd8-b992-5c66-bf28-95ef9a9b2621",
+     "sku": "co-thermal-vest-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "72b60774-df7b-510e-830e-538785b43c86",
+     "sku": "co-thermal-vest-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "3904aac3-c90e-5c5a-aaa7-85883ef777a4",
+     "sku": "co-thermal-vest-white-xxl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "428f63c6-e708-5bdc-b690-dc5108ef7f75",
+     "sku": "co-thermal-vest-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "690a6605-bcc4-5809-a11a-0f50976b1088",
+     "sku": "co-thermal-vest-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "365c6f00-0ab7-5dcd-b776-508d097437ea",
+     "sku": "co-thermal-vest-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "79917675-753d-56c1-85c4-b0c09cb565c8",
+     "sku": "co-thermal-vest-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "e4e97e85-bc39-595c-b395-9bc798971fa1",
+     "sku": "co-thermal-vest-grey-melange-xxl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL"
+     },
+     "packSize": 1,
+     "priceMinor": 199000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "fcd7c259-f635-572a-9b62-071823b7540c",
+   "handle": "co-v-neck-vest",
+   "title": "Cotton V-Neck Vest",
+   "summary": "A low V-neck that stays hidden under open collars.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 139000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 381,
+   "images": [
+    {
+     "url": "/images/products/pexels-31849220.jpeg",
+     "alt": "Cotton V-Neck Vest, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-31870435.jpeg",
+     "alt": "Cotton V-Neck Vest, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests"
+   ],
+   "listedAt": "2026-08-14",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    },
+    {
+     "name": "Pack",
+     "values": [
+      {
+       "value": "Single"
+      },
+      {
+       "value": "3-pack"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "02bd76bd-a83d-51a4-a6a5-9f9c448592c2",
+     "sku": "co-v-neck-vest-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "b8fda730-dcae-5847-a43c-d5ebbffc14d7",
+     "sku": "co-v-neck-vest-white-s-3",
+     "options": {
+      "Colour": "White",
+      "Size": "S",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "b56f0bed-07d0-5a91-85c1-7ddf5e60c255",
+     "sku": "co-v-neck-vest-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "7a0c8d01-5eee-558c-b66e-5988851d7a75",
+     "sku": "co-v-neck-vest-white-m-3",
+     "options": {
+      "Colour": "White",
+      "Size": "M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    },
+    {
+     "uid": "1e78d723-d9a6-5131-b02f-a71f04730349",
+     "sku": "co-v-neck-vest-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "921da019-6148-550d-9a60-b2116dd7768d",
+     "sku": "co-v-neck-vest-white-l-3",
+     "options": {
+      "Colour": "White",
+      "Size": "L",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    },
+    {
+     "uid": "a5b72dbc-33a2-5bd0-af0f-a5521c2f52e7",
+     "sku": "co-v-neck-vest-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "01754543-09fd-58a9-bbed-0e2b05fcb9b5",
+     "sku": "co-v-neck-vest-white-xl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 23
+    },
+    {
+     "uid": "a8aca094-ff6f-57ae-b043-51144ac4a6ca",
+     "sku": "co-v-neck-vest-white-xxl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "0639d976-f7ea-525d-a022-b72a653931c1",
+     "sku": "co-v-neck-vest-white-xxl-3",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 24
+    },
+    {
+     "uid": "d77024e3-ad3d-5c0e-909f-34071ef13555",
+     "sku": "co-v-neck-vest-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 31
+    },
+    {
+     "uid": "449da02a-4b2b-5509-8c81-5a7447f640d4",
+     "sku": "co-v-neck-vest-grey-melange-s-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "c5eb4681-6b3b-5101-bbda-3369963f9bed",
+     "sku": "co-v-neck-vest-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "578d657a-0e55-524f-8b62-f5a74aa4f3e3",
+     "sku": "co-v-neck-vest-grey-melange-m-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "3b448f71-725d-5394-8305-9740109d6053",
+     "sku": "co-v-neck-vest-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    },
+    {
+     "uid": "5fa8b02a-18f7-5f47-8b9e-7929519923ab",
+     "sku": "co-v-neck-vest-grey-melange-l-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 13
+    },
+    {
+     "uid": "52788dbc-daeb-5119-a637-4bd536c4c7e2",
+     "sku": "co-v-neck-vest-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "0a1ded62-56af-5050-97bf-f63033c25bb7",
+     "sku": "co-v-neck-vest-grey-melange-xl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 22
+    },
+    {
+     "uid": "cc8589d8-35c5-5292-b2f9-02547fd18462",
+     "sku": "co-v-neck-vest-grey-melange-xxl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL",
+      "Pack": "Single"
+     },
+     "packSize": 1,
+     "priceMinor": 139000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "e986b9cd-c1c2-51ac-8446-aa82f9825aeb",
+     "sku": "co-v-neck-vest-grey-melange-xxl-3",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XXL",
+      "Pack": "3-pack"
+     },
+     "packSize": 3,
+     "priceMinor": 349000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    }
+   ]
+  },
+  {
+   "uid": "870e67bd-4c0e-5ca4-8837-a7b2f9c7cdd4",
+   "handle": "socks-change-pack",
+   "title": "Socks Change Pack",
+   "summary": "Time to change: five pairs of everyday crew socks.",
+   "vendor": "House",
+   "productType": "socks",
+   "priceMinor": 229000,
+   "compareAtMinor": 295000,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 49,
+   "images": [
+    {
+     "url": "/images/products/pexels-9594414.jpeg",
+     "alt": "Socks Change Pack, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-9594142.jpeg",
+     "alt": "Socks Change Pack, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "socks",
+    "change-packs"
+   ],
+   "listedAt": "2026-09-18",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S/M"
+      },
+      {
+       "value": "L/XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "d84876e3-42f2-55ab-b1d3-a17a69715396",
+     "sku": "socks-change-pack-black-s-m-5",
+     "options": {
+      "Colour": "Black",
+      "Size": "S/M"
+     },
+     "packSize": 5,
+     "priceMinor": 229000,
+     "compareAtMinor": 295000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "a79ce0d1-16f7-5353-a1b7-f0d2ce27d70c",
+     "sku": "socks-change-pack-black-l-xl-5",
+     "options": {
+      "Colour": "Black",
+      "Size": "L/XL"
+     },
+     "packSize": 5,
+     "priceMinor": 229000,
+     "compareAtMinor": 295000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "8761e889-7de7-52a8-a56a-3db2f390c131",
+     "sku": "socks-change-pack-white-s-m-5",
+     "options": {
+      "Colour": "White",
+      "Size": "S/M"
+     },
+     "packSize": 5,
+     "priceMinor": 229000,
+     "compareAtMinor": 295000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "a34eb30a-ca1b-5441-b9ac-22203d151ce6",
+     "sku": "socks-change-pack-white-l-xl-5",
+     "options": {
+      "Colour": "White",
+      "Size": "L/XL"
+     },
+     "packSize": 5,
+     "priceMinor": 229000,
+     "compareAtMinor": 295000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 6
+    }
+   ]
+  },
+  {
+   "uid": "208060fb-6916-5c6d-aeeb-22217de9e8e4",
+   "handle": "underwear-change-pack",
+   "title": "Underwear Change Pack",
+   "summary": "Time to change: three modal trunks in mixed colours.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 749000,
+   "compareAtMinor": 837000,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 55,
+   "images": [
+    {
+     "url": "/images/products/pexels-6799855.jpeg",
+     "alt": "Underwear Change Pack, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-4440576.jpeg",
+     "alt": "Underwear Change Pack, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear",
+    "change-packs"
+   ],
+   "listedAt": "2026-09-15",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "a52b4585-f090-56d7-b318-69385dd0bd81",
+     "sku": "underwear-change-pack-black-s-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 3,
+     "priceMinor": 749000,
+     "compareAtMinor": 837000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "f20215c3-8e0c-5063-b307-7466dd808cf1",
+     "sku": "underwear-change-pack-black-m-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 3,
+     "priceMinor": 749000,
+     "compareAtMinor": 837000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "2e89a92c-eba5-5599-8237-62110ce0ee34",
+     "sku": "underwear-change-pack-black-l-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 3,
+     "priceMinor": 749000,
+     "compareAtMinor": 837000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "697cd945-ff4d-5da1-9fa0-261d6f94337b",
+     "sku": "underwear-change-pack-black-xl-3",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 3,
+     "priceMinor": 749000,
+     "compareAtMinor": 837000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    }
+   ]
+  },
+  {
+   "uid": "beec7da8-9bf7-5566-9996-f206500684ea",
+   "handle": "vest-change-pack",
+   "title": "Vest Change Pack",
+   "summary": "Time to change: five classic crew vests to replace the tired ones.",
+   "vendor": "House",
+   "productType": "vests",
+   "priceMinor": 529000,
+   "compareAtMinor": 645000,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 67,
+   "images": [
+    {
+     "url": "/images/products/pexels-4440574.jpeg",
+     "alt": "Vest Change Pack, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-36451787.jpeg",
+     "alt": "Vest Change Pack, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "vests",
+    "change-packs"
+   ],
+   "listedAt": "2026-09-20",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      },
+      {
+       "value": "XXL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "b86db420-b6a6-56af-871c-b3a321303bf8",
+     "sku": "vest-change-pack-white-s-5",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 5,
+     "priceMinor": 529000,
+     "compareAtMinor": 645000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 13
+    },
+    {
+     "uid": "d9471f5e-50f8-5c08-95da-92de0d0bc59a",
+     "sku": "vest-change-pack-white-m-5",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 5,
+     "priceMinor": 529000,
+     "compareAtMinor": 645000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 18
+    },
+    {
+     "uid": "4fe07a2a-3a87-5be9-b2b6-8b34a4635405",
+     "sku": "vest-change-pack-white-l-5",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 5,
+     "priceMinor": 529000,
+     "compareAtMinor": 645000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "f9633f22-7eaa-5a94-b0cb-70971d394453",
+     "sku": "vest-change-pack-white-xl-5",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 5,
+     "priceMinor": 529000,
+     "compareAtMinor": 645000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 4
+    },
+    {
+     "uid": "64427b5f-3257-51b4-9842-139995dfebce",
+     "sku": "vest-change-pack-white-xxl-5",
+     "options": {
+      "Colour": "White",
+      "Size": "XXL"
+     },
+     "packSize": 5,
+     "priceMinor": 529000,
+     "compareAtMinor": 645000,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    }
+   ]
+  },
+  {
+   "uid": "53e14278-275f-5082-b23a-4080a9d477fa",
+   "handle": "xyxx-boxer-brief",
+   "title": "Long Boxer Brief",
+   "summary": "Longer leg that stays put, made for active days.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 329000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 117,
+   "images": [
+    {
+     "url": "/images/products/pexels-17510796.jpeg",
+     "alt": "Long Boxer Brief, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-8874904.jpeg",
+     "alt": "Long Boxer Brief, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear"
+   ],
+   "listedAt": "2026-10-08",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Charcoal",
+       "swatch": "#45474b"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "cc796a8a-2707-5b19-b208-136250e6c077",
+     "sku": "xyxx-boxer-brief-charcoal-s-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 6
+    },
+    {
+     "uid": "9a499fe6-be87-5d33-9464-aecc9d023159",
+     "sku": "xyxx-boxer-brief-charcoal-m-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "9938b673-33be-50c9-88ef-dda356dfc433",
+     "sku": "xyxx-boxer-brief-charcoal-l-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    },
+    {
+     "uid": "a608c8d9-d49e-5925-ae2b-dc9e0ed61146",
+     "sku": "xyxx-boxer-brief-charcoal-xl-1",
+     "options": {
+      "Colour": "Charcoal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "5d71178b-2f33-5428-8055-3b2c75a419ab",
+     "sku": "xyxx-boxer-brief-navy-s-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "0f84a71a-11cc-5c55-9c18-0fa15d124ebf",
+     "sku": "xyxx-boxer-brief-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 7
+    },
+    {
+     "uid": "de0b5979-0536-5c9d-8614-fd28bab3e719",
+     "sku": "xyxx-boxer-brief-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "656d4d1f-7551-53b6-b6f0-7bc6d5953d07",
+     "sku": "xyxx-boxer-brief-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 329000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 26
+    }
+   ]
+  },
+  {
+   "uid": "5f719976-7bf4-54d5-ae52-43d42e6491a5",
+   "handle": "xyxx-cotton-brief",
+   "title": "Cotton Stretch Brief",
+   "summary": "Classic brief in stretch cotton.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 249000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 234,
+   "images": [
+    {
+     "url": "/images/products/pexels-30595224.jpeg",
+     "alt": "Cotton Stretch Brief, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-5301540.jpeg",
+     "alt": "Cotton Stretch Brief, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear"
+   ],
+   "listedAt": "2026-08-01",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "White",
+       "swatch": "#f4f2ee"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Steel blue",
+       "swatch": "#5b7f9e"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "d9d33b91-1a76-5316-92a0-47c3db23ddc1",
+     "sku": "xyxx-cotton-brief-white-s-1",
+     "options": {
+      "Colour": "White",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "e5fadb7d-0cf1-5392-8a8f-9ba10f3e492b",
+     "sku": "xyxx-cotton-brief-white-m-1",
+     "options": {
+      "Colour": "White",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    },
+    {
+     "uid": "77398f12-c1b0-50dd-8514-57b43b142197",
+     "sku": "xyxx-cotton-brief-white-l-1",
+     "options": {
+      "Colour": "White",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "9e4940b7-f93f-53f4-bf0b-6970a2603dd8",
+     "sku": "xyxx-cotton-brief-white-xl-1",
+     "options": {
+      "Colour": "White",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 27
+    },
+    {
+     "uid": "10404d5f-146c-5868-ae1f-b206b24ea642",
+     "sku": "xyxx-cotton-brief-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "eb3bcd94-67b7-504f-bdea-0e6bc856010f",
+     "sku": "xyxx-cotton-brief-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "1a6fc43c-06a6-5948-b639-c2209d46f160",
+     "sku": "xyxx-cotton-brief-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "69087af5-961a-5a2a-a9d5-2dbde084d8cb",
+     "sku": "xyxx-cotton-brief-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 10
+    },
+    {
+     "uid": "04cf1be6-e583-5ec4-937a-9b5731fdfe80",
+     "sku": "xyxx-cotton-brief-steel-blue-s-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "6096f14e-4959-5b9a-9437-fb370752f5dc",
+     "sku": "xyxx-cotton-brief-steel-blue-m-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "b7184463-4d42-5f97-be0a-8da90d6a9112",
+     "sku": "xyxx-cotton-brief-steel-blue-l-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "633955c3-6cdc-599d-b043-a9b6a13f24a3",
+     "sku": "xyxx-cotton-brief-steel-blue-xl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 249000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 28
+    }
+   ]
+  },
+  {
+   "uid": "e1db2fe3-6eb6-55be-bbbe-5988ceb29200",
+   "handle": "xyxx-modal-trunk",
+   "title": "Modal Trunk",
+   "summary": "Smooth micro-modal trunk with a soft waistband.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 279000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 190,
+   "images": [
+    {
+     "url": "/images/products/xyxx-trunk-grey-model.jpg",
+     "alt": "Modal Trunk, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-6799855.jpeg",
+     "alt": "Modal Trunk, sample photo 2"
+    },
+    {
+     "url": "/images/products/pexels-8874872.jpeg",
+     "alt": "Modal Trunk, sample photo 3"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear"
+   ],
+   "listedAt": "2026-09-10",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Navy",
+       "swatch": "#2b3a52"
+      },
+      {
+       "value": "Grey melange",
+       "swatch": "#a9a8a6"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "841465a7-39c0-54ae-a27a-fc908b897968",
+     "sku": "xyxx-modal-trunk-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 25
+    },
+    {
+     "uid": "cf2ebf06-123f-51e5-8ec9-5386508ff1af",
+     "sku": "xyxx-modal-trunk-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "33474cd1-1904-5b3f-8e5e-7959fd3a67e7",
+     "sku": "xyxx-modal-trunk-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 18
+    },
+    {
+     "uid": "50e90d22-acef-56f2-86d8-646991eb1ea3",
+     "sku": "xyxx-modal-trunk-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "8f5f0156-24ae-5112-a3f2-9d5e8ce22587",
+     "sku": "xyxx-modal-trunk-navy-s-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "b6f6d7b7-73ea-58db-abd1-8b06e5e5a615",
+     "sku": "xyxx-modal-trunk-navy-m-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 19
+    },
+    {
+     "uid": "22849bd3-baed-5108-9a83-7f81840e51cc",
+     "sku": "xyxx-modal-trunk-navy-l-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 10
+    },
+    {
+     "uid": "9a53e50c-bf89-5274-b9c4-624e6e2a5e1a",
+     "sku": "xyxx-modal-trunk-navy-xl-1",
+     "options": {
+      "Colour": "Navy",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 11
+    },
+    {
+     "uid": "54935fb1-6004-523b-9105-9dab3b2446f3",
+     "sku": "xyxx-modal-trunk-grey-melange-s-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 17
+    },
+    {
+     "uid": "3957ed6c-7e53-5800-8860-7d7196aca799",
+     "sku": "xyxx-modal-trunk-grey-melange-m-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "b93fac19-179b-5ddb-8e77-f8ff5467d8fb",
+     "sku": "xyxx-modal-trunk-grey-melange-l-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "4e2aa5d3-9824-583b-957a-e0132bdf84a3",
+     "sku": "xyxx-modal-trunk-grey-melange-xl-1",
+     "options": {
+      "Colour": "Grey melange",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 279000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 8
+    }
+   ]
+  },
+  {
+   "uid": "43f9c5e3-efab-56e2-b0a9-c82e4d718e75",
+   "handle": "xyxx-sport-trunk",
+   "title": "Sport Trunk",
+   "summary": "Moisture-wicking with a flat-lock seam finish.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 319000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "out",
+   "purchasable": false,
+   "sellableQty": 0,
+   "images": [
+    {
+     "url": "/images/products/pexels-8874872.jpeg",
+     "alt": "Sport Trunk, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-17510796.jpeg",
+     "alt": "Sport Trunk, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear"
+   ],
+   "listedAt": "2026-07-20",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Steel blue",
+       "swatch": "#5b7f9e"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "a3f6b905-4c23-55ce-8b74-9943a96a3980",
+     "sku": "xyxx-sport-trunk-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "cc774ecf-bd14-588b-8503-31d866708665",
+     "sku": "xyxx-sport-trunk-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "eb25d941-1512-53ed-bd34-a8159c7798cd",
+     "sku": "xyxx-sport-trunk-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "ca37cd4d-54fc-5083-b26b-627359b2ea8c",
+     "sku": "xyxx-sport-trunk-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "df99efd5-8fe5-5dc4-8ac4-7d8d0b9807ea",
+     "sku": "xyxx-sport-trunk-steel-blue-s-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "426ef6ce-4bbc-5154-84ed-e9752ae3c58f",
+     "sku": "xyxx-sport-trunk-steel-blue-m-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "a61bf82b-baff-5a1a-98ea-863a48fced40",
+     "sku": "xyxx-sport-trunk-steel-blue-l-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    },
+    {
+     "uid": "0c3f734a-3cca-50fc-a711-c9873a11ab81",
+     "sku": "xyxx-sport-trunk-steel-blue-xl-1",
+     "options": {
+      "Colour": "Steel blue",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 319000,
+     "compareAtMinor": null,
+     "availability": "out",
+     "purchasable": false,
+     "sellableQty": 0
+    }
+   ]
+  },
+  {
+   "uid": "0f827377-ce91-5dbc-8270-833a13202235",
+   "handle": "xyxx-tencel-trunk",
+   "title": "Tencel Trunk",
+   "summary": "Breathable fibre that feels cool to the touch.",
+   "vendor": "XYXX",
+   "productType": "underwear",
+   "priceMinor": 299000,
+   "compareAtMinor": null,
+   "currency": "LKR",
+   "availability": "in_stock",
+   "purchasable": true,
+   "sellableQty": 229,
+   "images": [
+    {
+     "url": "/images/products/pexels-8874904.jpeg",
+     "alt": "Tencel Trunk, sample photo 1"
+    },
+    {
+     "url": "/images/products/pexels-32735440.jpeg",
+     "alt": "Tencel Trunk, sample photo 2"
+    }
+   ],
+   "collections": [
+    "all",
+    "underwear"
+   ],
+   "listedAt": "2026-09-25",
+   "tags": [
+    "men"
+   ],
+   "options": [
+    {
+     "name": "Colour",
+     "values": [
+      {
+       "value": "Deep teal",
+       "swatch": "#2f5656"
+      },
+      {
+       "value": "Black",
+       "swatch": "#232427"
+      },
+      {
+       "value": "Sand",
+       "swatch": "#cbbba2"
+      }
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      {
+       "value": "S"
+      },
+      {
+       "value": "M"
+      },
+      {
+       "value": "L"
+      },
+      {
+       "value": "XL"
+      }
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "uid": "3976dfea-3262-501d-93f2-d15844fcdf86",
+     "sku": "xyxx-tencel-trunk-deep-teal-s-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 12
+    },
+    {
+     "uid": "eca19c69-eb5c-549d-9247-e9e67e763ea5",
+     "sku": "xyxx-tencel-trunk-deep-teal-m-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    },
+    {
+     "uid": "56f407a2-16f1-5dc0-97d1-b1f276db25e1",
+     "sku": "xyxx-tencel-trunk-deep-teal-l-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 32
+    },
+    {
+     "uid": "0c841e22-13c2-58fb-8437-4fb378e1882f",
+     "sku": "xyxx-tencel-trunk-deep-teal-xl-1",
+     "options": {
+      "Colour": "Deep teal",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 20
+    },
+    {
+     "uid": "55871dc6-80b2-51f0-9e37-f7f264c8f2e5",
+     "sku": "xyxx-tencel-trunk-black-s-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 15
+    },
+    {
+     "uid": "01a674a9-e613-5a10-b174-04fbc13df0e9",
+     "sku": "xyxx-tencel-trunk-black-m-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 5
+    },
+    {
+     "uid": "2a9acfe5-5b88-5981-9ecc-5b459c907518",
+     "sku": "xyxx-tencel-trunk-black-l-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 16
+    },
+    {
+     "uid": "ab14b6e8-a1e3-5093-a945-93824bbdfef4",
+     "sku": "xyxx-tencel-trunk-black-xl-1",
+     "options": {
+      "Colour": "Black",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "508f31f0-2d91-5093-80b4-a477f836b33f",
+     "sku": "xyxx-tencel-trunk-sand-s-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "S"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "c1f6d227-bae5-5f52-89f3-09d5dba5ba9a",
+     "sku": "xyxx-tencel-trunk-sand-m-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "M"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 21
+    },
+    {
+     "uid": "508ae9c5-b922-56a5-90aa-41f5abe3a851",
+     "sku": "xyxx-tencel-trunk-sand-l-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "L"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 30
+    },
+    {
+     "uid": "71c6a536-15a1-554e-b8ac-ca5a0e0adea7",
+     "sku": "xyxx-tencel-trunk-sand-xl-1",
+     "options": {
+      "Colour": "Sand",
+      "Size": "XL"
+     },
+     "packSize": 1,
+     "priceMinor": 299000,
+     "compareAtMinor": null,
+     "availability": "in_stock",
+     "purchasable": true,
+     "sellableQty": 9
+    }
+   ]
+  }
+ ],
+ "collections": [
+  {
+   "handle": "all",
+   "title": "All innerwear",
+   "description": "",
+   "productUids": [
+    "f86edf2a-c287-539b-8ade-59d3edf9f082",
+    "6cdd4625-cf13-51e9-9eba-74a57c16e447",
+    "7873dfce-8a71-5536-a4c3-2b9ebf6c211f",
+    "ca93950a-41f5-5e94-94e7-2a074131043e",
+    "237cfa01-318e-5182-8c05-f8fb4feb87c1",
+    "46720b5a-1892-5f9d-a845-1bc6925909ba",
+    "b073113d-1f55-539c-a671-d0f7ad28aebb",
+    "74ec4f75-953f-5bd3-9eac-7d77a300de5f",
+    "262e2841-c624-50b4-881a-0c0ffdab0ba4",
+    "eeea833f-3a83-5cdf-b4b8-ce79537e0f7a",
+    "0b645640-5deb-5976-84b4-0fcdc02e5118",
+    "fd2c31b2-98e0-55eb-8e7d-167f0ab3b58f",
+    "fcd7c259-f635-572a-9b62-071823b7540c",
+    "870e67bd-4c0e-5ca4-8837-a7b2f9c7cdd4",
+    "208060fb-6916-5c6d-aeeb-22217de9e8e4",
+    "beec7da8-9bf7-5566-9996-f206500684ea",
+    "53e14278-275f-5082-b23a-4080a9d477fa",
+    "5f719976-7bf4-54d5-ae52-43d42e6491a5",
+    "e1db2fe3-6eb6-55be-bbbe-5988ceb29200",
+    "43f9c5e3-efab-56e2-b0a9-c82e4d718e75",
+    "0f827377-ce91-5dbc-8270-833a13202235"
+   ]
+  },
+  {
+   "handle": "underwear",
+   "title": "Underwear",
+   "description": "",
+   "productUids": [
+    "208060fb-6916-5c6d-aeeb-22217de9e8e4",
+    "53e14278-275f-5082-b23a-4080a9d477fa",
+    "5f719976-7bf4-54d5-ae52-43d42e6491a5",
+    "e1db2fe3-6eb6-55be-bbbe-5988ceb29200",
+    "43f9c5e3-efab-56e2-b0a9-c82e4d718e75",
+    "0f827377-ce91-5dbc-8270-833a13202235"
+   ]
+  },
+  {
+   "handle": "vests",
+   "title": "Vests",
+   "description": "",
+   "productUids": [
+    "f86edf2a-c287-539b-8ade-59d3edf9f082",
+    "ca93950a-41f5-5e94-94e7-2a074131043e",
+    "74ec4f75-953f-5bd3-9eac-7d77a300de5f",
+    "262e2841-c624-50b4-881a-0c0ffdab0ba4",
+    "eeea833f-3a83-5cdf-b4b8-ce79537e0f7a",
+    "fd2c31b2-98e0-55eb-8e7d-167f0ab3b58f",
+    "fcd7c259-f635-572a-9b62-071823b7540c",
+    "beec7da8-9bf7-5566-9996-f206500684ea"
+   ]
+  },
+  {
+   "handle": "socks",
+   "title": "Socks",
+   "description": "",
+   "productUids": [
+    "6cdd4625-cf13-51e9-9eba-74a57c16e447",
+    "7873dfce-8a71-5536-a4c3-2b9ebf6c211f",
+    "237cfa01-318e-5182-8c05-f8fb4feb87c1",
+    "46720b5a-1892-5f9d-a845-1bc6925909ba",
+    "b073113d-1f55-539c-a671-d0f7ad28aebb",
+    "0b645640-5deb-5976-84b4-0fcdc02e5118",
+    "870e67bd-4c0e-5ca4-8837-a7b2f9c7cdd4"
+   ]
+  },
+  {
+   "handle": "sale",
+   "title": "Sale",
+   "description": "",
+   "productUids": [
+    "fbf3fdce-6865-5361-acc4-16fb6a5a7389",
+    "8303dfed-2c33-52bd-8539-326c507eea4a",
+    "22452894-fa11-5100-a5a1-2c9789b914bf",
+    "b14ea763-067a-5f47-acaf-015760a4049b",
+    "37ae8595-6ece-591f-8094-3a8e42ecd60f",
+    "708c5c21-3e28-5a18-9096-a660b90d72f6",
+    "fc206c46-21ca-5d11-a16b-f44e28352112",
+    "60ab827c-79bf-5881-b595-d279582add01",
+    "1276b42f-e5fc-540c-b667-ccc43880f979",
+    "4187383a-0be3-5da0-a52d-ed766a336163",
+    "f9bdffa6-9633-5486-aed5-ae88193069fb",
+    "911a92a6-b1ea-5bed-907d-8ea96ecffc9f",
+    "f20039c7-bca1-5e01-a914-75e154fc327b",
+    "bbe342ab-6075-5234-adb6-2d52f6cc53bd",
+    "6829449f-3dcf-5a6e-886a-b87d95989239",
+    "543d423b-3c35-5632-8057-fc06e01147dc"
+   ]
+  },
+  {
+   "handle": "change-packs",
+   "title": "Change Packs",
+   "description": "",
+   "productUids": [
+    "870e67bd-4c0e-5ca4-8837-a7b2f9c7cdd4",
+    "208060fb-6916-5c6d-aeeb-22217de9e8e4",
+    "beec7da8-9bf7-5566-9996-f206500684ea"
+   ]
+  }
+ ],
+ "delivery": [
+  {
+   "id": "courier",
+   "kind": "delivery",
+   "label": "Island-wide courier",
+   "feeMinor": 45000,
+   "etaDays": null,
+   "areas": []
+  }
+ ],
+ "deals": [
+  {
+   "id": "change-packs",
+   "kind": "pack",
+   "title": "Time to Change",
+   "headline": "Change Packs from LKR 2,290",
+   "description": "Swap out the old for a fresh set. Vests, underwear and socks in value packs, priced below buying singles.",
+   "quantity": null,
+   "priceMinor": null,
+   "productUids": [
+    "beec7da8-9bf7-5566-9996-f206500684ea",
+    "208060fb-6916-5c6d-aeeb-22217de9e8e4",
+    "870e67bd-4c0e-5ca4-8837-a7b2f9c7cdd4"
+   ],
+   "validFrom": "2026-10-20",
+   "validTo": "2026-12-31"
+  },
+  {
+   "id": "underwear-2-for",
+   "kind": "bundle",
+   "title": "Underwear",
+   "headline": "Buy 2 for LKR 4,490",
+   "description": "Any two trunks or briefs. Mix styles, sizes and colours.",
+   "quantity": 2,
+   "priceMinor": 449000,
+   "productUids": [
+    "e1db2fe3-6eb6-55be-bbbe-5988ceb29200",
+    "5f719976-7bf4-54d5-ae52-43d42e6491a5",
+    "53e14278-275f-5082-b23a-4080a9d477fa",
+    "0f827377-ce91-5dbc-8270-833a13202235",
+    "43f9c5e3-efab-56e2-b0a9-c82e4d718e75"
+   ],
+   "validFrom": "2026-10-20",
+   "validTo": "2026-12-31"
+  },
+  {
+   "id": "vests-2-for",
+   "kind": "bundle",
+   "title": "Vests",
+   "headline": "Buy 2 for LKR 2,290",
+   "description": "Any two CO vests. Mix styles, sizes and colours.",
+   "quantity": 2,
+   "priceMinor": 229000,
+   "productUids": [
+    "ca93950a-41f5-5e94-94e7-2a074131043e",
+    "74ec4f75-953f-5bd3-9eac-7d77a300de5f",
+    "fcd7c259-f635-572a-9b62-071823b7540c",
+    "f86edf2a-c287-539b-8ade-59d3edf9f082",
+    "262e2841-c624-50b4-881a-0c0ffdab0ba4",
+    "eeea833f-3a83-5cdf-b4b8-ce79537e0f7a",
+    "fd2c31b2-98e0-55eb-8e7d-167f0ab3b58f"
+   ],
+   "validFrom": "2026-10-20",
+   "validTo": "2026-12-31"
+  },
+  {
+   "id": "socks-2-for",
+   "kind": "bundle",
+   "title": "Socks",
+   "headline": "Buy 2 for LKR 890",
+   "description": "Any two pairs of CO socks. Mix styles, sizes and colours.",
+   "quantity": 2,
+   "priceMinor": 89000,
+   "productUids": [
+    "237cfa01-318e-5182-8c05-f8fb4feb87c1",
+    "6cdd4625-cf13-51e9-9eba-74a57c16e447",
+    "46720b5a-1892-5f9d-a845-1bc6925909ba",
+    "0b645640-5deb-5976-84b4-0fcdc02e5118",
+    "b073113d-1f55-539c-a671-d0f7ad28aebb",
+    "7873dfce-8a71-5536-a4c3-2b9ebf6c211f"
+   ],
+   "validFrom": "2026-10-20",
+   "validTo": "2026-12-31"
+  }
+ ]
+}

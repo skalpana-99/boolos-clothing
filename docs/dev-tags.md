@@ -1,14 +1,14 @@
 # Dev tags
 
-Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a browser that opened a signed dev link. Written by `scripts/qa-dev-tags.mjs --write`; do not edit by hand.
+Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser that opened a signed dev link. Written by `scripts/qa-dev-tags.mjs --write`; do not edit by hand.
 
 | Tag | Page | Element |
 |---|---|---|
-| `announcement` | every page | Offers |
+| `announcement` | every page | Drop 01 |
 | `skip-link` | /account | a |
 | `header` | every page | header |
 | `header__menu-button` | /account | Open menu |
-| `header__logo` | every page | Comfort Outlet home |
+| `header__logo` | every page | Boolos home |
 | `header__nav-sale` | /account | a |
 | `header__deals-menu` | /account | div |
 | `header__search` | /account | form |
@@ -37,9 +37,8 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `footer__visit` | /account | div |
 | `cart-drawer` | /account | div |
 | `cart-drawer__close` | /account | Close |
-| `deal-nudge-1` | /account | a |
 | `cart-drawer__item-1` | /account | li |
-| `cart-drawer__item-1__decrease` | /account | Remove Classic Crew Vest |
+| `cart-drawer__item-1__decrease` | /account | Remove Boolos Loyalty T |
 | `cart-drawer__item-1__increase` | /account | Increase quantity |
 | `cart-drawer__item-1__remove` | /account | button |
 | `cart-drawer__subtotal` | /account | dd |
@@ -64,9 +63,8 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `footer__visit` | /checkout | div |
 | `cart-drawer` | /checkout | div |
 | `cart-drawer__close` | /checkout | Close |
-| `deal-nudge-1` | /checkout | a |
 | `cart-drawer__item-1` | /checkout | li |
-| `cart-drawer__item-1__decrease` | /checkout | Remove Classic Crew Vest |
+| `cart-drawer__item-1__decrease` | /checkout | Remove Boolos Loyalty T |
 | `cart-drawer__item-1__increase` | /checkout | Increase quantity |
 | `cart-drawer__item-1__remove` | /checkout | button |
 | `cart-drawer__subtotal` | /checkout | dd |
@@ -80,10 +78,10 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `header__account` | / | a |
 | `header__search-mobile` | / | form |
 | `mobile-menu` | / | Menu |
-| `banner-pair-1` | / | Offers |
+| `banner-pair-1` | / | Drop 01 |
 | `banner-pair-1__banner-1` | / | a |
 | `banner-pair-1__banner-2` | / | a |
-| `quick-links` | / | Quick links |
+| `quick-links` | / | Shop by collection |
 | `quick-links__link-1` | / | a |
 | `quick-links__link-2` | / | a |
 | `quick-links__link-3` | / | a |
@@ -98,7 +96,7 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `product-row-innerwear-deals__card-6` | / | a |
 | `product-row-innerwear-deals__card-7` | / | a |
 | `product-row-innerwear-deals__card-8` | / | a |
-| `banner-pair-2` | / | Innerwear offers |
+| `banner-pair-2` | / | Featured collections |
 | `banner-pair-2__banner-1` | / | a |
 | `banner-pair-2__banner-2` | / | a |
 | `product-row-highest-discounts` | / | section |
@@ -106,12 +104,7 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `product-row-highest-discounts__card-1` | / | a |
 | `product-row-highest-discounts__card-2` | / | a |
 | `product-row-highest-discounts__card-3` | / | a |
-| `product-row-highest-discounts__card-4` | / | a |
-| `product-row-highest-discounts__card-5` | / | a |
-| `product-row-highest-discounts__card-6` | / | a |
-| `product-row-highest-discounts__card-7` | / | a |
-| `product-row-highest-discounts__card-8` | / | a |
-| `banner-1` | / | Sale offer |
+| `banner-1` | / | The Loyalty T |
 | `banner-1__banner-1` | / | a |
 | `category-tiles` | / | section |
 | `category-tiles__header` | / | div |
@@ -119,8 +112,7 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `category-tiles__tile-2` | / | a |
 | `category-tiles__tile-3` | / | a |
 | `category-tiles__tile-4` | / | a |
-| `category-tiles__tile-5` | / | a |
-| `collection-banner` | / | Featured collection |
+| `collection-banner` | / | Training Accessories |
 | `collection-banner__banner-1` | / | a |
 | `product-row-featured-on-sale` | / | section |
 | `product-row-featured-on-sale__header` | / | div |
@@ -132,7 +124,7 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `product-row-featured-on-sale__card-6` | / | a |
 | `product-row-featured-on-sale__card-7` | / | a |
 | `product-row-featured-on-sale__card-8` | / | a |
-| `banner-pair-3` | / | More offers |
+| `banner-pair-3` | / | Shop the look |
 | `banner-pair-3__banner-1` | / | a |
 | `banner-pair-3__banner-2` | / | a |
 | `trust-strip` | / | Why shop with us |
@@ -149,46 +141,39 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `cart-drawer__empty` | / | div |
 | `cart-drawer__empty-1` | / | a |
 | `cart-drawer__empty-2` | / | a |
-| `skip-link` | /collections/vests | a |
-| `header__menu-button` | /collections/vests | Open menu |
-| `header__nav-sale` | /collections/vests | a |
-| `header__deals-menu` | /collections/vests | div |
-| `header__search` | /collections/vests | form |
-| `header__account` | /collections/vests | a |
-| `header__search-mobile` | /collections/vests | form |
-| `mobile-menu` | /collections/vests | Menu |
-| `listing-header` | /collections/vests | div |
-| `toolbar` | /collections/vests | div |
-| `toolbar__filter` | /collections/vests | button |
-| `toolbar__sort` | /collections/vests | div |
-| `deal-strip` | /collections/vests | a |
-| `product-grid` | /collections/vests | ul |
-| `product-card-1` | /collections/vests | a |
-| `product-card-2` | /collections/vests | a |
-| `product-card-3` | /collections/vests | a |
-| `product-card-4` | /collections/vests | a |
-| `product-card-5` | /collections/vests | a |
-| `product-card-6` | /collections/vests | a |
-| `product-card-7` | /collections/vests | a |
-| `product-card-8` | /collections/vests | a |
-| `filter-drawer` | /collections/vests | Filter |
-| `filter-drawer__size` | /collections/vests | fieldset |
-| `filter-drawer__price` | /collections/vests | fieldset |
-| `filter-drawer__colour` | /collections/vests | fieldset |
-| `filter-drawer__availability` | /collections/vests | fieldset |
-| `filter-drawer__offers` | /collections/vests | fieldset |
-| `filter-drawer__clear` | /collections/vests | button |
-| `filter-drawer__apply` | /collections/vests | button |
-| `footer__service-links` | /collections/vests | ul |
-| `footer__column-shop` | /collections/vests | Shop |
-| `footer__column-help` | /collections/vests | Help |
-| `footer__column-company` | /collections/vests | Company |
-| `footer__visit` | /collections/vests | div |
-| `cart-drawer` | /collections/vests | div |
-| `cart-drawer__close` | /collections/vests | Close |
-| `cart-drawer__empty` | /collections/vests | div |
-| `cart-drawer__empty-1` | /collections/vests | a |
-| `cart-drawer__empty-2` | /collections/vests | a |
+| `skip-link` | /collections/tops | a |
+| `header__menu-button` | /collections/tops | Open menu |
+| `header__nav-sale` | /collections/tops | a |
+| `header__deals-menu` | /collections/tops | div |
+| `header__search` | /collections/tops | form |
+| `header__account` | /collections/tops | a |
+| `header__search-mobile` | /collections/tops | form |
+| `mobile-menu` | /collections/tops | Menu |
+| `listing-header` | /collections/tops | div |
+| `toolbar` | /collections/tops | div |
+| `toolbar__filter` | /collections/tops | button |
+| `toolbar__sort` | /collections/tops | div |
+| `product-grid` | /collections/tops | ul |
+| `product-card-1` | /collections/tops | a |
+| `product-card-2` | /collections/tops | a |
+| `filter-drawer` | /collections/tops | Filter |
+| `filter-drawer__size` | /collections/tops | fieldset |
+| `filter-drawer__price` | /collections/tops | fieldset |
+| `filter-drawer__colour` | /collections/tops | fieldset |
+| `filter-drawer__availability` | /collections/tops | fieldset |
+| `filter-drawer__offers` | /collections/tops | fieldset |
+| `filter-drawer__clear` | /collections/tops | button |
+| `filter-drawer__apply` | /collections/tops | button |
+| `footer__service-links` | /collections/tops | ul |
+| `footer__column-shop` | /collections/tops | Shop |
+| `footer__column-help` | /collections/tops | Help |
+| `footer__column-company` | /collections/tops | Company |
+| `footer__visit` | /collections/tops | div |
+| `cart-drawer` | /collections/tops | div |
+| `cart-drawer__close` | /collections/tops | Close |
+| `cart-drawer__empty` | /collections/tops | div |
+| `cart-drawer__empty-1` | /collections/tops | a |
+| `cart-drawer__empty-2` | /collections/tops | a |
 | `skip-link` | /collections/sale | a |
 | `header__menu-button` | /collections/sale | Open menu |
 | `header__nav-sale` | /collections/sale | a |
@@ -208,33 +193,18 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `filter-sidebar__discount` | /collections/sale | fieldset |
 | `filter-sidebar__price` | /collections/sale | fieldset |
 | `filter-sidebar__colour` | /collections/sale | fieldset |
-| `filter-sidebar__brand` | /collections/sale | fieldset |
 | `filter-sidebar__availability` | /collections/sale | fieldset |
 | `sale-tabs` | /collections/sale | Sale categories |
 | `product-grid` | /collections/sale | ul |
 | `product-card-1` | /collections/sale | a |
 | `product-card-2` | /collections/sale | a |
 | `product-card-3` | /collections/sale | a |
-| `product-card-4` | /collections/sale | a |
-| `product-card-5` | /collections/sale | a |
-| `product-card-6` | /collections/sale | a |
-| `product-card-7` | /collections/sale | a |
-| `product-card-8` | /collections/sale | a |
-| `product-card-9` | /collections/sale | a |
-| `product-card-10` | /collections/sale | a |
-| `product-card-11` | /collections/sale | a |
-| `product-card-12` | /collections/sale | a |
-| `product-card-13` | /collections/sale | a |
-| `product-card-14` | /collections/sale | a |
-| `product-card-15` | /collections/sale | a |
-| `product-card-16` | /collections/sale | a |
 | `filter-drawer` | /collections/sale | Filter |
 | `filter-drawer__size` | /collections/sale | fieldset |
 | `filter-drawer__gender` | /collections/sale | fieldset |
 | `filter-drawer__discount` | /collections/sale | fieldset |
 | `filter-drawer__price` | /collections/sale | fieldset |
 | `filter-drawer__colour` | /collections/sale | fieldset |
-| `filter-drawer__brand` | /collections/sale | fieldset |
 | `filter-drawer__availability` | /collections/sale | fieldset |
 | `filter-drawer__clear` | /collections/sale | button |
 | `filter-drawer__apply` | /collections/sale | button |
@@ -269,14 +239,6 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `filter-sidebar__availability` | /search | fieldset |
 | `product-grid` | /search | ul |
 | `product-card-1` | /search | a |
-| `product-card-2` | /search | a |
-| `product-card-3` | /search | a |
-| `product-card-4` | /search | a |
-| `product-card-5` | /search | a |
-| `product-card-6` | /search | a |
-| `product-card-7` | /search | a |
-| `product-card-8` | /search | a |
-| `product-card-9` | /search | a |
 | `filter-drawer` | /search | Filter |
 | `filter-drawer__size` | /search | fieldset |
 | `filter-drawer__gender` | /search | fieldset |
@@ -296,70 +258,64 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `cart-drawer__empty` | /search | div |
 | `cart-drawer__empty-1` | /search | a |
 | `cart-drawer__empty-2` | /search | a |
-| `skip-link` | /products/co-classic-crew-vest | a |
-| `header__menu-button` | /products/co-classic-crew-vest | Open menu |
-| `header__nav-sale` | /products/co-classic-crew-vest | a |
-| `header__deals-menu` | /products/co-classic-crew-vest | div |
-| `header__search` | /products/co-classic-crew-vest | form |
-| `header__account` | /products/co-classic-crew-vest | a |
-| `header__search-mobile` | /products/co-classic-crew-vest | form |
-| `mobile-menu` | /products/co-classic-crew-vest | Menu |
-| `product-gallery` | /products/co-classic-crew-vest | Product images |
-| `product-gallery__image-1` | /products/co-classic-crew-vest | figure |
-| `product-gallery__open-1` | /products/co-classic-crew-vest | Open photo 1 of 4 in full view |
-| `product-gallery__image-2` | /products/co-classic-crew-vest | figure |
-| `product-gallery__open-2` | /products/co-classic-crew-vest | Open photo 2 of 4 in full view |
-| `product-gallery__image-3` | /products/co-classic-crew-vest | figure |
-| `product-gallery__open-3` | /products/co-classic-crew-vest | Open photo 3 of 4 in full view |
-| `product-gallery__image-4` | /products/co-classic-crew-vest | figure |
-| `product-gallery__open-4` | /products/co-classic-crew-vest | Open photo 4 of 4 in full view |
-| `product-lightbox` | /products/co-classic-crew-vest | Classic Crew Vest: photos |
-| `product-lightbox__close` | /products/co-classic-crew-vest | Close full view |
-| `product-lightbox__previous` | /products/co-classic-crew-vest | Previous photo |
-| `product-lightbox__next` | /products/co-classic-crew-vest | Next photo |
-| `breadcrumb` | /products/co-classic-crew-vest | Breadcrumb |
-| `product-info` | /products/co-classic-crew-vest | div |
-| `price` | /products/co-classic-crew-vest | div |
-| `instalments` | /products/co-classic-crew-vest | div |
-| `deal-box` | /products/co-classic-crew-vest | a |
-| `stock-line` | /products/co-classic-crew-vest | p |
-| `option-colour` | /products/co-classic-crew-vest | fieldset |
-| `option-colour__swatch-1` | /products/co-classic-crew-vest | label |
-| `option-colour__swatch-2` | /products/co-classic-crew-vest | label |
-| `option-colour__swatch-3` | /products/co-classic-crew-vest | label |
-| `option-pack` | /products/co-classic-crew-vest | fieldset |
-| `option-pack__radio-1` | /products/co-classic-crew-vest | label |
-| `option-pack__radio-2` | /products/co-classic-crew-vest | label |
-| `option-size` | /products/co-classic-crew-vest | fieldset |
-| `size-guide-link` | /products/co-classic-crew-vest | a |
-| `option-size__button-1` | /products/co-classic-crew-vest | label |
-| `option-size__button-2` | /products/co-classic-crew-vest | label |
-| `option-size__button-3` | /products/co-classic-crew-vest | label |
-| `option-size__button-4` | /products/co-classic-crew-vest | label |
-| `option-size__button-5` | /products/co-classic-crew-vest | label |
-| `add-to-cart` | /products/co-classic-crew-vest | button |
-| `sticky-add-bar` | /products/co-classic-crew-vest | div |
-| `accordion-fabric` | /products/co-classic-crew-vest | details |
-| `accordion-delivery` | /products/co-classic-crew-vest | details |
-| `accordion-returns` | /products/co-classic-crew-vest | details |
-| `related-products` | /products/co-classic-crew-vest | section |
-| `related-products__card-1` | /products/co-classic-crew-vest | a |
-| `related-products__card-2` | /products/co-classic-crew-vest | a |
-| `related-products__card-3` | /products/co-classic-crew-vest | a |
-| `related-products__card-4` | /products/co-classic-crew-vest | a |
-| `size-guide-dialog` | /products/co-classic-crew-vest | dialog |
-| `size-guide-vests` | /products/co-classic-crew-vest | div |
-| `size-guide__table-vests` | /products/co-classic-crew-vest | div |
-| `footer__service-links` | /products/co-classic-crew-vest | ul |
-| `footer__column-shop` | /products/co-classic-crew-vest | Shop |
-| `footer__column-help` | /products/co-classic-crew-vest | Help |
-| `footer__column-company` | /products/co-classic-crew-vest | Company |
-| `footer__visit` | /products/co-classic-crew-vest | div |
-| `cart-drawer` | /products/co-classic-crew-vest | div |
-| `cart-drawer__close` | /products/co-classic-crew-vest | Close |
-| `cart-drawer__empty` | /products/co-classic-crew-vest | div |
-| `cart-drawer__empty-1` | /products/co-classic-crew-vest | a |
-| `cart-drawer__empty-2` | /products/co-classic-crew-vest | a |
+| `skip-link` | /products/loyalty-t | a |
+| `header__menu-button` | /products/loyalty-t | Open menu |
+| `header__nav-sale` | /products/loyalty-t | a |
+| `header__deals-menu` | /products/loyalty-t | div |
+| `header__search` | /products/loyalty-t | form |
+| `header__account` | /products/loyalty-t | a |
+| `header__search-mobile` | /products/loyalty-t | form |
+| `mobile-menu` | /products/loyalty-t | Menu |
+| `product-gallery` | /products/loyalty-t | Product images |
+| `product-gallery__image-1` | /products/loyalty-t | figure |
+| `product-gallery__open-1` | /products/loyalty-t | Open photo 1 of 5 in full view |
+| `product-gallery__image-2` | /products/loyalty-t | figure |
+| `product-gallery__open-2` | /products/loyalty-t | Open photo 2 of 5 in full view |
+| `product-gallery__image-3` | /products/loyalty-t | figure |
+| `product-gallery__open-3` | /products/loyalty-t | Open photo 3 of 5 in full view |
+| `product-gallery__image-4` | /products/loyalty-t | figure |
+| `product-gallery__open-4` | /products/loyalty-t | Open photo 4 of 5 in full view |
+| `product-gallery__image-5` | /products/loyalty-t | figure |
+| `product-gallery__open-5` | /products/loyalty-t | Open photo 5 of 5 in full view |
+| `product-lightbox` | /products/loyalty-t | Boolos Loyalty T: photos |
+| `product-lightbox__close` | /products/loyalty-t | Close full view |
+| `product-lightbox__previous` | /products/loyalty-t | Previous photo |
+| `product-lightbox__next` | /products/loyalty-t | Next photo |
+| `breadcrumb` | /products/loyalty-t | Breadcrumb |
+| `product-info` | /products/loyalty-t | div |
+| `price` | /products/loyalty-t | div |
+| `instalments` | /products/loyalty-t | div |
+| `stock-line` | /products/loyalty-t | p |
+| `option-colour` | /products/loyalty-t | fieldset |
+| `option-colour__swatch-1` | /products/loyalty-t | label |
+| `option-colour__swatch-2` | /products/loyalty-t | label |
+| `option-size` | /products/loyalty-t | fieldset |
+| `size-guide-link` | /products/loyalty-t | a |
+| `option-size__button-1` | /products/loyalty-t | label |
+| `option-size__button-2` | /products/loyalty-t | label |
+| `option-size__button-3` | /products/loyalty-t | label |
+| `option-size__button-4` | /products/loyalty-t | label |
+| `add-to-cart` | /products/loyalty-t | button |
+| `sticky-add-bar` | /products/loyalty-t | div |
+| `accordion-fabric` | /products/loyalty-t | details |
+| `accordion-delivery` | /products/loyalty-t | details |
+| `accordion-returns` | /products/loyalty-t | details |
+| `related-products` | /products/loyalty-t | section |
+| `related-products__card-1` | /products/loyalty-t | a |
+| `related-products__card-2` | /products/loyalty-t | a |
+| `size-guide-dialog` | /products/loyalty-t | dialog |
+| `size-guide-tops` | /products/loyalty-t | div |
+| `size-guide__table-tops` | /products/loyalty-t | div |
+| `footer__service-links` | /products/loyalty-t | ul |
+| `footer__column-shop` | /products/loyalty-t | Shop |
+| `footer__column-help` | /products/loyalty-t | Help |
+| `footer__column-company` | /products/loyalty-t | Company |
+| `footer__visit` | /products/loyalty-t | div |
+| `cart-drawer` | /products/loyalty-t | div |
+| `cart-drawer__close` | /products/loyalty-t | Close |
+| `cart-drawer__empty` | /products/loyalty-t | div |
+| `cart-drawer__empty-1` | /products/loyalty-t | a |
+| `cart-drawer__empty-2` | /products/loyalty-t | a |
 | `skip-link` | /pages/innerwear-deals | a |
 | `header__menu-button` | /pages/innerwear-deals | Open menu |
 | `header__nav-sale` | /pages/innerwear-deals | a |
@@ -370,35 +326,6 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `mobile-menu` | /pages/innerwear-deals | Menu |
 | `page-header` | /pages/innerwear-deals | header |
 | `deals-sort` | /pages/innerwear-deals | div |
-| `deal-section-change-packs` | /pages/innerwear-deals | li |
-| `deal-section-change-packs__products` | /pages/innerwear-deals | ul |
-| `deal-section-change-packs__card-1` | /pages/innerwear-deals | a |
-| `deal-section-change-packs__card-2` | /pages/innerwear-deals | a |
-| `deal-section-change-packs__card-3` | /pages/innerwear-deals | a |
-| `deal-section-underwear-2-for` | /pages/innerwear-deals | li |
-| `deal-section-underwear-2-for__products` | /pages/innerwear-deals | ul |
-| `deal-section-underwear-2-for__card-1` | /pages/innerwear-deals | a |
-| `deal-section-underwear-2-for__card-2` | /pages/innerwear-deals | a |
-| `deal-section-underwear-2-for__card-3` | /pages/innerwear-deals | a |
-| `deal-section-underwear-2-for__card-4` | /pages/innerwear-deals | a |
-| `deal-section-underwear-2-for__card-5` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for` | /pages/innerwear-deals | li |
-| `deal-section-vests-2-for__products` | /pages/innerwear-deals | ul |
-| `deal-section-vests-2-for__card-1` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-2` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-3` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-4` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-5` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-6` | /pages/innerwear-deals | a |
-| `deal-section-vests-2-for__card-7` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for` | /pages/innerwear-deals | li |
-| `deal-section-socks-2-for__products` | /pages/innerwear-deals | ul |
-| `deal-section-socks-2-for__card-1` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for__card-2` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for__card-3` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for__card-4` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for__card-5` | /pages/innerwear-deals | a |
-| `deal-section-socks-2-for__card-6` | /pages/innerwear-deals | a |
 | `footer__service-links` | /pages/innerwear-deals | ul |
 | `footer__column-shop` | /pages/innerwear-deals | Shop |
 | `footer__column-help` | /pages/innerwear-deals | Help |
@@ -426,24 +353,20 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `faq__group-1-items__toggle-2` | /pages/faq | summary |
 | `faq__group-1-items__item-3` | /pages/faq | details |
 | `faq__group-1-items__toggle-3` | /pages/faq | summary |
+| `faq__group-1-items__item-4` | /pages/faq | details |
+| `faq__group-1-items__toggle-4` | /pages/faq | summary |
 | `faq__group-2` | /pages/faq | section |
 | `faq__group-2-items` | /pages/faq | div |
 | `faq__group-2-items__item-1` | /pages/faq | details |
 | `faq__group-2-items__toggle-1` | /pages/faq | summary |
 | `faq__group-2-items__item-2` | /pages/faq | details |
 | `faq__group-2-items__toggle-2` | /pages/faq | summary |
-| `faq__group-2-items__item-3` | /pages/faq | details |
-| `faq__group-2-items__toggle-3` | /pages/faq | summary |
-| `faq__group-2-items__item-4` | /pages/faq | details |
-| `faq__group-2-items__toggle-4` | /pages/faq | summary |
 | `faq__group-3` | /pages/faq | section |
 | `faq__group-3-items` | /pages/faq | div |
 | `faq__group-3-items__item-1` | /pages/faq | details |
 | `faq__group-3-items__toggle-1` | /pages/faq | summary |
 | `faq__group-3-items__item-2` | /pages/faq | details |
 | `faq__group-3-items__toggle-2` | /pages/faq | summary |
-| `faq__group-3-items__item-3` | /pages/faq | details |
-| `faq__group-3-items__toggle-3` | /pages/faq | summary |
 | `help-aside` | /pages/faq | aside |
 | `help-aside__link` | /pages/faq | a |
 | `footer__service-links` | /pages/faq | ul |
@@ -466,21 +389,21 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `mobile-menu` | /pages/size-guide | Menu |
 | `page-header` | /pages/size-guide | header |
 | `size-guide__nav` | /pages/size-guide | Size charts |
-| `size-guide__nav-vests` | /pages/size-guide | a |
-| `size-guide__nav-socks` | /pages/size-guide | a |
-| `size-guide__nav-underwear` | /pages/size-guide | a |
-| `size-guide__section-vests` | /pages/size-guide | section |
-| `size-guide__shop-vests` | /pages/size-guide | a |
-| `size-guide-vests` | /pages/size-guide | div |
-| `size-guide__table-vests` | /pages/size-guide | div |
-| `size-guide__section-socks` | /pages/size-guide | section |
-| `size-guide__shop-socks` | /pages/size-guide | a |
-| `size-guide-socks` | /pages/size-guide | div |
-| `size-guide__table-socks` | /pages/size-guide | div |
-| `size-guide__section-underwear` | /pages/size-guide | section |
-| `size-guide__shop-underwear` | /pages/size-guide | a |
-| `size-guide-underwear` | /pages/size-guide | div |
-| `size-guide__table-underwear` | /pages/size-guide | div |
+| `size-guide__nav-tops` | /pages/size-guide | a |
+| `size-guide__nav-bottoms` | /pages/size-guide | a |
+| `size-guide__nav-accessories` | /pages/size-guide | a |
+| `size-guide__section-tops` | /pages/size-guide | section |
+| `size-guide__shop-tops` | /pages/size-guide | a |
+| `size-guide-tops` | /pages/size-guide | div |
+| `size-guide__table-tops` | /pages/size-guide | div |
+| `size-guide__section-bottoms` | /pages/size-guide | section |
+| `size-guide__shop-bottoms` | /pages/size-guide | a |
+| `size-guide-bottoms` | /pages/size-guide | div |
+| `size-guide__table-bottoms` | /pages/size-guide | div |
+| `size-guide__section-accessories` | /pages/size-guide | section |
+| `size-guide__shop-accessories` | /pages/size-guide | a |
+| `size-guide-accessories` | /pages/size-guide | div |
+| `size-guide__table-accessories` | /pages/size-guide | div |
 | `size-guide__footnote` | /pages/size-guide | div |
 | `footer__service-links` | /pages/size-guide | ul |
 | `footer__column-shop` | /pages/size-guide | Shop |
@@ -779,9 +702,8 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `footer__visit` | /account/profile | div |
 | `cart-drawer` | /account/profile | div |
 | `cart-drawer__close` | /account/profile | Close |
-| `deal-nudge-1` | /account/profile | a |
 | `cart-drawer__item-1` | /account/profile | li |
-| `cart-drawer__item-1__decrease` | /account/profile | Remove Classic Crew Vest |
+| `cart-drawer__item-1__decrease` | /account/profile | Remove Boolos Loyalty T |
 | `cart-drawer__item-1__increase` | /account/profile | Increase quantity |
 | `cart-drawer__item-1__remove` | /account/profile | button |
 | `cart-drawer__subtotal` | /account/profile | dd |
@@ -826,9 +748,8 @@ Debug attributes (`data-sc-id="comfort-outlet:<tag>:<page>"`), shown only to a b
 | `footer__visit` | /account/addresses | div |
 | `cart-drawer` | /account/addresses | div |
 | `cart-drawer__close` | /account/addresses | Close |
-| `deal-nudge-1` | /account/addresses | a |
 | `cart-drawer__item-1` | /account/addresses | li |
-| `cart-drawer__item-1__decrease` | /account/addresses | Remove Classic Crew Vest |
+| `cart-drawer__item-1__decrease` | /account/addresses | Remove Boolos Loyalty T |
 | `cart-drawer__item-1__increase` | /account/addresses | Increase quantity |
 | `cart-drawer__item-1__remove` | /account/addresses | button |
 | `cart-drawer__subtotal` | /account/addresses | dd |

@@ -25,11 +25,13 @@ const LCP_BUDGET_MS = 2500;
 
 /** The newest Chromium Playwright has already put on this PC, or null. Prefers the small headless shell. */
 export function findChromium(env = process.env) {
-  const root = env.PLAYWRIGHT_BROWSERS_PATH || join(env.LOCALAPPDATA || join(homedir(), '.cache'), 'ms-playwright');
+  const macCache = join(homedir(), 'Library', 'Caches', 'ms-playwright');
+  const defaultCache = existsSync(macCache) ? macCache : join(env.LOCALAPPDATA || join(homedir(), '.cache'), 'ms-playwright');
+  const root = env.PLAYWRIGHT_BROWSERS_PATH || defaultCache;
   if (!existsSync(root)) return null;
   const candidates = [
-    ['chromium_headless_shell-', ['chrome-headless-shell-win64/chrome-headless-shell.exe', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-headless-shell-mac-arm64/chrome-headless-shell']],
-    ['chromium-', ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux64/chrome', 'chrome-linux/chrome']],
+    ['chromium_headless_shell-', ['chrome-headless-shell-win64/chrome-headless-shell.exe', 'chrome-headless-shell-linux64/chrome-headless-shell', 'chrome-headless-shell-mac-arm64/chrome-headless-shell', 'chrome-headless-shell-mac-x64/chrome-headless-shell']],
+    ['chromium-', ['chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium', 'chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux64/chrome', 'chrome-linux/chrome']],
   ];
   for (const [prefix, exes] of candidates) {
     const dirs = readdirSync(root)

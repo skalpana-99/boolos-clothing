@@ -9,14 +9,14 @@ import type { CartLine, DealNudge } from '@surge/ports';
 export const MAX_LINE_QTY = 12;
 
 export const emptyLinks = [
+  { label: 'Shop Drop 01', href: '/collections/all' },
   { label: 'Shop the sale', href: '/collections/sale' },
-  { label: 'Innerwear Deals', href: '/pages/innerwear-deals' },
 ];
 
 export const drawer = {
   title: 'Your cart',
   close: 'Close',
-  empty: { heading: 'Your cart is empty', body: "Start with this week's Innerwear Deals, or see what's on sale." },
+  empty: { heading: 'Your cart is empty', body: "Explore Drop 01 or check out what's on sale." },
   items: 'Items',
   subtotal: 'Subtotal',
   note: 'Delivery chosen at checkout.',
@@ -26,15 +26,15 @@ export const drawer = {
 
 export const cartPage = {
   title: 'Your cart',
-  empty: { heading: 'Nothing here yet.', body: "Start with this week's Innerwear Deals, or see what's on sale." },
-  continueShopping: { label: 'Continue shopping', href: '/pages/innerwear-deals' },
+  empty: { heading: 'Nothing here yet.', body: "Explore Drop 01 or check out what's on sale." },
+  continueShopping: { label: 'Continue shopping', href: '/collections/all' },
   summary: 'Summary',
   items: 'Items',
   delivery: 'Delivery',
   deliveryValue: 'Chosen at checkout',
   total: 'Total',
   checkout: 'Checkout',
-  paymentNote: 'Pay by card, Koko or Mintpay. Island-wide delivery by courier.',
+  paymentNote: 'Pay securely with Visa or Mastercard via PAYable. Island-wide delivery.',
   beingPaid: 'This cart is being paid for.',
   backToCheckout: 'Back to checkout',
 };
@@ -46,7 +46,7 @@ export const nudgeText = (n: DealNudge, money: (minor: number) => string) => ({
   lead: `Add ${n.missing} more to unlock`,
   deal: `${n.title} · ${n.quantity} for ${money(n.priceMinor)}`,
 });
-export const nudgeHref = (n: DealNudge) => `/pages/innerwear-deals#${encodeURIComponent(n.dealId)}`;
+export const nudgeHref = (n: DealNudge) => `/collections/all`;
 
 /** "BRAND · Colour · Size" (+ " · 3-pack"); a single item's "Single" pack is not shown. */
 export const lineMeta = (l: Pick<CartLine, 'vendor' | 'options'>) =>

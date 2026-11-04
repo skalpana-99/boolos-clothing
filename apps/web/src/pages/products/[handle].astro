@@ -54,7 +54,13 @@ const facts = story?.facts?.length ? story.facts : sample ? [{ label: 'Fabric', 
 const descriptionHtml = blocksToHtml(story?.longDescription);
 const preOrderHtml = blocksToHtml(story?.preOrderNote);
 const tiles = story?.featureTiles ?? [];
-const sizeCategory = (['underwear', 'vests', 'socks'] as const).includes(type as SizeCategory) ? (type as SizeCategory) : undefined;
+const sizeCategory: SizeCategory | undefined = (type === 't-shirts' || type === 'tops')
+  ? 'tops'
+  : type === 'bottoms'
+    ? 'bottoms'
+    : type === 'accessories'
+      ? 'accessories'
+      : undefined;
 const soldOut = !product.purchasable || product.availability === 'out';
 
 // Messages from a no-JavaScript round trip.

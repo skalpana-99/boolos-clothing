@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createConnectorBackend, createCommerce, generateKeySet, MemoryStore, PortsError } from '../src/index.ts';
@@ -14,6 +14,8 @@ import { CONTACT, ctx } from './helpers.ts';
 const root = resolve(import.meta.dirname, '..', '..', '..');
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const hasPython = spawnSync(python, ['--version']).status === 0;
+const harnessScript = join(root, 'connector', 'harness', 'serve.py');
+const hasHarness = hasPython && existsSync(harnessScript);
 const port = 4390 + Math.floor(Math.random() * 50);
 const base = `http://127.0.0.1:${port}`;
 let harness: ChildProcess | null = null;
@@ -21,10 +23,10 @@ let dir = '';
 const keys = generateKeySet('test-shop');
 
 before(async () => {
-  if (!hasPython) return;
+  if (!hasHarness) return;
   dir = mkdtempSync(join(tmpdir(), 'connector-test-'));
   writeFileSync(join(dir, 'keys.json'), JSON.stringify(keys.publicKeys));
-  harness = spawn(python, ['-I', join(root, 'connector', 'harness', 'serve.py'), '--port', String(port), '--keys', join(dir, 'keys.json'), '--site', 'local-erp', '--merchant', 'test-shop'], { stdio: 'ignore' });
+  harness = spawn(python, ['-I', harnessScript, '--port', String(port), '--keys', join(dir, 'keys.json'), '--site', 'local-erp', '--merchant', 'test-shop'], { stdio: 'ignore' });
   for (let i = 0; i < 50; i++) {
     try {
       await fetch(`${base}/_harness/sdk.js`);
@@ -51,7 +53,7 @@ function ports(signingKeys = keys.privateKeys, allowedPaymentOrigins = [base]) {
   });
 }
 
-test('full checkout through the real connector adapter and the connector checks', { skip: !hasPython && 'Python not found' }, async () => {
+test('full checkout through the real connector adapter and the connector checks', { skip: !hasHarness && 'Connector harness not found' }, async () => {
   const p = ports();
   const products = await p.getProducts();
   assert.ok(products.find((x) => x.handle === 'everyday-tote'));
@@ -69,13 +71,13 @@ test('full checkout through the real connector adapter and the connector checks'
   assert.equal((await p.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'confirmed');
 });
 
-test('the ERP refuses requests signed with keys it does not know', { skip: !hasPython && 'Python not found' }, async () => {
+test('the ERP refuses requests signed with keys it does not know', { skip: !hasHarness && 'Connector harness not found' }, async () => {
   const stranger = generateKeySet('test-shop').privateKeys;
   const p = ports(stranger);
   await assert.rejects(p.getProducts(), (e: unknown) => e instanceof PortsError && e.reason === 'erp_refused');
 });
 
-test('signing keys may be given as base64 JSON', { skip: !hasPython && 'Python not found' }, async () => {
+test('signing keys may be given as base64 JSON', { skip: !hasHarness && 'Connector harness not found' }, async () => {
   const p = createCommerce({
     adapter: 'connector',
     backend: createConnectorBackend({ baseUrl: base, site: 'local-erp', merchant: 'test-shop', channel: 'c', apiKey: 'k', apiSecret: 's', signingKeys: Buffer.from(JSON.stringify(keys.privateKeys)).toString('base64'), allowedPaymentOrigins: [base] }),
@@ -85,7 +87,7 @@ test('signing keys may be given as base64 JSON', { skip: !hasPython && 'Python n
   assert.ok((await p.getProducts()).length > 0);
 });
 
-test('a payment script from an origin that is not allowed is refused', { skip: !hasPython && 'Python not found' }, async () => {
+test('a payment script from an origin that is not allowed is refused', { skip: !hasHarness && 'Connector harness not found' }, async () => {
   const p = ports(keys.privateKeys, ['https://ipgsdk.payable.lk']);
   await p.addToCart(ctx(7), { handle: 'notebook', qty: 1 });
   await p.setContact(ctx(7), CONTACT);

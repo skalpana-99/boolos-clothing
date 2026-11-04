@@ -32,11 +32,11 @@ export const instalments = {
   ],
 };
 
-/** For search engines (structured data): the returns rule in plain terms. No returns; wrong or damaged items are replaced. */
-export const returnPolicy = { returnsAccepted: false, country: 'LK' };
+/** For search engines (structured data): the returns rule in plain terms. 7-day exchanges accepted. */
+export const returnPolicy = { returnsAccepted: true, country: 'LK' };
 
 export const productInfo = {
-  delivery: ['Island-wide delivery by courier, with cash on delivery available. Delivery charges and times are shown at checkout.'],
-  returns: ["We don't offer returns or exchanges."],
-  returnsWhatsapp: { before: 'If your item arrives wrong or damaged, ', link: 'WhatsApp us', after: " within 24 hours of delivery with photos, and we'll arrange a replacement or refund." },
+  delivery: ['Island-wide delivery to all 25 districts in Sri Lanka. Free delivery on orders over Rs 10,000.'],
+  returns: ['7-day exchange on unworn items with original tags attached. Fitness accessories cannot be exchanged once opened.'],
+  returnsWhatsapp: { before: 'If your item arrives wrong or damaged, ', link: 'WhatsApp us', after: " within 24 hours of delivery with photos, and we'll arrange a swift replacement." },
 };

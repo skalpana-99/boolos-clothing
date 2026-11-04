@@ -54,17 +54,17 @@ ok(ready.status === 200 && info.environment !== 'live', `site is ready (${info.a
 const home = await http('GET', '/');
 ok(home.status === 200 && home.text.includes('/products/'), 'home page lists products');
 
-// Two vests in one size and colour: the "any 2 vests" deal applies (Classic Crew Vest is LKR 1,290 each, 2 for LKR 2,290).
-const product = await http('GET', '/products/co-classic-crew-vest');
+// Two Loyalty Ts in Olive Green / M
+const product = await http('GET', '/products/loyalty-t');
 ok(product.status === 200 && product.text.includes('Add to cart'), 'product page has an add-to-cart form');
 const ga = /data-ga-event/.test(product.text);
 if (ga) ok(product.text.includes('"view_item"'), 'GA: product page sends view_item');
 
-const add = await http('POST', '/api/cart/lines', { handle: 'co-classic-crew-vest', qty: '2', 'option.Colour': 'White', 'option.Size': 'M', 'option.Pack': 'Single', back: '/products/co-classic-crew-vest' });
-ok(add.status === 303 && add.location?.includes('added=1'), 'adding two vests (White / M) works', `${add.status} ${add.location}`);
+const add = await http('POST', '/api/cart/lines', { handle: 'loyalty-t', qty: '2', 'option.Colour': 'Olive Green', 'option.Size': 'M', back: '/products/loyalty-t' });
+ok(add.status === 303 && add.location?.includes('added=1'), 'adding two tees (Olive Green / M) works', `${add.status} ${add.location}`);
 
 const cart = await http('GET', '/cart');
-ok(cart.text.includes('Classic Crew Vest') && cart.text.includes('LKR 2,290') && cart.text.includes('2,580'), 'cart shows 2 vests: LKR 2,580, deal total LKR 2,290');
+ok(cart.text.includes('Loyalty T') && cart.text.includes('3,400'), 'cart shows 2 tees: LKR 3,400');
 if (ga) ok(cart.text.includes('"view_cart"'), 'GA: cart page sends view_cart');
 
 const form = await http('GET', '/checkout');
@@ -119,9 +119,9 @@ const number = result.text.match(/data-testid="order-number"[^>]*>([^<]+)</)?.[1
 ok(result.text.includes('data-status="confirmed"') && !!number, `order is confirmed (${number})`, `${result.status} ${result.location ?? ""} ${(result.text.match(/data-status="[^"]+"/) ?? [""])[0]}`);
 
 if (ga) ok(result.text.includes('"purchase"') && result.text.includes(number), 'GA: confirmed order page sends purchase with the order number');
-ok(result.text.includes('2,740'), 'order total is LKR 2,740 (2,290 after the deal + 450 courier)');
+ok(result.text.includes('3,750'), 'order total is Rs 3,750 (3,400 + 350 courier)');
 
 const after = await http('GET', '/cart');
-ok(!after.text.includes('Classic Crew Vest'), 'the cart is empty after the order');
+ok(!after.text.includes('Loyalty T'), 'the cart is empty after the order');
 
 console.log(`\nPASS: checkout end to end against ${base}`);

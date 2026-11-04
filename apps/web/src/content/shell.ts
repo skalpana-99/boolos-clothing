@@ -1,6 +1,6 @@
 /*
- * Sample shell content (announcement, menus, footer) taken word for word from the approved design.
- * It moves to Strapi in the CMS step; until then the layout reads it from here.
+ * Shell content (announcement, menus, footer) for Boolos.
+ * Moves to Strapi in the CMS step; until then the layout reads it from here.
  * URLs are Shopify-style (/collections, /products, /pages, /policies).
  */
 
@@ -12,26 +12,30 @@ export interface Link {
 }
 
 export const whatsapp = {
-  number: '+94 77 287 2626',
-  link: (text?: string) => `https://wa.me/94772872626${text ? `?text=${encodeURIComponent(text)}` : ''}`,
-  question: 'Hi Comfort Outlet, I have a question.',
+  number: '+94 77 123 4567',
+  link: (text?: string) => `https://wa.me/94771234567${text ? `?text=${encodeURIComponent(text)}` : ''}`,
+  question: 'Hi Boolos, I have a question.',
 };
 
 export const announcement = {
-  label: 'Offers',
-  messages: ['Innerwear Deals: buy 2 from LKR 890', 'Sale: up to 50% off', 'Cash on delivery island-wide'],
+  label: 'Drop 01',
+  messages: [
+    'Drop 01 is now live',
+    'Free island-wide delivery on orders over Rs 10,000',
+    'Wear it your way · Designed to mix'
+  ],
 };
 
 export const mainNav = {
-  sale: { label: 'Sale', badge: 'Up to 50% off', href: '/collections/sale' } satisfies Link,
+  sale: { label: 'Sale', badge: 'Launch deals', href: '/collections/sale' } satisfies Link,
   deals: {
-    label: 'Innerwear Deals',
+    label: 'Categories',
     links: [
-      { label: 'All Innerwear Deals', href: '/pages/innerwear-deals' },
-      { label: 'Underwear', href: '/collections/underwear' },
-      { label: 'Vests', href: '/collections/vests' },
-      { label: 'Socks', href: '/collections/socks' },
-      { label: 'Shop all', href: '/collections/all' },
+      { label: 'All Products', href: '/collections/all' },
+      { label: 'T-shirts', href: '/collections/t-shirts' },
+      { label: 'Tops', href: '/collections/tops' },
+      { label: 'Bottoms', href: '/collections/bottoms' },
+      { label: 'Accessories', href: '/collections/accessories' },
     ] satisfies Link[],
   },
 };
@@ -43,24 +47,27 @@ export const mobileUtilities: Link[] = [
   { label: 'WhatsApp', href: whatsapp.link(), external: true },
 ];
 
-export const search = { placeholder: 'Search underwear, vests, socks…', label: 'Search products' };
+export const search = { placeholder: 'Search tees, tops, pants, accessories…', label: 'Search products' };
 
 export const footer = {
   serviceLinks: [
     { label: 'Track your order', sub: 'Order number + mobile', href: '/pages/track-order' },
-    { label: 'Wrong or damaged item', sub: 'WhatsApp us within 24 hours', href: '/policies/refund-policy' },
+    { label: 'Island-wide delivery', sub: 'Delivered to all 25 districts', href: '/policies/shipping-policy' },
     { label: 'WhatsApp us', sub: whatsapp.number, href: whatsapp.link(whatsapp.question), external: true },
   ],
-  blurb: 'Innerwear Deals and sale prices from our store on Duplication Road, Colombo 3.',
+  blurb: 'Everyday oversized tees, stretch rib camis and relaxed fits. Designed to mix. Delivered island-wide in Sri Lanka.',
   columns: [
     {
       title: 'Shop',
       links: [
+        { label: 'Shop all', href: '/collections/all' },
+        { label: 'Women', href: '/collections/women' },
+        { label: 'Men', href: '/collections/men' },
+        { label: 'T-shirts', href: '/collections/t-shirts' },
+        { label: 'Tops', href: '/collections/tops' },
+        { label: 'Bottoms', href: '/collections/bottoms' },
+        { label: 'Accessories', href: '/collections/accessories' },
         { label: 'Sale', href: '/collections/sale' },
-        { label: 'Innerwear Deals', href: '/pages/innerwear-deals' },
-        { label: 'Underwear', href: '/collections/underwear' },
-        { label: 'Vests', href: '/collections/vests' },
-        { label: 'Socks', href: '/collections/socks' },
       ],
     },
     {
@@ -68,8 +75,7 @@ export const footer = {
       links: [
         { label: 'Track your order', href: '/pages/track-order' },
         { label: 'Delivery', href: '/policies/shipping-policy' },
-        { label: 'Returns', href: '/policies/refund-policy' },
-        { label: 'Size guide', href: '/pages/size-guide' },
+        { label: 'Returns & exchanges', href: '/policies/refund-policy' },
         { label: 'FAQ', href: '/pages/faq' },
         { label: 'Contact us', href: '/pages/contact' },
       ],
@@ -84,16 +90,14 @@ export const footer = {
     },
   ] satisfies { title: string; links: Link[] }[],
   visit: {
-    title: 'Visit us',
-    address: ['Duplication Road', 'Colombo 3', 'Sri Lanka'],
+    title: 'Boolos Online Store',
+    address: ['Colombo', 'Sri Lanka'],
     hours: [
-      { days: 'Mon – Thu', time: '9.30am – 8.00pm', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:30', closes: '20:00' },
-      { days: 'Fri – Sun', time: '9.30am – 8.30pm', dayOfWeek: ['Friday', 'Saturday', 'Sunday'], opens: '09:30', closes: '20:30' },
+      { days: 'Mon - Fri', time: '9.00am - 6.00pm', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
     ],
-    /** For search engines (structured data). */
-    street: 'Duplication Road',
-    locality: 'Colombo 3',
+    street: 'Online Store',
+    locality: 'Colombo',
     country: 'LK',
   },
-  legal: ['Independent retailer. Brand names used for product identification only.', '© 2026 The Comfort Outlet (Pvt) Ltd'],
+  legal: ['Boolos clothing and lifestyle.', '© 2026 Boolos. All rights reserved.'],
 };
