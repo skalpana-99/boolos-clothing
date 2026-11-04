@@ -46,7 +46,7 @@ export const nudgeText = (n: DealNudge, money: (minor: number) => string) => ({
   lead: `Add ${n.missing} more to unlock`,
   deal: `${n.title} · ${n.quantity} for ${money(n.priceMinor)}`,
 });
-export const nudgeHref = (n: DealNudge) => `/collections/all`;
+export const nudgeHref = (_n: DealNudge) => `/collections/all`;
 
 /** "BRAND · Colour · Size" (+ " · 3-pack"); a single item's "Single" pack is not shown. */
 export const lineMeta = (l: Pick<CartLine, 'vendor' | 'options'>) =>
