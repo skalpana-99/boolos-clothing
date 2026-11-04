@@ -48,6 +48,24 @@ export interface Media {
 export const mediaUrl = (m: Media | null | undefined) =>
   !m?.url ? null : m.url.startsWith('http') ? m.url : `${process.env.CMS_PUBLIC_URL ?? env.cmsUrl}${m.url}`;
 
+export interface Hotspot {
+  pinNumber: number;
+  xPercent: number;
+  yPercent: number;
+  productHandle: string;
+  label?: string;
+}
+
+export interface ShopTheLookBlock extends Block {
+  __component: 'blocks.shop-the-look';
+  eyebrow?: string;
+  heading: string;
+  description?: string;
+  image?: { file?: Media; alt?: string } | null;
+  imageUrl?: string;
+  hotspots: Hotspot[];
+}
+
 export interface Block extends Json {
   __component: string;
   id: number;

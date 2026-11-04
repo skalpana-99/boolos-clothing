@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_blocks_shop_the_looks",
+  "info": {
+    "displayName": "Shop the Look",
+    "icon": "shirt",
+    "description": "Interactive outfit with model photo and hotspot pins"
+  },
+  "options": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string",
+      "default": "Get the full fit"
+    },
+    "heading": {
+      "type": "string",
+      "required": true,
+      "default": "Shop the look"
+    },
+    "description": {
+      "type": "text"
+    },
+    "image": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.image-ref"
+    },
+    "imageUrl": {
+      "type": "string"
+    },
+    "hotspots": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.hotspot"
+    }
+  }
+}
+

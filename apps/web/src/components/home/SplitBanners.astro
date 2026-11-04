@@ -1,0 +1,43 @@
+---
+interface Props {
+  tag?: (part: string) => string | undefined;
+}
+
+const { tag = () => undefined } = Astro.props;
+---
+<section class="split wrap section" aria-label="Shop by collection" data-sc-id={tag('split-banners')}>
+  <a href="/collections/women" class="split-card" data-sc-id={tag('split-banners__women')}>
+    <img src="/img/1000693342.jpg" alt="Boolos Women Collection" loading="lazy" style="object-position: 50% 30%;" />
+    <div class="tag">
+      <span class="eyebrow">Layers, rib and wide legs</span>
+      <b>Women</b>
+    </div>
+  </a>
+  <a href="/collections/men" class="split-card" data-sc-id={tag('split-banners__men')}>
+    <img src="/img/1000443542.jpg" alt="Boolos Men Collection" loading="lazy" style="object-position: 50% 25%;" />
+    <div class="tag">
+      <span class="eyebrow">Oversized tees and relaxed fits</span>
+      <b>Men</b>
+    </div>
+  </a>
+</section>
+
+<style>
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+  .section { margin-top: clamp(48px, 6vw, 88px); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .split-card { position: relative; height: clamp(440px, 48vw, 760px); overflow: hidden; color: #fff; text-decoration: none; border-radius: 12px; background: var(--ink, #121014); display: block; }
+  .split-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; display: block; }
+  .split-card:hover img { transform: scale(1.03); }
+  .split-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(18,16,20,.65)); pointer-events: none; }
+  
+  .tag { position: absolute; z-index: 1; left: clamp(16px, 3vw, 36px); bottom: 32px; display: grid; gap: 6px; }
+  .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--brand-light, #ce90df); }
+  .tag b { font: 700 clamp(40px, 5vw, 72px)/.9 var(--f-display, sans-serif); text-transform: uppercase; letter-spacing: .01em; }
+
+  @media (max-width: 640px) {
+    .split { grid-template-columns: 1fr; gap: 12px; }
+    .split-card { height: 120vw; max-height: 620px; }
+  }
+</style>
+

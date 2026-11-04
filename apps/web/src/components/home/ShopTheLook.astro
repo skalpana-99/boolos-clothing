@@ -1,0 +1,167 @@
+---
+import type { ShopTheLookBlock } from '../../lib/cms.ts';
+import { shop } from '../../lib/shop.ts';
+import { money } from '../../lib/site.ts';
+import type { Product } from '@surge/ports';
+
+interface Props {
+  block?: ShopTheLookBlock | null;
+  tag?: (part: string) => string | undefined;
+}
+
+const { block, tag = () => undefined } = Astro.props;
+
+// Default values if CMS block is empty or pending publish
+const eyebrow = block?.eyebrow ?? 'Get the full fit';
+const heading = block?.heading ?? 'Shop the look';
+const description = block?.description ?? 'The Two Tone Cami layered over The Boyfriend Pants. Tap a number on the photo to find each piece.';
+const imageUrl = block?.imageUrl ?? '/img/1000693342.jpg';
+const hotspots = block?.hotspots && block.hotspots.length > 0 ? block.hotspots : [
+  { pinNumber: 1, xPercent: 49, yPercent: 31, productHandle: 'two-tone-cami', label: 'Two Tone Boolos Cami' },
+  { pinNumber: 2, xPercent: 51, yPercent: 62, productHandle: 'boyfriend-pants', label: 'The Boyfriend Pants' },
+];
+
+// Fetch the items referenced by the hotspots
+const handles = hotspots.map((h) => h.productHandle);
+const items = (await Promise.all(handles.map((h) => shop().getProduct(h)))).filter((p): p is Product => !!p);
+
+const total = items.reduce((acc, p) => acc + p.priceMinor, 0);
+---
+<div class="wrap">
+  <section class="look-full" aria-labelledby="look-h" data-sc-id={tag('shop-the-look')}>
+    <div class="look-stage">
+      <div class="look-media">
+        <img src={imageUrl} alt="Model wearing the look" loading="lazy" />
+        {hotspots.map((h, i) => (
+          <button
+            class="hotspot"
+            type="button"
+            style={`left: ${h.xPercent}%; top: ${h.yPercent}%;`}
+            data-hot={i}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            aria-label={h.label ? `${h.pinNumber}. ${h.label}` : `Product ${h.pinNumber}`}
+            data-sc-id={tag(`look-pin-${h.pinNumber}`)}
+          >
+            {h.pinNumber}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="look-panel">
+      <span class="eyebrow muted">{eyebrow}</span>
+      <h2 id="look-h" set:html={heading.replace(/ /g, '<br />')} />
+      <p class="muted">{description}</p>
+
+      <div class="look-list" data-sc-id={tag('look-list')}>
+        {items.map((p, i) => {
+          const isSoldOut = p.availability === 'out' || !p.purchasable;
+          const isLowStock = p.availability === 'low';
+          const photo = p.images[0]?.url ?? '/img/1000693344.jpg';
+          return (
+            <div class:list={['look-item', { on: i === 0 }]} data-look-item={i} data-sc-id={tag(`look-item-${p.handle}`)}>
+              <span class="n">{i + 1}</span>
+              <a href={`/products/${p.handle}`} tabindex="-1">
+                <img src={photo} alt={p.title} loading="lazy" />
+              </a>
+              <div class="li-txt">
+                <a class="nm" href={`/products/${p.handle}`}>{p.title}</a>
+                <span class="price">{money(p.priceMinor)}</span>
+                {isSoldOut ? (
+                  <span class="stockline out">Sold out</span>
+                ) : isLowStock ? (
+                  <span class="stockline low">Low stock</span>
+                ) : null}
+              </div>
+              <a class="btn btn-ink li-btn" href={`/products/${p.handle}`} data-sc-id={tag(`look-buy-${p.handle}`)}>
+                {isSoldOut ? 'View' : 'Add'}
+              </a>
+            </div>
+          );
+        })}
+      </div>
+
+      <div class="look-total">
+        <span>Full look</span>
+        <span class="price total-val">{money(total)}</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+  .look-full { display: grid; grid-template-columns: 1fr 1fr; min-height: max(560px, min(calc(100svh - 100px), 980px)); margin-top: clamp(56px, 7vw, 96px); border-radius: 16px; overflow: hidden; }
+  .look-stage { position: relative; overflow: hidden; display: flex; justify-content: center; min-height: 0; background: linear-gradient(90deg, #cec0b9 0%, #d3c7c1 38%, #e4d9d7 62%, #ece3e2 100%); }
+  .look-media { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); aspect-ratio: 667 / 1000; max-width: 100%; }
+  .look-media img { width: 100%; height: 100%; object-fit: cover; }
+
+  .hotspot { position: absolute; z-index: 2; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 0; background: var(--brand-strong, #3d044d); color: #fff; font: 700 13px/1 var(--f-body, sans-serif); box-shadow: 0 0 0 6px rgba(85,6,107,.3); transition: background .2s, color .2s; cursor: pointer; }
+  .hotspot[aria-pressed="true"] { background: #fff; color: var(--ink, #121014); box-shadow: 0 0 0 6px rgba(255,255,255,.5); }
+  @media (prefers-reduced-motion: no-preference) { .hotspot { animation: pulse 2.4s ease-in-out infinite; } @keyframes pulse { 50% { box-shadow: 0 0 0 12px rgba(85,6,107,.12); } } }
+
+  .look-panel { background: var(--alt, #f5f3f6); padding: clamp(32px, 5vw, 88px); display: grid; align-content: center; gap: 20px; min-width: 0; }
+  .look-panel .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand, #55066b); }
+  .look-panel h2 { font: 700 clamp(48px, 6vw, 92px)/.88 var(--f-display, sans-serif); text-transform: uppercase; margin: 0; }
+  .look-panel > p { max-width: 42ch; margin: 0; line-height: 1.5; color: var(--muted, #6e6873); }
+
+  .look-list { display: grid; margin-top: 8px; }
+  .look-item { display: grid; grid-template-columns: 26px 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line, #e7e2ea); transition: background .2s; }
+  .look-item:first-child { border-top: 1px solid var(--line, #e7e2ea); }
+  .look-item.on .n { background: var(--brand-strong, #3d044d); border-color: var(--brand-strong, #3d044d); color: #fff; }
+  .look-item .n { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1px solid var(--line, #e7e2ea); display: grid; place-items: center; font: 700 11px/1 var(--f-body, sans-serif); color: var(--ink, #121014); }
+  .look-item img { width: 76px; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; }
+
+  .li-txt { display: grid; gap: 3px; }
+  .li-txt .nm { font-weight: 600; text-decoration: none; color: inherit; font-size: 14px; }
+  .li-txt .nm:hover { color: var(--brand, #55066b); }
+  .li-txt .price { font-weight: 600; font-size: 14px; }
+  .stockline { font-size: 12px; font-weight: 600; }
+  .stockline.low { color: #a35f00; }
+  .stockline.out { color: #b3261e; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: all .2s; }
+  .btn-ink { background: var(--ink, #121014); color: #fff; }
+  .btn-ink:hover { background: var(--brand, #55066b); }
+
+  .look-total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 15px; margin-top: 12px; }
+  .look-total .price { font-size: 18px; font-weight: 700; }
+
+  @media (max-width: 800px) {
+    .look-full { grid-template-columns: 1fr; min-height: 0; }
+    .look-stage { height: min(130vw, 680px); }
+    .look-panel { padding-block: 40px 48px; padding-inline: clamp(16px, 3vw, 40px); }
+    .look-item { grid-template-columns: 24px 64px minmax(0, 1fr) auto; gap: 12px; }
+    .look-item img { width: 64px; }
+  }
+</style>
+
+<script>
+  function initLook() {
+    const hotspots = document.querySelectorAll<HTMLButtonElement>('.hotspot');
+    const items = document.querySelectorAll<HTMLElement>('[data-look-item]');
+    if (!hotspots.length || !items.length) return;
+
+    function setLook(idx: number) {
+      hotspots.forEach((h, i) => h.setAttribute('aria-pressed', i === idx ? 'true' : 'false'));
+      items.forEach((it, i) => it.classList.toggle('on', i === idx));
+    }
+
+    hotspots.forEach((h) => {
+      h.addEventListener('click', () => {
+        const idx = Number(h.dataset.hot);
+        if (!isNaN(idx)) setLook(idx);
+      });
+    });
+
+    items.forEach((it) => {
+      it.addEventListener('mouseenter', () => {
+        const idx = Number(it.dataset.lookItem);
+        if (!isNaN(idx)) setLook(idx);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initLook);
+  initLook();
+</script>

@@ -103,7 +103,7 @@ const sorts = Object.entries(T.sorts) as [Sort, string][];
   <div class="main-col">
     <slot name="above-grid" />
     {dealStrip && (
-      <a class="deal-strip" href={`/pages/innerwear-deals#${dealStrip.id}`} data-sc-id={tag('deal-strip')}>
+      <a class="deal-strip" href="/collections/sale" data-sc-id={tag('deal-strip')}>
         <span class="deal-text"><span class="label deal-eyebrow">{T.dealEyebrow}</span><span class="deal-headline">{dealStrip.headline}</span><span class="deal-body">{dealStrip.description}</span></span>
         <span class="link-line deal-cta">{T.dealCta}</span>
       </a>

@@ -30,14 +30,13 @@ const siteId = JSON.parse(readFileSync(new URL('../site.config.json', import.met
 // Pages and the tags each must have (the shell's tags are checked on every page).
 const SHELL = ['announcement', 'header', 'header__logo', 'header__cart', 'main', 'footer'];
 const PAGES = {
-  '/': ['quick-links'],
+  '/': ['hero', 'the-edit', 'marquee', 'split-banners', 'categories', 'shop-the-look', 'trust-strip'],
   '/collections/tops': ['listing-header', 'toolbar', 'toolbar__filter', 'toolbar__sort', 'product-grid', 'product-card-1', 'filter-drawer'],
   '/collections/sale': ['sale-intro', 'sale-tabs', 'product-grid'],
   '/search?q=loyalty': ['product-grid'],
-  '/products/loyalty-t': ['add-to-cart', 'size-guide-dialog'],
-  '/pages/innerwear-deals': [],
+  '/products/loyalty-t': ['add-to-cart'],
+  '/wishlist': ['wishlist-page'],
   '/pages/faq': [],
-  '/pages/size-guide': [],
   '/pages/contact': ['contact-form'],
   '/pages/track-order': [],
   '/policies/refund-policy': [],

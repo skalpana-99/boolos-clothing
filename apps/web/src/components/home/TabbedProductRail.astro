@@ -1,0 +1,149 @@
+---
+import type { Product } from '@surge/ports';
+import ProductCard from '../ProductCard.astro';
+
+interface Props {
+  products: Product[];
+  tag?: (part: string) => string | undefined;
+}
+
+const { products, tag = () => undefined } = Astro.props;
+
+// Group clothing products for the 3 tabs
+const clothing = products.filter((p) => p.productType?.toLowerCase() !== 'accessories');
+const dropped = clothing.slice(0, 8);
+const fast = clothing.filter((p) => p.tags?.includes('low') || p.tags?.includes('popular')).length > 0 
+  ? clothing.filter((p) => p.tags?.includes('low') || p.tags?.includes('popular'))
+  : clothing.slice(0, 4);
+const sale = clothing.filter((p) => p.compareAtMinor && p.compareAtMinor > p.priceMinor).length > 0
+  ? clothing.filter((p) => p.compareAtMinor && p.compareAtMinor > p.priceMinor)
+  : clothing.slice(0, 4);
+---
+<section class="section wrap" aria-label="The Edit" data-sc-id={tag('the-edit')}>
+  <div class="shead">
+    <div>
+      <span class="eyebrow">Drop 01</span>
+      <h2>The edit</h2>
+    </div>
+    <div class="tabs-inline" role="tablist" aria-label="Filter edit" data-sc-id={tag('the-edit__tabs')}>
+      <button role="tab" data-tab-btn="dropped" aria-selected="true" data-sc-id={tag('the-edit__tab-dropped')}>Just dropped</button>
+      <button role="tab" data-tab-btn="fast" aria-selected="false" data-sc-id={tag('the-edit__tab-fast')}>Selling fast</button>
+      <button role="tab" data-tab-btn="sale" aria-selected="false" data-sc-id={tag('the-edit__tab-sale')}>On sale</button>
+    </div>
+  </div>
+
+  <div class="rail-container">
+    <div class="rail on" id="rail-dropped" data-tab-rail="dropped" data-sc-id={tag('the-edit__rail-dropped')}>
+      {dropped.map((p, i) => <ProductCard product={p} tag={tag(`dropped-card-${i + 1}`)} />)}
+    </div>
+    <div class="rail" id="rail-fast" data-tab-rail="fast" data-sc-id={tag('the-edit__rail-fast')}>
+      {fast.map((p, i) => <ProductCard product={p} tag={tag(`fast-card-${i + 1}`)} />)}
+    </div>
+    <div class="rail" id="rail-sale" data-tab-rail="sale" data-sc-id={tag('the-edit__rail-sale')}>
+      {sale.map((p, i) => <ProductCard product={p} tag={tag(`sale-card-${i + 1}`)} />)}
+    </div>
+
+    <div class="rail-foot">
+      <div class="progress" aria-hidden="true"><span class="progress-bar" id="rail-prog-bar"></span></div>
+      <button class="icon-btn scroll-btn" type="button" data-dir="-1" aria-label="Previous products" data-sc-id={tag('the-edit__prev')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+      <button class="icon-btn scroll-btn" type="button" data-dir="1" aria-label="Next products" data-sc-id={tag('the-edit__next')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+  .section { margin-top: clamp(48px, 6vw, 88px); }
+  .shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .eyebrow { display: block; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand, #55066b); margin-bottom: 6px; }
+  h2 { font: 700 clamp(32px, 4vw, 48px)/.95 var(--f-display, sans-serif); text-transform: uppercase; margin: 0; }
+
+  .tabs-inline { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs-inline button { background: none; border: 1px solid var(--line, #e7e2ea); border-radius: 999px; padding: 8px 16px; font: 600 12px/1 var(--f-body, sans-serif); text-transform: uppercase; letter-spacing: .08em; cursor: pointer; color: var(--muted, #6e6873); transition: all .2s; }
+  .tabs-inline button:hover { border-color: var(--ink, #121014); color: var(--ink, #121014); }
+  .tabs-inline button[aria-selected="true"] { background: var(--ink, #121014); border-color: var(--ink, #121014); color: #fff; }
+
+  .rail-container { position: relative; }
+  .rail { display: none; grid-auto-flow: column; grid-auto-columns: clamp(240px, 22vw, 320px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: none; -ms-overflow-style: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail.on { display: grid; }
+  .rail > :global(*) { scroll-snap-align: start; }
+
+  @media (max-width: 900px) {
+    .rail { grid-auto-columns: 44%; }
+  }
+  @media (max-width: 560px) {
+    .rail { grid-auto-columns: 74%; gap: 12px; }
+  }
+
+  .rail-foot { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+  .progress { flex: 0 1 200px; height: 2px; background: var(--line, #e7e2ea); position: relative; border-radius: 999px; overflow: hidden; }
+  .progress-bar { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: var(--ink, #121014); border-radius: 999px; transition: left .15s ease-out, width .15s ease-out; }
+  .icon-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; background: none; border: 1px solid var(--line, #e7e2ea); border-radius: 50%; cursor: pointer; color: var(--ink, #121014); transition: border-color .2s, color .2s; }
+  .icon-btn:hover { border-color: var(--ink, #121014); color: var(--brand, #55066b); }
+</style>
+
+<script>
+  function initRail() {
+    const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]');
+    const rails = document.querySelectorAll<HTMLElement>('[data-tab-rail]');
+    const progressBar = document.getElementById('rail-prog-bar');
+    const scrollButtons = document.querySelectorAll<HTMLButtonElement>('.scroll-btn');
+
+    function syncProgress(activeRail: HTMLElement) {
+      if (!progressBar) return;
+      const maxScroll = activeRail.scrollWidth - activeRail.clientWidth;
+      if (maxScroll <= 0) {
+        progressBar.style.width = '100%';
+        progressBar.style.left = '0%';
+        return;
+      }
+      const ratio = activeRail.clientWidth / activeRail.scrollWidth;
+      const scrollRatio = activeRail.scrollLeft / maxScroll;
+      const barWidth = Math.max(15, ratio * 100);
+      const barLeft = scrollRatio * (100 - barWidth);
+      progressBar.style.width = `${barWidth}%`;
+      progressBar.style.left = `${barLeft}%`;
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tabBtn;
+        tabButtons.forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        rails.forEach((r) => {
+          const match = r.dataset.tabRail === tab;
+          r.classList.toggle('on', match);
+          if (match) {
+            r.scrollLeft = 0;
+            syncProgress(r);
+          }
+        });
+      });
+    });
+
+    rails.forEach((r) => {
+      r.addEventListener('scroll', () => syncProgress(r), { passive: true });
+    });
+
+    scrollButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dir = Number(btn.dataset.dir || 1);
+        const activeRail = document.querySelector<HTMLElement>('[data-tab-rail].on');
+        if (activeRail) {
+          const amount = activeRail.clientWidth * 0.75 * dir;
+          activeRail.scrollBy({ left: amount, behavior: 'smooth' });
+        }
+      });
+    });
+
+    const activeRail = document.querySelector<HTMLElement>('[data-tab-rail].on');
+    if (activeRail) syncProgress(activeRail);
+  }
+
+  document.addEventListener('DOMContentLoaded', initRail);
+  initRail();
+</script>

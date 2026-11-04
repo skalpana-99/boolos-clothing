@@ -93,4 +93,19 @@
   --sc-duration-slow: 250ms;
   --sc-shadow-hover: 0 6px 16px -10px rgb(0 0 0 / 25%);
   --sc-marquee-duration: 35s;
+
+  /* Aliases matching prototype styles */
+  --brand: var(--sc-color-accent);
+  --brand-strong: var(--sc-color-accent-strong);
+  --brand-ink: var(--sc-color-accent);
+  --brand-soft: var(--sc-color-accent-soft);
+  --brand-light: var(--sc-color-accent-light);
+  --bg: var(--sc-color-bg);
+  --alt: #f5f3f6;
+  --ink: #121014;
+  --muted: #6e6873;
+  --line: #e7e2ea;
+  --f-display: var(--sc-font-heading);
+  --f-logo: var(--sc-font-warm);
+  --f-body: var(--sc-font-body);
 }

@@ -13,7 +13,6 @@ import { shopper } from '../../lib/session.ts';
 import Gallery from '../../components/product/Gallery.astro';
 import BuyBox from '../../components/product/BuyBox.astro';
 import ProductAccordion from '../../components/product/ProductAccordion.astro';
-import SizeGuideDialog from '../../components/product/SizeGuideDialog.astro';
 import { shop } from '../../lib/shop.ts';
 import { messageFor } from '../../lib/messages.ts';
 import { tagger } from '../../lib/dev-tags.ts';
@@ -24,7 +23,6 @@ import Icon from '../../components/Icon.astro';
 import { blocksToHtml } from '../../lib/product-story.ts';
 import { cms, mediaUrl } from '../../lib/cms.ts';
 import { whatsapp } from '../../content/shell.ts';
-import type { SizeCategory } from '../../content/size-guide.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
@@ -54,13 +52,6 @@ const facts = story?.facts?.length ? story.facts : sample ? [{ label: 'Fabric', 
 const descriptionHtml = blocksToHtml(story?.longDescription);
 const preOrderHtml = blocksToHtml(story?.preOrderNote);
 const tiles = story?.featureTiles ?? [];
-const sizeCategory: SizeCategory | undefined = (type === 't-shirts' || type === 'tops')
-  ? 'tops'
-  : type === 'bottoms'
-    ? 'bottoms'
-    : type === 'accessories'
-      ? 'accessories'
-      : undefined;
 const soldOut = !product.purchasable || product.availability === 'out';
 
 // Messages from a no-JavaScript round trip.
@@ -113,7 +104,6 @@ const structured = [productLd(product, delivery), breadcrumbLd([{ label: 'Home',
               {facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}
             </dl>
           )}
-          <p><a class="link-line" href="/pages/size-guide" data-size-guide-open>Size guide</a></p>
         </ProductAccordion>
         <ProductAccordion id="accordion-delivery" title="Delivery" tag={tag}>
           {productInfo.delivery.map((t) => <p>{t}</p>)}
@@ -152,7 +142,6 @@ const structured = [productLd(product, delivery), breadcrumbLd([{ label: 'Home',
     </section>
   )}
 
-  <SizeGuideDialog category={sizeCategory} tag={tag} />
   <script type="application/ld+json" set:html={ld(structured)} />
 </Shop>
 <script>

@@ -46,6 +46,9 @@ const searchForm = (id: string) => ({ id, q });
 
     <div class="actions">
       <a class="label action-link account-link" href="/account" data-sc-id={tag('header__account')}>Account</a>
+      <a class="label action-link wishlist-link" href="/wishlist" aria-label="Wishlist" data-sc-id={tag('header__wishlist')}>
+        Wishlist (<span class="tabular" data-wishlist-count>0</span>)
+      </a>
       <a class="label action-link" href="/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-cart-open data-sc-id={tag('header__cart')}>
         Cart (<span class:list={['tabular', { 'text-steel': cartCount > 0 }]} data-cart-count>{cartCount}</span>)
       </a>
@@ -114,6 +117,41 @@ const searchForm = (id: string) => ({ id, q });
     backdrop.addEventListener('click', () => set(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) set(false); });
   }
+
+  // Wishlist state sync
+  function updateWishlistCount() {
+    try {
+      const wish = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
+      const countEl = document.querySelector('[data-wishlist-count]');
+      if (countEl) countEl.textContent = String(wish.length);
+      document.querySelectorAll<HTMLElement>('[data-wish-toggle]').forEach((btn) => {
+        const handle = btn.dataset.wishToggle;
+        if (handle) {
+          btn.setAttribute('aria-pressed', String(wish.includes(handle)));
+        }
+      });
+    } catch {}
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-wish-toggle]');
+    if (!btn) return;
+    const handle = btn.dataset.wishToggle;
+    if (!handle) return;
+    try {
+      let wish: string[] = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
+      if (wish.includes(handle)) {
+        wish = wish.filter((h) => h !== handle);
+      } else {
+        wish.push(handle);
+      }
+      localStorage.setItem('boolos-wish', JSON.stringify(wish));
+      updateWishlistCount();
+    } catch {}
+  });
+
+  document.addEventListener('DOMContentLoaded', updateWishlistCount);
+  updateWishlistCount();
 </script>
 
 <style>

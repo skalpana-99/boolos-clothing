@@ -11,8 +11,10 @@ const [deals, result] = await Promise.all([shop().getDeals(), q ? shop().browse(
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Search' }];
 const buttons = [
-  { label: 'Shop the sale', href: '/collections/sale' },
-  { label: 'Innerwear Deals', href: '/pages/innerwear-deals' },
+  { label: 'Shop all', href: '/collections/all' },
+  { label: 'T-Shirts', href: '/collections/t-shirts' },
+  { label: 'Tops', href: '/collections/tops' },
+  { label: 'Bottoms', href: '/collections/bottoms' },
 ];
 ---
 <Shop title={q ? `Search: ${q}` : 'Search'} noindex>
@@ -23,10 +25,10 @@ const buttons = [
     <div class="page-container search-page" data-sc-id={tag('search')}>
       <p class="label muted">Search</p>
       <h1>{q ? <>No results for “{q}”.</> : 'What are you looking for?'}</h1>
-      <p class="muted">{q ? 'Check the spelling or try a simpler word, like vest, socks, trunk or XYXX.' : 'Search by product name, brand or category.'}</p>
+      <p class="muted">{q ? 'Check the spelling or try a simpler word, like tee, cami, pants, shaker or bottle.' : 'Search by product name or collection.'}</p>
       <form action="/search" method="get" role="search" class="search-form" data-sc-id={tag('search__form')}>
         <label class="sr-only" for="search-page-q">Search products</label>
-        <input id="search-page-q" name="q" type="search" value={q} placeholder="Search vests, socks, XYXX…" />
+        <input id="search-page-q" name="q" type="search" value={q} placeholder="Search tees, camis, pants..." />
         <button class="sc-button" type="submit">Search</button>
       </form>
       <div class="buttons">{buttons.map((b) => <a class="sc-button sc-button--ghost" href={b.href}>{b.label}</a>)}</div>

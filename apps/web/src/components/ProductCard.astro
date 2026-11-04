@@ -1,78 +1,146 @@
 ---
-/*
- * Product card: photo (second photo fades in on hover), badges, name, colour count, brand and price.
- * Badges in order: deal, saving, Change Pack, sold out / low stock.
- */
 import type { Deal, Product } from '@surge/ports';
-import Price from './Price.astro';
-import { colourCount, dealFor, dealLabel, hasPriceRange, percentOff } from '../lib/listing.ts';
 import { money } from '../lib/site.ts';
+import { percentOff } from '../lib/listing.ts';
 import { gaId, gaItem } from '../lib/ga.ts';
-import { imageAlt } from '../lib/alt.ts';
 
-interface Props { product: Product; deals: Deal[]; eager?: boolean; tag?: string; listName?: string; index?: number }
-const { product: p, deals, eager = false, tag, listName, index } = Astro.props;
-const ga = gaId() ? JSON.stringify(gaItem(p, { listName, index, dealId: dealFor(p, deals)?.id })) : undefined;
-const deal = dealFor(p, deals);
+interface Props {
+  product: Product;
+  deals?: Deal[];
+  eager?: boolean;
+  tag?: string;
+  listName?: string;
+  index?: number;
+}
+
+const { product: p, eager = false, tag, listName, index } = Astro.props;
+const ga = gaId() ? JSON.stringify(gaItem(p, { listName, index })) : undefined;
+
+// Determine badge state
 const off = percentOff(p.priceMinor, p.compareAtMinor);
-const soldOut = p.availability === 'out' || !p.purchasable;
-const colours = colourCount(p);
-const [front, back] = p.images;
-const badges = [
-  deal?.kind === 'bundle' ? { text: dealLabel(deal, money), kind: 'ink' } : null,
-  off > 0 ? { text: `-${off}%`, kind: 'sale' } : null,
-  deal?.kind === 'pack' ? { text: 'Change Pack', kind: 'ink' } : null,
-  soldOut ? { text: 'Sold out', kind: 'ink' } : p.availability === 'low' ? { text: 'Low stock', kind: 'low' } : null,
-].filter((b): b is { text: string; kind: string } => !!b);
-const shown = soldOut ? badges.filter((b) => b.text === 'Sold out') : badges;
+const isSoldOut = p.availability === 'out' || !p.purchasable;
+const isLowStock = p.availability === 'low';
+const isNew = p.tags?.includes('new') || p.tags?.includes('New');
+
+// Images
+const primaryImg = p.images[0]?.url ?? '/img/1000693344.jpg';
+const altImg = p.images[1]?.url ?? primaryImg;
+
+// Extract colors from options
+const colorOption = p.options?.find((o) => o.name.toLowerCase() === 'colour' || o.name.toLowerCase() === 'color');
+const colors = colorOption?.values ?? [];
 ---
-<a class:list={['card', { 'sold-out': soldOut }]} href={`/products/${p.handle}`} data-sc-id={tag} data-ga-item={ga}>
-  <div class="media">
-    {front && <img class="front" src={front.url} alt={imageAlt(front, p, 0)} width="600" height="800" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
-    {back && <img class="back" src={back.url} alt="" width="600" height="800" loading="lazy" decoding="async" />}
-    {shown.length > 0 && (
-      <div class="badges">{shown.map((b) => <span class={`badge badge--${b.kind}`}>{b.text}</span>)}</div>
-    )}
-    <span class="view label" aria-hidden="true">View options</span>
-  </div>
-  <div class="info">
-    <div class="row">
-      <span class="title">{p.title}</span>
-      {colours > 1 && <span class="colours tabular">{colours} colours</span>}
+<article class:list={['card', { soldout: isSoldOut }]} data-product-handle={p.handle} data-sc-id={tag} data-ga-item={ga}>
+  <div class="card-media">
+    <a href={`/products/${p.handle}`} aria-label={p.title}></a>
+    <img src={primaryImg} alt={p.title} loading={eager ? 'eager' : 'lazy'} data-main />
+    <img class="alt" src={altImg} alt="" loading="lazy" data-alt />
+
+    <div class="badges">
+      {isSoldOut ? (
+        <span class="badge out">Sold out</span>
+      ) : (
+        <>
+          {off > 0 && <span class="badge sale">−{off}%</span>}
+          {isNew && <span class="badge new">New</span>}
+          {isLowStock && <span class="badge low">Low stock</span>}
+        </>
+      )}
     </div>
-    {p.vendor && <span class="vendor">{p.vendor}</span>}
-    <Price minor={p.priceMinor} compareAt={p.compareAtMinor} from={hasPriceRange(p)} />
+
+    <button
+      class="icon-btn card-heart"
+      type="button"
+      data-wish-toggle={p.handle}
+      aria-label={`Save ${p.title} to wishlist`}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" />
+      </svg>
+    </button>
+
+    {isSoldOut ? (
+      <a class="btn btn-white card-quick notify" href={`/products/${p.handle}`}>View product</a>
+    ) : (
+      <a class="btn btn-white card-quick" href={`/products/${p.handle}`}>View product</a>
+    )}
   </div>
-</a>
+
+  <div class="card-info">
+    <a class="name" href={`/products/${p.handle}`}>{p.title}</a>
+    <div class="card-row">
+      <div class="price">
+        <span class="now">{money(p.priceMinor)}</span>
+        {p.compareAtMinor && p.compareAtMinor > p.priceMinor && (
+          <s class="was muted">{money(p.compareAtMinor)}</s>
+        )}
+      </div>
+      {colors.length > 1 ? (
+        <div class="swatches" aria-label="Available colours">
+          {colors.slice(0, 4).map((c) => (
+            <span class="swatch-dot" title={c.value} style={c.swatch ? `background: ${c.swatch};` : undefined} />
+          ))}
+          {colors.length > 4 && <span class="meta">+{colors.length - 4}</span>}
+        </div>
+      ) : (
+        <span class="meta">{p.productType || 'Boolos'}</span>
+      )}
+    </div>
+    {isSoldOut ? (
+      <span class="stockline out">Sold out · back soon</span>
+    ) : isLowStock ? (
+      <span class="stockline low">Selling fast</span>
+    ) : null}
+  </div>
+</article>
 
 <style>
-  .card { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 0.875rem; color: var(--sc-color-text); text-decoration: none; }
-  /* The card never moves on hover (no layout shift): only the photo frame gets a shadow. */
-  @media (hover: hover) { .card:hover .media { box-shadow: var(--sc-shadow-hover); } }
-  .media { position: relative; aspect-ratio: var(--sc-product-image-ratio); overflow: hidden; background: var(--sc-color-sand); transition: box-shadow var(--sc-duration-slow) var(--sc-ease); }
-  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .front { transition: opacity 0.7s var(--sc-ease), filter 0.7s var(--sc-ease); }
-  .back { opacity: 0; transition: opacity 0.5s; }
-  .sold-out .front { filter: grayscale(1); opacity: 0.6; }
-  .badges { position: absolute; left: 0; top: 0; display: flex; flex-wrap: wrap; align-items: flex-start; }
-  .badge { display: inline-flex; height: 1.75rem; align-items: center; padding: 0 0.625rem; white-space: nowrap; font-size: var(--sc-text-meta); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-  .badge--ink { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
-  .badge--sale { background: var(--sc-color-steel); color: var(--sc-color-on-dark); }
-  .badge--low { background: var(--sc-color-surface); color: var(--sc-color-low); }
-  .view { position: absolute; inset: auto 0 0; display: none; padding-block: 0.75rem; background: rgb(255 255 255 / 95%); text-align: center; transform: translateY(100%); transition: transform 0.3s var(--sc-ease); }
-  .info { display: flex; flex-direction: column; gap: 0.25rem; }
-  .info > :global(.price) { margin-top: 0.25rem; }
-  .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-  .title { font-size: var(--sc-text-product); font-weight: 500; line-height: 1.375; }
-  .colours { display: none; flex-shrink: 0; padding-top: 0.125rem; font-size: var(--sc-text-meta); color: var(--sc-color-muted); }
-  .vendor { font-size: var(--sc-text-meta); text-transform: uppercase; letter-spacing: var(--sc-tracking-label); color: var(--sc-color-muted); }
-  @media (min-width: 640px) { .colours { display: inline; } }
-  @media (min-width: 768px) {
-    .badge { height: 2rem; padding: 0 0.75rem; font-size: var(--sc-font-size-xs); }
-    .view { display: block; }
-  }
+  .card { display: grid; gap: 12px; align-content: start; min-width: 0; position: relative; }
+  .card-media { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--alt, #f5f3f6); border-radius: 12px; }
+  .card-media > a { position: absolute; inset: 0; z-index: 1; }
+  .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s ease; }
+  .card-media img.alt { opacity: 0; }
   @media (hover: hover) {
-    .card:hover .back { opacity: 1; }
-    .card:hover .view { transform: none; }
+    .card-media:hover img.alt { opacity: 1; }
   }
+  .card.soldout .card-media img { filter: grayscale(.85); opacity: .6; }
+  .card.soldout .card-media img.alt { opacity: 0 !important; }
+
+  .badges { position: absolute; z-index: 2; top: 10px; left: 10px; display: grid; gap: 4px; justify-items: start; pointer-events: none; }
+  .badge { font: 700 10px/1 var(--f-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; padding: 5px 7px; border-radius: 6px; }
+  .badge.new { background: var(--ink, #121014); color: #fff; }
+  .badge.low { background: #fff3df; color: #a35f00; }
+  .badge.sale { background: var(--brand-strong, #3d044d); color: #fff; }
+  .badge.out { background: #fff; color: var(--ink, #121014); border: 1px solid var(--ink, #121014); }
+
+  .icon-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; background: none; border: 0; position: relative; cursor: pointer; color: var(--ink, #121014); }
+  .card-heart { position: absolute; z-index: 2; top: 6px; right: 6px; background: rgba(255, 255, 255, 0.85); border-radius: 50%; backdrop-filter: blur(4px); }
+  .card-heart:hover { color: var(--brand, #55066b); }
+  .card-heart[aria-pressed="true"] svg { fill: var(--brand, #55066b); stroke: var(--brand, #55066b); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+  .btn-white { background: #fff; color: var(--ink, #121014); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .btn-white:hover { background: var(--brand, #55066b); color: #fff; }
+
+  .card-quick { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; opacity: 0; transition: opacity .25s, background .2s, color .2s; }
+  .card-media:hover .card-quick, .card-quick:focus-visible { opacity: 1; }
+  @media (hover: none) {
+    .card-quick { opacity: 1; left: auto; width: 36px; height: 36px; min-height: 36px; padding: 0; font-size: 0; line-height: 0; display: grid; place-items: center; }
+  }
+
+  .card-info { display: grid; gap: 4px; }
+  .card-info .name { font: 600 14px/1.35 var(--f-body, sans-serif); text-decoration: none; color: inherit; }
+  .card-info .name:hover { color: var(--brand, #55066b); }
+  .card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .price { font: 600 14px/1.2 var(--f-body, sans-serif); font-variant-numeric: tabular-nums; display: flex; gap: 6px; align-items: baseline; }
+  .was { font-size: 12px; font-weight: 400; text-decoration: line-through; }
+  .muted { color: var(--muted, #6e6873); }
+  .meta { font-size: 12px; color: var(--muted, #6e6873); font-weight: 500; }
+
+  .swatches { display: flex; gap: 6px; align-items: center; }
+  .swatch-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink, #121014); opacity: 0.6; display: inline-block; }
+
+  .stockline { font-size: 12px; font-weight: 600; }
+  .stockline.low { color: #a35f00; }
+  .stockline.out { color: #b3261e; }
 </style>

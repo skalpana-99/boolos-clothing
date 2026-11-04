@@ -1,0 +1,42 @@
+---
+interface Props {
+  tag?: (part: string) => string | undefined;
+}
+
+const { tag = () => undefined } = Astro.props;
+
+const phrases = [
+  'Made for the everyday',
+  'Designed to mix',
+  'Drop 01 is live',
+  'Delivered island-wide',
+];
+---
+<section class="marquee" aria-label="Made for the everyday. Designed to mix. Drop 01 is live. Delivered island-wide." data-sc-id={tag('marquee')}>
+  <div class="mq-track">
+    {[0, 1].map(() => (
+      <div class="mq-group" aria-hidden="true">
+        {phrases.map((text) => (
+          <>
+            <span>{text}</span>
+            <svg class="mq-star" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
+            </svg>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .marquee { overflow: hidden; padding-block: clamp(48px, 6vw, 88px) 0; user-select: none; }
+  .mq-track { display: flex; width: max-content; animation: mq 38s linear infinite; }
+  .marquee:hover .mq-track { animation-play-state: paused; }
+  .mq-group { display: flex; align-items: center; gap: clamp(24px, 3vw, 48px); padding-right: clamp(24px, 3vw, 48px); }
+  .mq-group span { font: 500 clamp(40px, 5.4vw, 80px)/1 var(--f-body, sans-serif); letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; color: var(--ink, #121014); }
+  .mq-star { width: clamp(30px, 3.6vw, 54px); height: clamp(30px, 3.6vw, 54px); flex: 0 0 auto; fill: none; stroke: var(--brand-strong, #3d044d); stroke-width: 3.2; stroke-linecap: round; }
+  @keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } }
+</style>
+

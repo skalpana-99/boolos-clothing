@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_shared_hotspots",
+  "info": {
+    "displayName": "Hotspot",
+    "icon": "pin",
+    "description": "Hotspot pin on outfit image"
+  },
+  "options": {},
+  "attributes": {
+    "pinNumber": {
+      "type": "integer",
+      "required": true
+    },
+    "xPercent": {
+      "type": "decimal",
+      "required": true
+    },
+    "yPercent": {
+      "type": "decimal",
+      "required": true
+    },
+    "productHandle": {
+      "type": "string",
+      "required": true
+    },
+    "label": {
+      "type": "string"
+    }
+  }
+}
+

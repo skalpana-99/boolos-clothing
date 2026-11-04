@@ -1,56 +1,50 @@
 ---
-/* Home: eleven sections in the demo's order. Copy from content/home.ts; products and prices from shop(). */
+/*
+ * Home: 100% Authentic Boolos Storefront.
+ * Sections in the approved prototype order:
+ * 1. HeroSlideshow (3 full-bleed slides, pause/play, high-contrast typography, dual CTAs)
+ * 2. TabbedProductRail ("The Edit": Just dropped, Selling fast, On sale)
+ * 3. MarqueeStrip (Infinite ticker)
+ * 4. SplitBanners (Women and Men editorial split cards)
+ * 5. CategoryGrid (Tops, T-shirts, Bottoms, Accessories)
+ * 6. ShopTheLook (Interactive outfit with pulsing hotspot pins, dynamic from Strapi CMS)
+ * 7. TrustStrip (Island-wide, Free delivery, Secure pay, 7-day exchange)
+ */
 import { ld, storeLd, websiteLd } from '../lib/schema.ts';
 import Shop from '../layouts/Shop.astro';
-import BannerPair from '../components/home/BannerPair.astro';
-import Banner from '../components/home/Banner.astro';
-import QuickLinks from '../components/home/QuickLinks.astro';
-import ProductRow from '../components/home/ProductRow.astro';
-import CategoryTiles from '../components/home/CategoryTiles.astro';
+import HeroSlideshow from '../components/home/HeroSlideshow.astro';
+import TabbedProductRail from '../components/home/TabbedProductRail.astro';
+import MarqueeStrip from '../components/home/MarqueeStrip.astro';
+import SplitBanners from '../components/home/SplitBanners.astro';
+import CategoryGrid from '../components/home/CategoryGrid.astro';
+import ShopTheLook from '../components/home/ShopTheLook.astro';
 import TrustStrip from '../components/home/TrustStrip.astro';
-import { home as H } from '../content/home.ts';
 import { shop } from '../lib/shop.ts';
+import { cms, type ShopTheLookBlock } from '../lib/cms.ts';
 import { tagger } from '../lib/dev-tags.ts';
-import type { Product } from '@surge/ports';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
-const byHandle = async (handles: string[]) =>
-  (await Promise.all(handles.map((h) => shop().getProduct(h)))).filter((p): p is Product => !!p);
 
-const [deals, dealProducts, highest, featured] = await Promise.all([
-  shop().getDeals(),
-  byHandle(H.dealsRow.handles),
-  shop().browse({ collection: 'sale', sort: 'discount', limit: H.highestRow.limit }),
-  byHandle(H.featuredRow.handles),
+const [allProducts, homePage] = await Promise.all([
+  shop().browse({ limit: 20 }),
+  cms.page('home').catch(() => null),
 ]);
-// Category tiles show the photo of the biggest saving in each category.
-const tiles = await Promise.all(H.categoryTiles.tiles.map(async (t) => {
-  const category = new URL(t.href, 'http://x').searchParams.get('category');
-  const top = category ? (await shop().browse({ collection: 'sale', productType: [category], sort: 'discount', limit: 1 })).products[0] : undefined;
-  const img = top?.images[0];
-  return img ? { ...t, image: { url: img.url, alt: '' } } : t;
-}));
+
+const lookBlock = homePage?.blocks?.find(
+  (b) => b.__component === 'blocks.shop-the-look'
+) as ShopTheLookBlock | undefined;
+
+const title = 'BOOloS · Everyday Clothing & Active Lifestyle | Drop 01';
+const description = 'Our everyday oversized tees, stretch rib camis and relaxed wide-leg pants. Delivered island-wide in Sri Lanka.';
 ---
-<Shop title={H.title} description={H.description}>
-  <h1 class="sr-only">{H.heading}</h1>
+<Shop title={title} description={description}>
   <script type="application/ld+json" set:html={ld([storeLd(), websiteLd()])} />
-  <BannerPair first label={H.heroPair.label} banners={H.heroPair.banners} name="banner-pair-1" tag={tag} />
-  <QuickLinks label={H.quickLinks.label} items={H.quickLinks.items} tag={tag} />
-  <ProductRow id={H.dealsRow.id} heading={H.dealsRow.heading} viewAll={H.dealsRow.viewAll} products={dealProducts} deals={deals} name="product-row-innerwear-deals" tag={tag} />
-  <BannerPair label={H.innerwearPair.label} banners={H.innerwearPair.banners} stackOnMobile name="banner-pair-2" tag={tag} />
-  <ProductRow id={H.highestRow.id} heading={H.highestRow.heading} viewAll={H.highestRow.viewAll} products={highest.products} deals={deals} name="product-row-highest-discounts" tag={tag} />
-  <section class="page-container solo" aria-label={H.topsBanner.label} data-sc-id={tag('banner-1')}>
-    <Banner banner={H.topsBanner.banner} wide tag={tag('banner-1__banner-1')} />
-  </section>
-  <CategoryTiles id={H.categoryTiles.id} heading={H.categoryTiles.heading} viewAll={H.categoryTiles.viewAll} tiles={tiles} tag={tag} />
-  <section class="page-container solo" aria-label={H.collectionBanner.label} data-sc-id={tag('collection-banner')}>
-    <Banner banner={H.collectionBanner.banner} wide tag={tag('collection-banner__banner-1')} />
-  </section>
-  <ProductRow id={H.featuredRow.id} heading={H.featuredRow.heading} viewAll={H.featuredRow.viewAll} products={featured} deals={deals} name="product-row-featured-on-sale" tag={tag} />
-  <BannerPair label={H.morePair.label} banners={H.morePair.banners} stackOnMobile name="banner-pair-3" tag={tag} />
-  <TrustStrip label={H.trust.label} items={H.trust.items} tag={tag} />
+
+  <HeroSlideshow tag={tag} />
+  <TabbedProductRail products={allProducts.products} tag={tag} />
+  <MarqueeStrip tag={tag} />
+  <SplitBanners tag={tag} />
+  <CategoryGrid tag={tag} />
+  <ShopTheLook block={lookBlock} tag={tag} />
+  <TrustStrip tag={tag} />
 </Shop>
-<style>
-  .solo { padding-top: 3rem; }
-  @media (min-width: 768px) { .solo { padding-top: 4rem; } }
-</style>

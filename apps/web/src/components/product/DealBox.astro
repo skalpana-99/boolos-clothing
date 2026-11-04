@@ -7,7 +7,7 @@ const pack = deal.kind === 'pack';
 const headline = pack ? `Change Pack · ${deal.title}` : deal.headline;
 const body = pack ? `${deal.title}: the saving on singles is already in the pack price.` : `${deal.description} Applied automatically in your cart.`;
 ---
-<a class="deal" href={`/pages/innerwear-deals#${deal.id}`} data-sc-id={tag('deal-box')}>
+<a class="deal" href="/collections/sale" data-sc-id={tag('deal-box')}>
   <span class="badge label">Deal</span>
   <span class="text">
     <span class="headline">{headline}</span>

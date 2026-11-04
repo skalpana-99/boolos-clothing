@@ -6,7 +6,7 @@ import { shop } from '../lib/shop.ts';
  * The sitemap: home, collections, every product (from the ERP side), info pages and policies.
  * Built on request so new products show up without a rebuild.
  */
-const PAGES = ['/pages/innerwear-deals', '/pages/size-guide', '/pages/faq', '/pages/about', '/pages/contact', '/pages/track-order'];
+const PAGES = ['/wishlist', '/pages/faq', '/pages/about', '/pages/contact', '/pages/track-order'];
 const POLICIES = ['shipping-policy', 'refund-policy', 'privacy-policy', 'terms-of-service'];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 

@@ -29,7 +29,8 @@
         "blocks.rich-text",
         "blocks.product-grid",
         "blocks.cta-band",
-        "blocks.faq"
+        "blocks.faq",
+        "blocks.shop-the-look"
       ]
     },
     "seo": {

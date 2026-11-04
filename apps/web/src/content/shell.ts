@@ -42,12 +42,12 @@ export const mainNav = {
 
 export const mobileUtilities: Link[] = [
   { label: 'Account', href: '/account' },
+  { label: 'Wishlist', href: '/wishlist' },
   { label: 'Track order', href: '/pages/track-order' },
-  { label: 'Size guide', href: '/pages/size-guide' },
   { label: 'WhatsApp', href: whatsapp.link(), external: true },
 ];
 
-export const search = { placeholder: 'Search tees, tops, pants, accessories…', label: 'Search products' };
+export const search = { placeholder: 'Search tees, tops, pants, accessories...', label: 'Search products' };
 
 export const footer = {
   serviceLinks: [

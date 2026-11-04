@@ -29,10 +29,7 @@ const current = items.find((i) => i.value === selected);
   {kind === 'colour' ? (
     <legend class="legend"><strong>{name}</strong> · <span class="muted" data-selected-name>{selected}{current?.soldOut ? ' (sold out)' : ''}</span></legend>
   ) : kind === 'size' ? (
-    <legend class="legend legend--row">
-      <strong>{name}</strong>
-      <a class="size-link" href="/pages/size-guide" data-size-guide-open data-sc-id={tag('size-guide-link')}>Size guide</a>
-    </legend>
+    <legend class="legend"><strong>{name}</strong></legend>
   ) : (
     <legend class="legend"><strong>{name}</strong></legend>
   )}

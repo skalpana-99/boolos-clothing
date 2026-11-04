@@ -37,7 +37,7 @@ export const faq = {
     {
       heading: 'Sizing & Exchanges',
       items: [
-        { q: 'How do sizes run?', a: 'The Loyalty T and Boyfriend Pants have an oversized, relaxed fit. The camis and tanks have a fitted, true-to-size cut. Check our [size guide](/pages/size-guide) or WhatsApp us for advice.' },
+        { q: 'How do sizes run?', a: 'The Loyalty T and Boyfriend Pants have an oversized, relaxed fit. The camis and tanks have a fitted, true-to-size cut. Check the fit notes on each product page or WhatsApp us for advice.' },
         { q: 'Can I exchange an item?', a: 'Yes. We offer 7-day exchanges on unworn clothing with original tags attached. Fitness accessories cannot be exchanged once opened.' },
       ],
     },

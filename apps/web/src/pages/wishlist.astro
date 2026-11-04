@@ -1,0 +1,89 @@
+---
+import Shop from '../layouts/Shop.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { shop } from '../lib/shop.ts';
+import { tagger } from '../lib/dev-tags.ts';
+
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const { products } = await shop().browse({ limit: 50 });
+---
+<Shop title="Wishlist · BOOloS" description="Saved pieces you are keeping an eye on.">
+  <div class="wrap wishlist-page" data-sc-id={tag('wishlist-page')}>
+    <div class="shead">
+      <div>
+        <span class="eyebrow">Saved items</span>
+        <h1>Wishlist <sup class="count" id="wishlist-total">(0)</sup></h1>
+      </div>
+      <a class="link" href="/collections/all" data-sc-id={tag('wishlist__continue')}>Continue shopping</a>
+    </div>
+
+    <div class="grid" id="wishlist-grid" data-sc-id={tag('wishlist__grid')}>
+      {products.map((p, i) => (
+        <div class="wishlist-item" data-wish-item={p.handle} hidden>
+          <ProductCard product={p} tag={tag(`wishlist__card-${i + 1}`)} />
+        </div>
+      ))}
+    </div>
+
+    <div class="empty-state" id="wishlist-empty" data-sc-id={tag('wishlist__empty')} hidden>
+      <div class="empty-card">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon">
+          <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" />
+        </svg>
+        <h2>Your wishlist is empty</h2>
+        <p class="muted">Tap the heart on any piece in the store to save it here for later.</p>
+        <a class="btn btn-brand" href="/collections/all" data-sc-id={tag('wishlist__empty-cta')}>Explore Drop 01</a>
+      </div>
+    </div>
+  </div>
+</Shop>
+
+<style>
+  .wrap { max-width: 1440px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 40px); }
+  .shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .eyebrow { display: block; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand, #55066b); margin-bottom: 6px; }
+  h1 { font: 700 clamp(36px, 5vw, 56px)/.95 var(--f-display, sans-serif); text-transform: uppercase; margin: 0; }
+  .count { font-size: 0.5em; vertical-align: super; font-weight: 500; font-family: var(--f-body, sans-serif); }
+  .link { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 3px; color: var(--ink, #121014); }
+  .link:hover { color: var(--brand, #55066b); }
+
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 16px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; } }
+
+  .empty-state { padding: 80px 20px; text-align: center; display: grid; place-items: center; }
+  .empty-card { max-width: 420px; display: grid; gap: 16px; justify-items: center; }
+  .empty-icon { color: var(--brand, #55066b); opacity: 0.6; }
+  .empty-card h2 { font: 700 28px/1.1 var(--f-display, sans-serif); text-transform: uppercase; margin: 0; }
+  .muted { color: var(--muted, #6e6873); font-size: 14px; margin: 0; line-height: 1.5; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border: 1px solid transparent; border-radius: 999px; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+  .btn-brand { background: var(--brand-strong, #3d044d); color: #fff; }
+  .btn-brand:hover { background: var(--brand, #55066b); }
+</style>
+
+<script>
+  function renderWishlist() {
+    try {
+      const wish: string[] = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
+      const items = document.querySelectorAll<HTMLElement>('[data-wish-item]');
+      const emptyState = document.getElementById('wishlist-empty');
+      const totalEl = document.getElementById('wishlist-total');
+
+      let visibleCount = 0;
+      items.forEach((it) => {
+        const handle = it.dataset.wishItem;
+        const match = handle && wish.includes(handle);
+        it.hidden = !match;
+        if (match) visibleCount++;
+      });
+
+      if (totalEl) totalEl.textContent = `(${visibleCount})`;
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+    } catch {}
+  }
+
+  document.addEventListener('DOMContentLoaded', renderWishlist);
+  window.addEventListener('storage', renderWishlist);
+  renderWishlist();
+</script>
