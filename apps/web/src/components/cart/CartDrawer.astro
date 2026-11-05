@@ -157,7 +157,7 @@ const back = Astro.url.pathname;
   .cart-drawer.is-open { pointer-events: auto; }
   .scrim { position: absolute; inset: 0; background: rgba(18,16,20,.5); opacity: 0; transition: opacity .25s ease; }
   .is-open .scrim { opacity: 1; }
-  .panel { position: absolute; inset-block: 0; right: 0; display: flex; width: min(440px, 100%); flex-direction: column; background: var(--bg, #ffffff); outline: none; transform: translateX(100%); transition: transform .3s ease; padding-top: env(safe-area-inset-top, 0px); }
+  .panel { position: absolute; inset-block: 0; right: 0; display: flex; width: min(440px, 100%); flex-direction: column; background: var(--bg, #ffffff); outline: none; transform: translateX(100%); transition: transform .3s ease; border-top-left-radius: 16px; border-bottom-left-radius: 16px; overflow: hidden; box-shadow: -8px 0 32px rgba(18, 16, 20, 0.15); padding-top: env(safe-area-inset-top, 0px); }
   .is-open .panel { transform: none; }
   .content { display: flex; min-height: 0; flex: 1; flex-direction: column; }
   .content > :global(*) { flex: 1; min-height: 0; }
