@@ -9,13 +9,16 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `header` | every page | header |
 | `header__menu-button` | /account | Open menu |
 | `header__logo` | every page | Boolos home |
-| `header__nav-sale` | /account | a |
-| `header__deals-menu` | /account | div |
-| `header__search` | /account | form |
-| `header__account` | /account | a |
+| `header__nav-shop` | /account | a |
+| `header__nav-women` | /account | a |
+| `header__nav-men` | /account | a |
+| `header__nav-accessories` | /account | a |
+| `header__nav-offers` | /account | a |
+| `header__nav-about` | /account | a |
+| `header__search` | /account | Search |
+| `header__account` | /account | Account |
 | `header__wishlist` | /account | Wishlist |
 | `header__cart` | every page | Cart, 1 item |
-| `header__search-mobile` | /account | form |
 | `mobile-menu` | /account | Menu |
 | `main` | every page | main |
 | `page-header` | /account | header |
@@ -48,12 +51,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__view-cart` | /account | a |
 | `skip-link` | /checkout | a |
 | `header__menu-button` | /checkout | Open menu |
-| `header__nav-sale` | /checkout | a |
-| `header__deals-menu` | /checkout | div |
-| `header__search` | /checkout | form |
-| `header__account` | /checkout | a |
+| `header__nav-shop` | /checkout | a |
+| `header__nav-women` | /checkout | a |
+| `header__nav-men` | /checkout | a |
+| `header__nav-accessories` | /checkout | a |
+| `header__nav-offers` | /checkout | a |
+| `header__nav-about` | /checkout | a |
+| `header__search` | /checkout | Search |
+| `header__account` | /checkout | Account |
 | `header__wishlist` | /checkout | Wishlist |
-| `header__search-mobile` | /checkout | form |
 | `mobile-menu` | /checkout | Menu |
 | `checkout-verify` | /checkout | section |
 | `verify-email` | /checkout | section |
@@ -76,12 +82,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__view-cart` | /checkout | a |
 | `skip-link` | / | a |
 | `header__menu-button` | / | Open menu |
-| `header__nav-sale` | / | a |
-| `header__deals-menu` | / | div |
-| `header__search` | / | form |
-| `header__account` | / | a |
+| `header__nav-shop` | / | a |
+| `header__nav-women` | / | a |
+| `header__nav-men` | / | a |
+| `header__nav-accessories` | / | a |
+| `header__nav-offers` | / | a |
+| `header__nav-about` | / | a |
+| `header__search` | / | Search |
+| `header__account` | / | Account |
 | `header__wishlist` | / | Wishlist |
-| `header__search-mobile` | / | form |
 | `mobile-menu` | / | Menu |
 | `hero` | / | Featured |
 | `hero__slide-1` | / | 1 of 3 |
@@ -151,12 +160,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | / | a |
 | `skip-link` | /collections/tops | a |
 | `header__menu-button` | /collections/tops | Open menu |
-| `header__nav-sale` | /collections/tops | a |
-| `header__deals-menu` | /collections/tops | div |
-| `header__search` | /collections/tops | form |
-| `header__account` | /collections/tops | a |
+| `header__nav-shop` | /collections/tops | a |
+| `header__nav-women` | /collections/tops | a |
+| `header__nav-men` | /collections/tops | a |
+| `header__nav-accessories` | /collections/tops | a |
+| `header__nav-offers` | /collections/tops | a |
+| `header__nav-about` | /collections/tops | a |
+| `header__search` | /collections/tops | Search |
+| `header__account` | /collections/tops | Account |
 | `header__wishlist` | /collections/tops | Wishlist |
-| `header__search-mobile` | /collections/tops | form |
 | `mobile-menu` | /collections/tops | Menu |
 | `listing-header` | /collections/tops | div |
 | `toolbar` | /collections/tops | div |
@@ -186,12 +198,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /collections/tops | a |
 | `skip-link` | /collections/sale | a |
 | `header__menu-button` | /collections/sale | Open menu |
-| `header__nav-sale` | /collections/sale | a |
-| `header__deals-menu` | /collections/sale | div |
-| `header__search` | /collections/sale | form |
-| `header__account` | /collections/sale | a |
+| `header__nav-shop` | /collections/sale | a |
+| `header__nav-women` | /collections/sale | a |
+| `header__nav-men` | /collections/sale | a |
+| `header__nav-accessories` | /collections/sale | a |
+| `header__nav-offers` | /collections/sale | a |
+| `header__nav-about` | /collections/sale | a |
+| `header__search` | /collections/sale | Search |
+| `header__account` | /collections/sale | Account |
 | `header__wishlist` | /collections/sale | Wishlist |
-| `header__search-mobile` | /collections/sale | form |
 | `mobile-menu` | /collections/sale | Menu |
 | `sale-intro` | /collections/sale | About the sale |
 | `listing-header` | /collections/sale | div |
@@ -232,12 +247,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /collections/sale | a |
 | `skip-link` | /search | a |
 | `header__menu-button` | /search | Open menu |
-| `header__nav-sale` | /search | a |
-| `header__deals-menu` | /search | div |
-| `header__search` | /search | form |
-| `header__account` | /search | a |
+| `header__nav-shop` | /search | a |
+| `header__nav-women` | /search | a |
+| `header__nav-men` | /search | a |
+| `header__nav-accessories` | /search | a |
+| `header__nav-offers` | /search | a |
+| `header__nav-about` | /search | a |
+| `header__search` | /search | Search |
+| `header__account` | /search | Account |
 | `header__wishlist` | /search | Wishlist |
-| `header__search-mobile` | /search | form |
 | `mobile-menu` | /search | Menu |
 | `listing-header` | /search | div |
 | `toolbar` | /search | div |
@@ -274,12 +292,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /search | a |
 | `skip-link` | /products/loyalty-t | a |
 | `header__menu-button` | /products/loyalty-t | Open menu |
-| `header__nav-sale` | /products/loyalty-t | a |
-| `header__deals-menu` | /products/loyalty-t | div |
-| `header__search` | /products/loyalty-t | form |
-| `header__account` | /products/loyalty-t | a |
+| `header__nav-shop` | /products/loyalty-t | a |
+| `header__nav-women` | /products/loyalty-t | a |
+| `header__nav-men` | /products/loyalty-t | a |
+| `header__nav-accessories` | /products/loyalty-t | a |
+| `header__nav-offers` | /products/loyalty-t | a |
+| `header__nav-about` | /products/loyalty-t | a |
+| `header__search` | /products/loyalty-t | Search |
+| `header__account` | /products/loyalty-t | Account |
 | `header__wishlist` | /products/loyalty-t | Wishlist |
-| `header__search-mobile` | /products/loyalty-t | form |
 | `mobile-menu` | /products/loyalty-t | Menu |
 | `product-gallery` | /products/loyalty-t | Product images |
 | `product-gallery__image-1` | /products/loyalty-t | figure |
@@ -330,12 +351,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /products/loyalty-t | a |
 | `skip-link` | /wishlist | a |
 | `header__menu-button` | /wishlist | Open menu |
-| `header__nav-sale` | /wishlist | a |
-| `header__deals-menu` | /wishlist | div |
-| `header__search` | /wishlist | form |
-| `header__account` | /wishlist | a |
+| `header__nav-shop` | /wishlist | a |
+| `header__nav-women` | /wishlist | a |
+| `header__nav-men` | /wishlist | a |
+| `header__nav-accessories` | /wishlist | a |
+| `header__nav-offers` | /wishlist | a |
+| `header__nav-about` | /wishlist | a |
+| `header__search` | /wishlist | Search |
+| `header__account` | /wishlist | Account |
 | `header__wishlist` | /wishlist | Wishlist |
-| `header__search-mobile` | /wishlist | form |
 | `mobile-menu` | /wishlist | Menu |
 | `wishlist-page` | /wishlist | div |
 | `wishlist__continue` | /wishlist | a |
@@ -368,12 +392,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /wishlist | a |
 | `skip-link` | /pages/faq | a |
 | `header__menu-button` | /pages/faq | Open menu |
-| `header__nav-sale` | /pages/faq | a |
-| `header__deals-menu` | /pages/faq | div |
-| `header__search` | /pages/faq | form |
-| `header__account` | /pages/faq | a |
+| `header__nav-shop` | /pages/faq | a |
+| `header__nav-women` | /pages/faq | a |
+| `header__nav-men` | /pages/faq | a |
+| `header__nav-accessories` | /pages/faq | a |
+| `header__nav-offers` | /pages/faq | a |
+| `header__nav-about` | /pages/faq | a |
+| `header__search` | /pages/faq | Search |
+| `header__account` | /pages/faq | Account |
 | `header__wishlist` | /pages/faq | Wishlist |
-| `header__search-mobile` | /pages/faq | form |
 | `mobile-menu` | /pages/faq | Menu |
 | `page-header` | /pages/faq | header |
 | `faq__group-1` | /pages/faq | section |
@@ -413,12 +440,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /pages/faq | a |
 | `skip-link` | /pages/contact | a |
 | `header__menu-button` | /pages/contact | Open menu |
-| `header__nav-sale` | /pages/contact | a |
-| `header__deals-menu` | /pages/contact | div |
-| `header__search` | /pages/contact | form |
-| `header__account` | /pages/contact | a |
+| `header__nav-shop` | /pages/contact | a |
+| `header__nav-women` | /pages/contact | a |
+| `header__nav-men` | /pages/contact | a |
+| `header__nav-accessories` | /pages/contact | a |
+| `header__nav-offers` | /pages/contact | a |
+| `header__nav-about` | /pages/contact | a |
+| `header__search` | /pages/contact | Search |
+| `header__account` | /pages/contact | Account |
 | `header__wishlist` | /pages/contact | Wishlist |
-| `header__search-mobile` | /pages/contact | form |
 | `mobile-menu` | /pages/contact | Menu |
 | `page-header` | /pages/contact | header |
 | `contact__cards` | /pages/contact | section |
@@ -448,12 +478,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /pages/contact | a |
 | `skip-link` | /pages/track-order | a |
 | `header__menu-button` | /pages/track-order | Open menu |
-| `header__nav-sale` | /pages/track-order | a |
-| `header__deals-menu` | /pages/track-order | div |
-| `header__search` | /pages/track-order | form |
-| `header__account` | /pages/track-order | a |
+| `header__nav-shop` | /pages/track-order | a |
+| `header__nav-women` | /pages/track-order | a |
+| `header__nav-men` | /pages/track-order | a |
+| `header__nav-accessories` | /pages/track-order | a |
+| `header__nav-offers` | /pages/track-order | a |
+| `header__nav-about` | /pages/track-order | a |
+| `header__search` | /pages/track-order | Search |
+| `header__account` | /pages/track-order | Account |
 | `header__wishlist` | /pages/track-order | Wishlist |
-| `header__search-mobile` | /pages/track-order | form |
 | `mobile-menu` | /pages/track-order | Menu |
 | `page-header` | /pages/track-order | header |
 | `track-order` | /pages/track-order | section |
@@ -474,12 +507,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /pages/track-order | a |
 | `skip-link` | /policies/refund-policy | a |
 | `header__menu-button` | /policies/refund-policy | Open menu |
-| `header__nav-sale` | /policies/refund-policy | a |
-| `header__deals-menu` | /policies/refund-policy | div |
-| `header__search` | /policies/refund-policy | form |
-| `header__account` | /policies/refund-policy | a |
+| `header__nav-shop` | /policies/refund-policy | a |
+| `header__nav-women` | /policies/refund-policy | a |
+| `header__nav-men` | /policies/refund-policy | a |
+| `header__nav-accessories` | /policies/refund-policy | a |
+| `header__nav-offers` | /policies/refund-policy | a |
+| `header__nav-about` | /policies/refund-policy | a |
+| `header__search` | /policies/refund-policy | Search |
+| `header__account` | /policies/refund-policy | Account |
 | `header__wishlist` | /policies/refund-policy | Wishlist |
-| `header__search-mobile` | /policies/refund-policy | form |
 | `mobile-menu` | /policies/refund-policy | Menu |
 | `page-header` | /policies/refund-policy | header |
 | `policy__draft-note` | /policies/refund-policy | div |
@@ -499,12 +535,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /policies/refund-policy | a |
 | `skip-link` | /cart | a |
 | `header__menu-button` | /cart | Open menu |
-| `header__nav-sale` | /cart | a |
-| `header__deals-menu` | /cart | div |
-| `header__search` | /cart | form |
-| `header__account` | /cart | a |
+| `header__nav-shop` | /cart | a |
+| `header__nav-women` | /cart | a |
+| `header__nav-men` | /cart | a |
+| `header__nav-accessories` | /cart | a |
+| `header__nav-offers` | /cart | a |
+| `header__nav-about` | /cart | a |
+| `header__search` | /cart | Search |
+| `header__account` | /cart | Account |
 | `header__wishlist` | /cart | Wishlist |
-| `header__search-mobile` | /cart | form |
 | `mobile-menu` | /cart | Menu |
 | `cart-page` | /cart | section |
 | `cart-page__empty` | /cart | div |
@@ -529,12 +568,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /checkout | a |
 | `skip-link` | /account/login | a |
 | `header__menu-button` | /account/login | Open menu |
-| `header__nav-sale` | /account/login | a |
-| `header__deals-menu` | /account/login | div |
-| `header__search` | /account/login | form |
-| `header__account` | /account/login | a |
+| `header__nav-shop` | /account/login | a |
+| `header__nav-women` | /account/login | a |
+| `header__nav-men` | /account/login | a |
+| `header__nav-accessories` | /account/login | a |
+| `header__nav-offers` | /account/login | a |
+| `header__nav-about` | /account/login | a |
+| `header__search` | /account/login | Search |
+| `header__account` | /account/login | Account |
 | `header__wishlist` | /account/login | Wishlist |
-| `header__search-mobile` | /account/login | form |
 | `mobile-menu` | /account/login | Menu |
 | `account-header` | /account/login | header |
 | `account-tabs` | /account/login | Account |
@@ -558,12 +600,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /account/login | a |
 | `skip-link` | /account/register | a |
 | `header__menu-button` | /account/register | Open menu |
-| `header__nav-sale` | /account/register | a |
-| `header__deals-menu` | /account/register | div |
-| `header__search` | /account/register | form |
-| `header__account` | /account/register | a |
+| `header__nav-shop` | /account/register | a |
+| `header__nav-women` | /account/register | a |
+| `header__nav-men` | /account/register | a |
+| `header__nav-accessories` | /account/register | a |
+| `header__nav-offers` | /account/register | a |
+| `header__nav-about` | /account/register | a |
+| `header__search` | /account/register | Search |
+| `header__account` | /account/register | Account |
 | `header__wishlist` | /account/register | Wishlist |
-| `header__search-mobile` | /account/register | form |
 | `mobile-menu` | /account/register | Menu |
 | `account-header` | /account/register | header |
 | `account-tabs` | /account/register | Account |
@@ -591,12 +636,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /account/register | a |
 | `skip-link` | /account/reset | a |
 | `header__menu-button` | /account/reset | Open menu |
-| `header__nav-sale` | /account/reset | a |
-| `header__deals-menu` | /account/reset | div |
-| `header__search` | /account/reset | form |
-| `header__account` | /account/reset | a |
+| `header__nav-shop` | /account/reset | a |
+| `header__nav-women` | /account/reset | a |
+| `header__nav-men` | /account/reset | a |
+| `header__nav-accessories` | /account/reset | a |
+| `header__nav-offers` | /account/reset | a |
+| `header__nav-about` | /account/reset | a |
+| `header__search` | /account/reset | Search |
+| `header__account` | /account/reset | Account |
 | `header__wishlist` | /account/reset | Wishlist |
-| `header__search-mobile` | /account/reset | form |
 | `mobile-menu` | /account/reset | Menu |
 | `page-header` | /account/reset | header |
 | `reset` | /account/reset | section |
@@ -617,12 +665,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /account/reset | a |
 | `skip-link` | /account/verify | a |
 | `header__menu-button` | /account/verify | Open menu |
-| `header__nav-sale` | /account/verify | a |
-| `header__deals-menu` | /account/verify | div |
-| `header__search` | /account/verify | form |
-| `header__account` | /account/verify | a |
+| `header__nav-shop` | /account/verify | a |
+| `header__nav-women` | /account/verify | a |
+| `header__nav-men` | /account/verify | a |
+| `header__nav-accessories` | /account/verify | a |
+| `header__nav-offers` | /account/verify | a |
+| `header__nav-about` | /account/verify | a |
+| `header__search` | /account/verify | Search |
+| `header__account` | /account/verify | Account |
 | `header__wishlist` | /account/verify | Wishlist |
-| `header__search-mobile` | /account/verify | form |
 | `mobile-menu` | /account/verify | Menu |
 | `page-header` | /account/verify | header |
 | `verify` | /account/verify | section |
@@ -641,12 +692,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /account/verify | a |
 | `skip-link` | /account/setup | a |
 | `header__menu-button` | /account/setup | Open menu |
-| `header__nav-sale` | /account/setup | a |
-| `header__deals-menu` | /account/setup | div |
-| `header__search` | /account/setup | form |
-| `header__account` | /account/setup | a |
+| `header__nav-shop` | /account/setup | a |
+| `header__nav-women` | /account/setup | a |
+| `header__nav-men` | /account/setup | a |
+| `header__nav-accessories` | /account/setup | a |
+| `header__nav-offers` | /account/setup | a |
+| `header__nav-about` | /account/setup | a |
+| `header__search` | /account/setup | Search |
+| `header__account` | /account/setup | Account |
 | `header__wishlist` | /account/setup | Wishlist |
-| `header__search-mobile` | /account/setup | form |
 | `mobile-menu` | /account/setup | Menu |
 | `page-header` | /account/setup | header |
 | `setup` | /account/setup | section |
@@ -667,12 +721,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /account/setup | a |
 | `skip-link` | /does-not-exist | a |
 | `header__menu-button` | /does-not-exist | Open menu |
-| `header__nav-sale` | /does-not-exist | a |
-| `header__deals-menu` | /does-not-exist | div |
-| `header__search` | /does-not-exist | form |
-| `header__account` | /does-not-exist | a |
+| `header__nav-shop` | /does-not-exist | a |
+| `header__nav-women` | /does-not-exist | a |
+| `header__nav-men` | /does-not-exist | a |
+| `header__nav-accessories` | /does-not-exist | a |
+| `header__nav-offers` | /does-not-exist | a |
+| `header__nav-about` | /does-not-exist | a |
+| `header__search` | /does-not-exist | Search |
+| `header__account` | /does-not-exist | Account |
 | `header__wishlist` | /does-not-exist | Wishlist |
-| `header__search-mobile` | /does-not-exist | form |
 | `mobile-menu` | /does-not-exist | Menu |
 | `not-found` | /does-not-exist | section |
 | `not-found__search` | /does-not-exist | form |
@@ -692,12 +749,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__empty-2` | /does-not-exist | a |
 | `skip-link` | /account/profile | a |
 | `header__menu-button` | /account/profile | Open menu |
-| `header__nav-sale` | /account/profile | a |
-| `header__deals-menu` | /account/profile | div |
-| `header__search` | /account/profile | form |
-| `header__account` | /account/profile | a |
+| `header__nav-shop` | /account/profile | a |
+| `header__nav-women` | /account/profile | a |
+| `header__nav-men` | /account/profile | a |
+| `header__nav-accessories` | /account/profile | a |
+| `header__nav-offers` | /account/profile | a |
+| `header__nav-about` | /account/profile | a |
+| `header__search` | /account/profile | Search |
+| `header__account` | /account/profile | Account |
 | `header__wishlist` | /account/profile | Wishlist |
-| `header__search-mobile` | /account/profile | form |
 | `mobile-menu` | /account/profile | Menu |
 | `page-header` | /account/profile | header |
 | `profile-back` | /account/profile | a |
@@ -729,12 +789,15 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-drawer__view-cart` | /account/profile | a |
 | `skip-link` | /account/addresses | a |
 | `header__menu-button` | /account/addresses | Open menu |
-| `header__nav-sale` | /account/addresses | a |
-| `header__deals-menu` | /account/addresses | div |
-| `header__search` | /account/addresses | form |
-| `header__account` | /account/addresses | a |
+| `header__nav-shop` | /account/addresses | a |
+| `header__nav-women` | /account/addresses | a |
+| `header__nav-men` | /account/addresses | a |
+| `header__nav-accessories` | /account/addresses | a |
+| `header__nav-offers` | /account/addresses | a |
+| `header__nav-about` | /account/addresses | a |
+| `header__search` | /account/addresses | Search |
+| `header__account` | /account/addresses | Account |
 | `header__wishlist` | /account/addresses | Wishlist |
-| `header__search-mobile` | /account/addresses | form |
 | `mobile-menu` | /account/addresses | Menu |
 | `page-header` | /account/addresses | header |
 | `addresses-back` | /account/addresses | a |

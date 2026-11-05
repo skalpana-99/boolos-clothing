@@ -1,104 +1,217 @@
 ---
-/*
- * Sticky header: menu button (phones), logo, main menu, search, account and cart.
- * Below 1024px the search moves to its own row; below 768px the menu lives in the left drawer.
- */
-import Icon from './Icon.astro';
-import Logo from './Logo.astro';
-import { mainNav, mobileUtilities, search } from '../content/shell.ts';
-
-interface Props { cartCount: number; tag?: (part: string) => string | undefined }
+interface Props {
+  cartCount: number;
+  tag?: (part: string) => string | undefined;
+}
 const { cartCount, tag = () => undefined } = Astro.props;
-const q = Astro.url.pathname === '/search' ? Astro.url.searchParams.get('q') ?? '' : '';
-const searchForm = (id: string) => ({ id, q });
 ---
 <a class="skip-link" href="#main" data-sc-id={tag('skip-link')}>Skip to content</a>
-<header class="site-header" data-sc-id={tag('header')}>
-  <div class="page-container bar">
-    <button class="icon-button menu-button" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" data-menu-open data-sc-id={tag('header__menu-button')}>
-      <Icon name="menu" size={22} />
-    </button>
-    <a class="brand" href="/" aria-label="Boolos home" data-sc-id={tag('header__logo')}><Logo /></a>
 
-    <nav class="main-nav" aria-label="Main">
-      <a class="nav-link" href={mainNav.sale.href} data-sc-id={tag('header__nav-sale')}>
-        {mainNav.sale.label} <span class="nav-badge">{mainNav.sale.badge}</span>
-      </a>
-      <div class="dropdown" data-dropdown data-sc-id={tag('header__deals-menu')}>
-        <button class="nav-link" type="button" aria-haspopup="true" aria-expanded="false" data-dropdown-button>
-          {mainNav.deals.label} <Icon name="chevron-down" size={14} class="chevron" />
-        </button>
-        <div class="dropdown-panel" data-dropdown-panel>
-          <ul>
-            {mainNav.deals.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-          </ul>
-        </div>
-      </div>
+<header class="site-header" data-sc-id={tag('header')}>
+  <div class="wrap hbar">
+    <div class="hleft">
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" data-menu-open data-sc-id={tag('header__menu-button')}>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M3 7h18M3 12h18M3 17h18" stroke-linecap="round" />
+        </svg>
+      </button>
+      <a href="/" class="logo hide-sm" aria-label="Boolos home" data-sc-id={tag('header__logo')}>BOOloS</a>
+    </div>
+
+    <a href="/" class="logo hleft-m" aria-label="Boolos home">BOOloS</a>
+
+    <nav class="nav" aria-label="Main">
+      <a href="/collections/all" data-sc-id={tag('header__nav-shop')}>Shop</a>
+      <a href="/collections/women" data-sc-id={tag('header__nav-women')}>Women</a>
+      <a href="/collections/men" data-sc-id={tag('header__nav-men')}>Men</a>
+      <a href="/collections/accessories" data-sc-id={tag('header__nav-accessories')}>Accessories</a>
+      <a href="/collections/sale" data-sc-id={tag('header__nav-offers')}>Offers</a>
+      <a href="/pages/about" data-sc-id={tag('header__nav-about')}>About</a>
     </nav>
 
-    {[searchForm('search-desktop')].map((s) => (
-      <form class="search search--desktop" action="/search" method="get" role="search" data-sc-id={tag('header__search')}>
-        <Icon name="search" size={16} class="search-icon" />
-        <label class="sr-only" for={s.id}>{search.label}</label>
-        <input id={s.id} name="q" type="search" value={s.q} placeholder={search.placeholder} autocomplete="off" />
-      </form>
-    ))}
-
-    <div class="actions">
-      <a class="label action-link account-link" href="/account" data-sc-id={tag('header__account')}>Account</a>
-      <a class="label action-link wishlist-link" href="/wishlist" aria-label="Wishlist" data-sc-id={tag('header__wishlist')}>
-        Wishlist (<span class="tabular" data-wishlist-count>0</span>)
+    <div class="hright">
+      <a href="/search" class="icon-btn" aria-label="Search" data-sc-id={tag('header__search')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.2-4.2" stroke-linecap="round" />
+        </svg>
       </a>
-      <a class="label action-link" href="/cart" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-cart-open data-sc-id={tag('header__cart')}>
-        Cart (<span class:list={['tabular', { 'text-steel': cartCount > 0 }]} data-cart-count>{cartCount}</span>)
+      <a href="/account" class="icon-btn hide-sm" aria-label="Account" data-sc-id={tag('header__account')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round" />
+        </svg>
+      </a>
+      <a href="/wishlist" class="icon-btn" aria-label="Wishlist" data-sc-id={tag('header__wishlist')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" />
+        </svg>
+        <span class="count" id="wish-count" data-wishlist-count hidden>0</span>
+      </a>
+      <a href="/cart" class="icon-btn" id="cart-btn" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-cart-open data-sc-id={tag('header__cart')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M5 8h14l-1.2 12H6.2z" />
+          <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+        </svg>
+        <span class="count" id="cart-count" data-cart-count>{cartCount}</span>
       </a>
     </div>
   </div>
-  {[searchForm('search-mobile')].map((s) => (
-    <div class="page-container search-row">
-      <form class="search" action="/search" method="get" role="search" data-sc-id={tag('header__search-mobile')}>
-        <Icon name="search" size={16} class="search-icon" />
-        <label class="sr-only" for={s.id}>{search.label}</label>
-        <input id={s.id} name="q" type="search" value={s.q} placeholder={search.placeholder} autocomplete="off" />
-      </form>
-    </div>
-  ))}
 </header>
 
 <div class="drawer-backdrop" data-menu-backdrop hidden></div>
 <aside id="mobile-menu" class="mobile-menu" aria-label="Menu" aria-hidden="true" inert data-menu data-sc-id={tag('mobile-menu')}>
   <div class="drawer-head">
-    <span class="label">Menu</span>
-    <button class="icon-button" type="button" aria-label="Close" data-menu-close><Icon name="x" size={22} /></button>
+    <span class="logo">BOOloS</span>
+    <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M6 6l12 12M6 18L18 6" stroke-linecap="round" />
+      </svg>
+    </button>
   </div>
   <nav class="drawer-nav" aria-label="Mobile">
-    <a class="big-link" href={mainNav.sale.href}>{mainNav.sale.label}</a>
-    <span class="label text-steel">{mainNav.sale.badge}</span>
-    <div class="group">
-      <a class="big-link" href={mainNav.deals.links[0].href}>{mainNav.deals.label}</a>
-      <ul>
-        {mainNav.deals.links.slice(1).map((l) => <li><a class="sub-link" href={l.href}>{l.label}</a></li>)}
-      </ul>
-    </div>
-    <ul class="utilities">
-      {mobileUtilities.map((l) => (
-        <li><a class="label" href={l.href} {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></li>
-      ))}
-    </ul>
+    <a class="nav-item" href="/collections/all">Shop all</a>
+    <a class="nav-item" href="/collections/women">Women</a>
+    <a class="nav-item" href="/collections/men">Men</a>
+    <a class="nav-item" href="/collections/accessories">Accessories</a>
+    <a class="nav-item text-brand" href="/collections/sale">Offers</a>
+    <hr class="drawer-div" />
+    <a class="nav-sub" href="/pages/about">About BOOloS</a>
+    <a class="nav-sub" href="/account">My account</a>
+    <a class="nav-sub" href="/wishlist">Wishlist</a>
+    <a class="nav-sub" href="/pages/track-order">Track order</a>
+    <a class="nav-sub" href="/pages/contact">Contact us</a>
+    <a class="nav-sub" href="/pages/faq">FAQ</a>
   </nav>
 </aside>
 
-<script>
-  // Innerwear Deals dropdown: opens on click, closes on Escape or a click outside.
-  for (const box of document.querySelectorAll<HTMLElement>('[data-dropdown]')) {
-    const button = box.querySelector<HTMLButtonElement>('[data-dropdown-button]')!;
-    const set = (open: boolean) => { button.setAttribute('aria-expanded', String(open)); box.classList.toggle('is-open', open); };
-    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
-    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); button.focus(); } });
-    document.addEventListener('click', (e) => { if (!box.contains(e.target as Node)) set(false); });
+<style>
+  .skip-link { position: absolute; left: -9999px; }
+  .skip-link:focus { position: fixed; left: 1rem; top: 1rem; z-index: 60; padding: 0.5rem 1rem; border-radius: 999px; background: #121014; color: #fff; text-decoration: none; }
+
+  .site-header {
+    transition: background .3s ease, color .3s ease, border-color .3s ease;
+    background: var(--brand, #55066b);
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    position: relative;
+    z-index: 30;
+  }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  .hbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    height: 66px;
+    gap: 24px;
+    transition: transform .3s ease;
   }
 
-  // Mobile menu drawer.
+  .logo {
+    display: inline-flex;
+    background: transparent;
+    color: #fff;
+    font: 600 24px/1 var(--f-logo, 'Playfair Display', Georgia, serif);
+    letter-spacing: .02em;
+    text-decoration: none;
+    padding: 0;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+  }
+  .nav a {
+    font: 600 12px/1 var(--f-body, sans-serif);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1.5px solid transparent;
+    color: #fff;
+    opacity: 0.9;
+    transition: opacity .2s, border-color .2s;
+  }
+  .nav a:hover {
+    opacity: 1;
+    border-color: #fff;
+  }
+
+  .hright {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    display: inline-grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    position: relative;
+    text-decoration: none;
+    color: #fff;
+    border-radius: 50%;
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .icon-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .count {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--brand-ink, #55066b);
+    font: 700 10px/17px var(--f-body, sans-serif);
+    text-align: center;
+  }
+  .menu-btn { display: none; }
+
+  @media (max-width: 900px) {
+    .hbar { grid-template-columns: 1fr auto 1fr; gap: 8px; }
+    .nav { display: none; }
+    .menu-btn { display: inline-grid; }
+    .hide-sm { display: none !important; }
+    .hleft { display: flex; align-items: center; }
+    .logo { font-size: 20px; }
+  }
+  @media (min-width: 901px) {
+    .hleft-m { display: none; }
+  }
+
+  /* Drawer */
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(18, 16, 20, 0.6); backdrop-filter: blur(2px); }
+  .mobile-menu {
+    position: fixed; top: 0; left: 0; bottom: 0; width: min(340px, 86vw); z-index: 51;
+    background: #fff; color: #121014; padding: 20px 24px; display: grid; grid-template-rows: auto 1fr; gap: 24px;
+    transform: translateX(-100%); transition: transform .3s ease; box-shadow: 4px 0 24px rgba(0,0,0,0.2);
+  }
+  .mobile-menu.is-open { transform: translateX(0); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+  .drawer-head .logo { color: var(--brand, #55066b); font-size: 24px; }
+  .drawer-head .icon-btn { color: #121014; }
+  .drawer-head .icon-btn:hover { background: #f2e6f5; color: var(--brand, #55066b); }
+  .drawer-nav { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .nav-item { font: 700 20px/1.2 var(--f-display, sans-serif); text-transform: uppercase; text-decoration: none; color: #121014; }
+  .text-brand { color: var(--brand, #55066b); }
+  .drawer-div { border: 0; border-top: 1px solid #e7e2ea; margin: 8px 0; }
+  .nav-sub { font: 600 13px/1.4 var(--f-body, sans-serif); text-decoration: none; color: #6e6873; }
+  .nav-sub:hover { color: var(--brand, #55066b); }
+</style>
+
+<script>
+  // Mobile menu drawer
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   const backdrop = document.querySelector<HTMLElement>('[data-menu-backdrop]');
   const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
@@ -121,9 +234,12 @@ const searchForm = (id: string) => ({ id, q });
   // Wishlist state sync
   function updateWishlistCount() {
     try {
-      const wish = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
-      const countEl = document.querySelector('[data-wishlist-count]');
-      if (countEl) countEl.textContent = String(wish.length);
+      const wish: string[] = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
+      const countEl = document.querySelector<HTMLElement>('[data-wishlist-count]');
+      if (countEl) {
+        countEl.textContent = String(wish.length);
+        countEl.hidden = wish.length === 0;
+      }
       document.querySelectorAll<HTMLElement>('[data-wish-toggle]').forEach((btn) => {
         const handle = btn.dataset.wishToggle;
         if (handle) {
@@ -151,67 +267,6 @@ const searchForm = (id: string) => ({ id, q });
   });
 
   document.addEventListener('DOMContentLoaded', updateWishlistCount);
+  window.addEventListener('storage', updateWishlistCount);
   updateWishlistCount();
 </script>
-
-<style>
-  .site-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--sc-color-border); background: var(--sc-color-surface); }
-  .bar { display: flex; height: var(--sc-header-height); align-items: center; gap: 1rem; }
-  .brand { display: block; width: 5.5rem; color: var(--sc-color-text); }
-  .icon-button { display: inline-flex; width: 2.75rem; height: 2.75rem; margin-left: -0.625rem; align-items: center; justify-content: center; border: 0; background: none; cursor: pointer; }
-  .main-nav { display: none; align-items: center; gap: 1.75rem; }
-  .nav-link { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 0; white-space: nowrap; border: 0; background: none; cursor: pointer; text-decoration: none; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; font-size: var(--sc-font-size-xs); font-weight: 500; }
-  .nav-link:hover { text-decoration: underline; text-underline-offset: 6px; }
-  .nav-badge { margin-left: 0.25rem; color: var(--sc-color-steel); }
-  .dropdown { position: relative; }
-  .dropdown :global(.chevron) { transition: transform 0.2s; }
-  .dropdown.is-open :global(.chevron) { transform: rotate(180deg); }
-  .dropdown-panel { position: absolute; left: -1.5rem; top: 100%; padding-top: 1.375rem; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity var(--sc-duration) var(--sc-ease), transform var(--sc-duration) var(--sc-ease); }
-  .dropdown.is-open .dropdown-panel { opacity: 1; pointer-events: auto; transform: none; }
-  .dropdown-panel ul { display: flex; width: 15rem; flex-direction: column; padding-block: 0.75rem; border: 1px solid var(--sc-color-border); background: var(--sc-color-surface); }
-  .dropdown-panel a { display: block; padding: 0.625rem 1.5rem; font-size: var(--sc-font-size-sm); text-decoration: none; }
-  .dropdown-panel a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-  .search { position: relative; width: 100%; }
-  .search :global(.search-icon) { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--sc-color-muted); }
-  .search input { width: 100%; height: 2.75rem; padding: 0 0.75rem 0 2.5rem; border: 1px solid var(--sc-color-border-strong); border-radius: 0; background: var(--sc-color-surface); font: inherit; font-size: 1rem; transition: border-color 0.2s; }
-  .search input::placeholder { color: var(--sc-color-faint); }
-  .search input:hover { border-color: var(--sc-color-muted); }
-  .search input:focus { border-color: var(--sc-color-text); outline: none; }
-  .search--desktop { display: none; }
-  .search-row { padding-bottom: 0.75rem; }
-
-  .actions { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; }
-  .action-link { text-decoration: none; padding-block: 0.5rem; white-space: nowrap; }
-  .action-link:hover { text-decoration: underline; text-underline-offset: 6px; }
-  .account-link { display: none; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  @media (min-width: 768px) {
-    .bar { height: 76px; }
-    .brand { width: 7.5rem; }
-    .menu-button { display: none; }
-    .main-nav { display: flex; }
-    .actions { gap: 1.75rem; }
-    .account-link { display: inline; }
-  }
-  @media (min-width: 1024px) {
-    .bar { gap: 2rem; }
-    .brand { width: 8rem; }
-    .search--desktop { display: block; max-width: 360px; margin-left: auto; }
-    .search--desktop input { height: 2.5rem; font-size: var(--sc-font-size-sm); }
-    .actions { margin-left: 0; }
-    .search-row { display: none; }
-  }
-
-  .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: var(--sc-color-backdrop); }
-  .mobile-menu { position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(100%, 380px); overflow-y: auto; background: var(--sc-color-surface); transform: translateX(-100%); transition: transform var(--sc-duration-slow) var(--sc-ease); }
-  .mobile-menu.is-open { transform: none; }
-  .drawer-head { display: flex; height: var(--sc-header-height); align-items: center; justify-content: space-between; padding: 0 0.75rem 0 1.25rem; border-bottom: 1px solid var(--sc-color-border); }
-  .drawer-nav { display: flex; flex-direction: column; padding: 1.5rem 1.25rem; }
-  .big-link { font-size: 2rem; font-weight: 500; line-height: 1.25; letter-spacing: -0.035em; text-decoration: none; }
-  .group { margin-top: 2rem; }
-  .sub-link { display: block; padding-block: 0.375rem; font-size: var(--sc-font-size-lg); color: var(--sc-color-ink-soft); text-decoration: none; }
-  .utilities { display: grid; grid-template-columns: 1fr 1fr; margin-top: 2.5rem; border-left: 1px solid var(--sc-color-border); border-top: 1px solid var(--sc-color-border); }
-  .utilities a { display: block; padding: 1rem; border-right: 1px solid var(--sc-color-border); border-bottom: 1px solid var(--sc-color-border); text-decoration: none; }
-</style>

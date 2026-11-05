@@ -26,6 +26,7 @@ const cart = await shop().getCart(shopper(Astro.cookies)).catch(() => null);
 const siteName = cfg.displayName;
 const pageTitle = title && title !== siteName ? `${title} | ${siteName}` : siteName;
 const page = Astro.url.pathname;
+const isHome = page === '/';
 const tags = devTagsOn(Astro.cookies);
 const tag = tagger(Astro.cookies, page) ?? (() => undefined);
 // Analytics (Umami, cookieless): never on pages whose address identifies a shopper or an order, never next to the
@@ -47,8 +48,9 @@ const analytics = env.analytics && !tags && !/^\/(orders|account|mock-gateway|de
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600&family=Manrope:wght@400;500;600;700&display=swap" />
     {kitUrl && <link rel="stylesheet" href={kitUrl} />}
     <script is:inline>
       // Images fade in as they load (styles/site.css). Load events are caught from the start, so none is missed.
@@ -73,11 +75,78 @@ const analytics = env.analytics && !tags && !/^\/(orders|account|mock-gateway|de
       ></script>
     )}
   </head>
-  <body>
-    <AnnouncementBar label={announcement.label} messages={announcement.messages} devTag={tag('announcement')} />
-    <SiteHeader cartCount={cart?.itemCount ?? 0} tag={tag} />
+  <body class:list={[{ 'is-home': isHome }]}>
+    <div class="top" id="top">
+      <AnnouncementBar label={announcement.label} messages={announcement.messages} devTag={tag('announcement')} />
+      <SiteHeader cartCount={cart?.itemCount ?? 0} tag={tag} />
+    </div>
     <main id="main" data-sc-id={tag('main')}><slot /></main>
     <SiteFooter tag={tag} />
     <CartDrawer cart={cart} />
+
+    <style is:global>
+      .top {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      body.is-home .top:not(.solid) .site-header {
+        background: transparent !important;
+        color: #fff !important;
+        border-color: transparent !important;
+      }
+      body.is-home .top:not(.solid) .site-header .nav a:hover {
+        color: #fff !important;
+        border-color: #fff !important;
+      }
+      body.is-home .top:not(.solid) .hbar {
+        transform: translateY(20px);
+      }
+      .top.solid .site-header,
+      body:not(.is-home) .site-header {
+        background: var(--brand, #55066b) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+      }
+      .top.solid .hbar,
+      body:not(.is-home) .hbar {
+        transform: none !important;
+      }
+      @media (max-width: 700px) {
+        body.is-home .top:not(.solid) .hbar {
+          transform: translateY(8px);
+        }
+      }
+      body.is-home main {
+        padding-top: 0;
+      }
+      body:not(.is-home) main {
+        padding-top: var(--top, 102px);
+      }
+    </style>
+
+    <script is:inline>
+      const topEl = document.getElementById('top');
+      function measure() {
+        if (!topEl) return;
+        document.documentElement.style.setProperty('--top', topEl.offsetHeight + 'px');
+        const ann = document.querySelector('.announce');
+        document.documentElement.style.setProperty('--ann', (ann ? ann.offsetHeight : 34) + 'px');
+      }
+      function onScroll() {
+        if (!topEl) return;
+        topEl.classList.toggle('solid', !document.body.classList.contains('is-home') || window.scrollY > 60);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', measure);
+      document.addEventListener('DOMContentLoaded', () => {
+        measure();
+        onScroll();
+      });
+      measure();
+      onScroll();
+    </script>
   </body>
 </html>
