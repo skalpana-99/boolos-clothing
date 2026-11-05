@@ -1,20 +1,35 @@
 ---
-/* Stock line: a small coloured square and a band (never a number). The BuyBox script keeps it up to date. */
+/*
+ * Authentic Boolos Stock Status Box.
+ * Shows status dot (green, warning amber, red) and dynamic meter bar.
+ */
 import type { StockView } from './selection.ts';
-interface Props { view: StockView; tag?: (part: string) => string | undefined }
+
+interface Props {
+  view: StockView;
+  tag?: (part: string) => string | undefined;
+}
+
 const { view, tag = () => undefined } = Astro.props;
 ---
-<p class="stock" data-stock data-state={view.state} aria-live="polite" data-sc-id={tag('stock-line')}>
-  <span class="dot" aria-hidden="true"></span>
-  <span class="words"><span class="text" data-stock-text>{view.text}</span>{' '}<span class="note" data-stock-note>{view.note}</span></span>
-</p>
+<div class:list={['stockbox', view.state]} data-stock data-state={view.state} aria-live="polite" data-sc-id={tag('stock-line')}>
+  <div class="txt" data-stock-text>{view.text}</div>
+  <div class="meter">
+    <span style={view.state === 'ok' ? 'width: 100%' : view.state === 'low' ? 'width: 25%' : 'width: 0%'}></span>
+  </div>
+</div>
+
 <style>
-  .stock { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--sc-font-size-sm); }
-  .dot { width: 0.5rem; height: 0.5rem; flex-shrink: 0; background: var(--sc-color-success); }
-  .text { font-weight: 500; color: var(--sc-color-success); }
-  .note { color: var(--sc-color-muted); }
-  [data-state='low'] .dot { background: var(--sc-color-low); }
-  [data-state='low'] .text { color: var(--sc-color-low); }
-  [data-state='out'] .dot { background: var(--sc-color-faint); }
-  [data-state='out'] .text { color: var(--sc-color-muted); }
+  .stockbox { display: grid; gap: 8px; margin-block: 4px; }
+  .stockbox .txt { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; font-family: var(--f-body, sans-serif); }
+  .stockbox .txt::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+  .stockbox.ok .txt { color: #2e7d32; }
+  .stockbox.low .txt { color: #c05621; }
+  .stockbox.out .txt { color: #c53030; }
+
+  .meter { height: 4px; background: var(--line, #e7e2ea); overflow: hidden; border-radius: 2px; }
+  .meter span { display: block; height: 100%; background: currentColor; transition: width 0.3s ease; }
+  .stockbox.ok .meter { color: #2e7d32; }
+  .stockbox.low .meter { color: #c05621; }
+  .stockbox.out .meter { color: #c53030; }
 </style>

@@ -1,88 +1,109 @@
 ---
 /*
- * One option of the product (Colour swatches, Pack cards, or Size-style buttons). Plain radio inputs inside the
- * add-to-cart form, so the choice also works without JavaScript. The BuyBox script updates disabled/sold-out states.
+ * Authentic Boolos Product Option Picker.
+ * Matches prototype in boolos local:
+ * - Colour: .opt-head with current colour name, .colors list with .colorbtn containing round swatch + text label.
+ * - Size: .opt-head with size label + "Size guide" link, .sizes grid with .size buttons (sold-out diagonal line).
+ * - Pack: card variant selector.
  */
 export interface PickerItem {
   value: string;
   swatch?: string | null;
-  /** Second line of a pack card, e.g. "LKR 3,290 · save 15%". */
   sub?: string;
   disabled?: boolean;
   soldOut?: boolean;
 }
+
 interface Props {
   name: string;
   kind: 'colour' | 'pack' | 'size';
   items: PickerItem[];
   selected: string;
-  /** Name of the part for dev tags, e.g. option-colour. */
   part: string;
-  /** Show the "Choose a size" error from the start (no-JavaScript round trip). */
   error?: boolean;
   tag?: (part: string) => string | undefined;
 }
+
 const { name, kind, items, selected, part, error = false, tag = () => undefined } = Astro.props;
-const current = items.find((i) => i.value === selected);
 ---
-<fieldset class:list={['picker', `picker--${kind}`, { invalid: error }]} data-option={name} data-kind={kind} data-sc-id={tag(part)}>
+<div class:list={['opt', `opt-${kind}`, { invalid: error }]} data-option={name} data-kind={kind} data-sc-id={tag(part)}>
   {kind === 'colour' ? (
-    <legend class="legend"><strong>{name}</strong> · <span class="muted" data-selected-name>{selected}{current?.soldOut ? ' (sold out)' : ''}</span></legend>
+    <>
+      <div class="opt-head">
+        <span>Colour: <b data-selected-name>{selected}</b></span>
+      </div>
+      <div class="colors">
+        {items.map((it, i) => (
+          <label class:list={['colorbtn', { 'is-sold-out': it.soldOut }]} aria-pressed={it.value === selected} data-sc-id={tag(`${part}__swatch-${i + 1}`)}>
+            <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} data-value={it.value} />
+            <i style={it.swatch ? `background:${it.swatch};` : undefined}></i>
+            <span>{it.value}</span>
+          </label>
+        ))}
+      </div>
+    </>
   ) : kind === 'size' ? (
-    <legend class="legend"><strong>{name}</strong></legend>
+    <>
+      <div class="opt-head">
+        <span>Size: <b data-selected-size>{selected || 'Choose a size'}</b></span>
+        <a href="/pages/faq" class="muted size-guide-link">Size guide</a>
+      </div>
+      <div class="sizes">
+        {items.map((it, i) => (
+          <label class:list={['size', { out: it.disabled || it.soldOut }]} aria-pressed={it.value === selected} data-sc-id={tag(`${part}__button-${i + 1}`)}>
+            <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} disabled={it.disabled} data-value={it.value} />
+            <span>{it.value}</span>
+          </label>
+        ))}
+      </div>
+      <p class="error" role="alert" data-size-error hidden={!error}>Choose a size to continue.</p>
+    </>
   ) : (
-    <legend class="legend"><strong>{name}</strong></legend>
+    <>
+      <div class="opt-head">
+        <span><b>{name}</b></span>
+      </div>
+      <div class="pack-cards">
+        {items.map((it, i) => (
+          <label class="pack-card" aria-pressed={it.value === selected} data-sc-id={tag(`${part}__radio-${i + 1}`)}>
+            <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} disabled={it.disabled} data-value={it.value} />
+            <b>{it.value}</b>
+            {it.sub && <span class="muted">{it.sub}</span>}
+          </label>
+        ))}
+      </div>
+    </>
   )}
-  <div class="options">
-    {items.map((it, i) => (
-      <label class:list={['opt', { 'is-sold-out': it.soldOut }]} title={it.soldOut ? `${it.value} (sold out)` : it.value} data-sc-id={tag(`${part}__${kind === 'colour' ? 'swatch' : kind === 'pack' ? 'radio' : 'button'}-${i + 1}`)}>
-        <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} disabled={it.disabled} data-value={it.value} />
-        {kind === 'colour' ? (
-          <span class="swatch" style={it.swatch ? `background:${it.swatch}` : undefined}>
-            <span class="sr-only">{it.value}{it.soldOut ? ' (sold out)' : ''}</span>
-            <span class="strike" aria-hidden="true"></span>
-          </span>
-        ) : kind === 'pack' ? (
-          <span class="card"><span class="card-title">{it.value}</span><span class="card-sub tabular">{it.sub}</span></span>
-        ) : (
-          <span class="chip tabular">{it.value}</span>
-        )}
-      </label>
-    ))}
-  </div>
-  {kind === 'size' && <p class="error" role="alert" data-size-error hidden={!error}>Choose a size to continue.</p>}
-</fieldset>
+</div>
+
 <style>
-  .picker { margin: 0; padding: 0; border: 0; min-width: 0; }
-  .legend { padding: 0; margin-bottom: 0.75rem; font-size: var(--sc-font-size-sm); }
-  .legend strong { font-weight: 600; }
-  .legend--row { display: flex; width: 100%; align-items: baseline; justify-content: space-between; }
-  .muted { color: var(--sc-color-muted); }
-  .size-link { font-size: var(--sc-font-size-xs); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; color: var(--sc-color-text); }
-  .options { display: flex; flex-wrap: wrap; gap: 0.625rem; }
-  .opt { position: relative; cursor: pointer; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .opt { display: grid; gap: 10px; margin-bottom: 8px; }
+  .opt-head { display: flex; justify-content: space-between; font-size: 13px; font-family: var(--f-body, sans-serif); color: var(--ink, #121014); }
+  .opt-head b { font-weight: 700; }
+  .size-guide-link { font-size: 12px; color: var(--muted, #6e6873); text-decoration: none; padding: 2px 0; }
+  .size-guide-link:hover { color: var(--ink, #121014); text-decoration: underline; }
 
-  .swatch { position: relative; display: block; width: 2.75rem; height: 2.75rem; box-shadow: 0 0 0 1px rgb(0 0 0 / 10%), 0 0 0 3px var(--sc-color-surface); margin: 3px; transition: box-shadow 0.15s; }
-  input:checked + .swatch { box-shadow: 0 0 0 3px var(--sc-color-surface), 0 0 0 5px var(--sc-color-text); }
-  input:focus-visible + .swatch { box-shadow: 0 0 0 3px var(--sc-color-surface), 0 0 0 5px var(--sc-color-focus); }
-  .strike { display: none; position: absolute; left: 50%; top: 50%; width: 3.1rem; height: 1px; transform: translate(-50%, -50%) rotate(-45deg); background: var(--sc-color-text); opacity: 0.6; pointer-events: none; }
-  .is-sold-out .swatch { opacity: 0.4; }
-  .is-sold-out .strike { display: block; }
+  /* Color buttons */
+  .colors { display: flex; gap: 8px; flex-wrap: wrap; }
+  .colorbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); font: 600 12px/1 var(--f-body, sans-serif); color: var(--ink, #121014); cursor: pointer; border-radius: 4px; transition: border-color .15s; }
+  .colorbtn i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line, #e7e2ea); flex-shrink: 0; box-shadow: inset 0 0 0 2px #fff; }
+  .colorbtn:hover { border-color: var(--ink, #121014); }
+  .colorbtn[aria-pressed="true"], .colorbtn:has(input:checked) { border-color: var(--ink, #121014); outline: 1px solid var(--ink, #121014); }
 
-  .chip { display: grid; place-items: center; min-width: 3.5rem; height: 3rem; padding: 0 1rem; border: 1px solid var(--sc-color-border-strong); background: var(--sc-color-surface); font-size: var(--sc-font-size-sm); font-weight: 500; transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
-  .opt:hover .chip { border-color: var(--sc-color-text); }
-  input:checked + .chip { border-color: var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); }
-  input:focus-visible + .chip, input:focus-visible + .card { outline: 2px solid var(--sc-color-focus); outline-offset: 2px; }
-  input:disabled + .chip { border-color: var(--sc-color-border); color: var(--sc-color-faint); text-decoration: line-through; background: var(--sc-color-surface); }
-  .opt:has(input:disabled) { cursor: not-allowed; }
-  .picker.invalid .chip { border-color: var(--sc-color-low); }
-  .picker.invalid input:checked + .chip { border-color: var(--sc-color-text); }
-  .error { margin: 0.5rem 0 0; font-size: var(--sc-font-size-sm); color: var(--sc-color-low); }
+  /* Sizes */
+  .sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+  .size { min-height: 46px; border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); font: 700 12px/1 var(--f-body, sans-serif); text-transform: uppercase; position: relative; cursor: pointer; display: grid; place-items: center; border-radius: 4px; transition: all .15s; color: var(--ink, #121014); }
+  .size:hover:not(:disabled) { border-color: var(--ink, #121014); }
+  .size[aria-pressed="true"], .size:has(input:checked) { border-color: var(--ink, #121014); background: var(--ink, #121014); color: #fff; }
+  .size.out, .size:has(input:disabled) { color: #b6afba; background: linear-gradient(to top right, transparent calc(50% - .5px), var(--line, #e7e2ea) 50%, transparent calc(50% + .5px)); cursor: not-allowed; }
 
-  .picker--pack .options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
-  .card { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.75rem 1rem; border: 1px solid var(--sc-color-border); background: var(--sc-color-surface); height: 100%; transition: border-color 0.15s, background-color 0.15s; }
-  input:checked + .card { border-color: var(--sc-color-text); background: var(--sc-color-sand); }
-  .card-title { font-size: var(--sc-font-size-sm); font-weight: 600; }
-  .card-sub { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .opt.invalid .sizes { outline: 2px solid var(--bad, #c53030); outline-offset: 2px; border-radius: 4px; }
+  .error { margin: 4px 0 0; font-size: 13px; color: var(--bad, #c53030); font-weight: 500; }
+
+  /* Pack cards */
+  .pack-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pack-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line, #e7e2ea); border-radius: 4px; cursor: pointer; }
+  .pack-card[aria-pressed="true"], .pack-card:has(input:checked) { border-color: var(--ink, #121014); background: var(--alt, #f5f3f6); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>

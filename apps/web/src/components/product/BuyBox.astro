@@ -1,14 +1,16 @@
 ---
 /*
- * The buy box: price, instalments, deal, stock line, option pickers, Add to cart, and the mobile sticky bar.
- * Everything is driven by product.options / product.variants (names only read for layout: Colour, Size, Pack).
- * Works without JavaScript (plain form POST, radios named option.<Name>) and with it (live price, stock, disabled
- * sizes, fetch add and the cart events). Shoppers only ever see a stock BAND, never a number.
+ * Authentic Boolos BuyBox Component.
+ * Matches prototype in boolos local:
+ * - Price & optional instalments
+ * - Option pickers (Colour with swatch buttons, Size grid)
+ * - Stock box (dot + progress meter)
+ * - Buy row with Add to cart button (.btn-brand) and wishlist heart button
+ * - Mobile sticky buy bar (.sticky-buy)
  */
 import type { Deal, Product } from '@surge/ports';
 import Price from '../Price.astro';
 import DealBox from './DealBox.astro';
-import Instalments from './Instalments.astro';
 import StockLine from './StockLine.astro';
 import OptionPicker, { type PickerItem } from './OptionPicker.astro';
 import { available, matching, resolve, sellable, stockView, type PageVariant, type Selection } from './selection.ts';
@@ -18,12 +20,12 @@ import { gaId, gaItem, gaValue } from '../../lib/ga.ts';
 interface Props {
   product: Product;
   deal: Deal | null;
-  /** Status from a no-JavaScript round trip. */
   notice?: { kind: 'error' | 'success'; text: string; sizeMissing?: boolean } | null;
   tag?: (part: string) => string | undefined;
 }
+
 const { product: p, deal, notice = null, tag = () => undefined } = Astro.props;
-// GA4 add_to_cart: the item plus each variant's price and label, read by the add script (only when GA is on).
+
 const ga = gaId()
   ? JSON.stringify({ currency: p.currency, item: gaItem(p, { dealId: deal?.id }), variants: Object.fromEntries((p.variants ?? []).map((v) => [v.uid, { price: gaValue(v.priceMinor), variant: Object.values(v.options).join(' / ') }])) })
   : undefined;
@@ -31,13 +33,12 @@ const ga = gaId()
 const options = p.options ?? [];
 const variants = p.variants ?? [];
 const names = options.map((o) => o.name);
-const SIZE = options.find((o) => o.name === 'Size')?.name ?? null;
-const COLOUR = options.find((o) => o.name === 'Colour')?.name ?? null;
-const PACK = options.find((o) => o.name === 'Pack')?.name ?? null;
+const SIZE = options.find((o) => o.name.toLowerCase() === 'size')?.name ?? null;
+const COLOUR = options.find((o) => o.name.toLowerCase() === 'colour' || o.name.toLowerCase() === 'color')?.name ?? null;
+const PACK = options.find((o) => o.name.toLowerCase() === 'pack')?.name ?? null;
 
 const vs: PageVariant[] = variants.map((v) => ({ u: v.uid, o: v.options, m: money(v.priceMinor), k: `${v.priceMinor}_${v.compareAtMinor ?? 0}`, a: v.availability, b: v.purchasable }));
 
-// First colour and first pack are preselected; sizes (and any other option) only when there is a single value.
 const sel: Selection = {};
 for (const o of options) sel[o.name] = o.name === COLOUR || o.name === PACK || o.values.length === 1 ? o.values[0]!.value : '';
 
@@ -52,7 +53,6 @@ const anySellable = p.purchasable && p.availability !== 'out' && (!vs.length || 
 const stock = stockView(vs, sel, SIZE);
 const soldOutNow = !anySellable || (vs.length > 0 && !matching(vs, sel).some(sellable));
 
-// Pack cards: "Single / LKR 1,290" and "3-pack / LKR 3,290 · save 15%" (saving against buying singles).
 function packItems(): PickerItem[] {
   const opt = options.find((o) => o.name === PACK)!;
   const singleVariant = variants.find((v) => (v.packSize ?? 1) === 1);
@@ -74,10 +74,16 @@ const itemsFor = (o: NonNullable<Product['options']>[number]): PickerItem[] =>
         soldOut: o.name === COLOUR ? !available(vs, withoutSize, o.name, val.value) : undefined,
         disabled: o.name === COLOUR || !vs.length ? false : !available(vs, sel, o.name, val.value),
       }));
-// Layout order: colour, pack, then everything else (size last).
+
 const order = [...options].sort((a, b) => rank(a.name) - rank(b.name));
-function rank(n: string) { return n === COLOUR ? 0 : n === PACK ? 1 : n === SIZE ? 3 : 2; }
-const kindOf = (n: string): 'colour' | 'pack' | 'size' => (n === COLOUR ? 'colour' : n === PACK ? 'pack' : 'size');
+function rank(n: string) {
+  const lower = n.toLowerCase();
+  return lower === 'colour' || lower === 'color' ? 0 : lower === 'pack' ? 1 : lower === 'size' ? 3 : 2;
+}
+const kindOf = (n: string): 'colour' | 'pack' | 'size' => {
+  const lower = n.toLowerCase();
+  return lower === 'colour' || lower === 'color' ? 'colour' : lower === 'pack' ? 'pack' : 'size';
+};
 const partOf = (n: string) => `option-${n.toLowerCase()}`;
 
 const needsSize = !!SIZE && !sel[SIZE];
@@ -88,60 +94,104 @@ const sizeMissing = notice?.sizeMissing ?? false;
     {[...slots.entries()].map(([key, s]) => (
       <div class="price-slot" data-price-key={key} hidden={key !== currentKey} data-sc-id={key === currentKey ? tag('price') : undefined}>
         <Price minor={s.minor} compareAt={s.compare} size="lg" />
-        <Instalments minor={s.minor} currency={p.currency} tag={key === currentKey ? tag : undefined} />
       </div>
     ))}
   </div>
 
   {deal && <DealBox deal={deal} tag={tag} />}
 
-  <StockLine view={stock} tag={tag} />
-
   <form class="form" method="post" action="/api/cart/lines" data-form novalidate>
     <input type="hidden" name="handle" value={p.handle} />
     <input type="hidden" name="qty" value="1" />
     <input type="hidden" name="back" value={`/products/${p.handle}`} />
     <input type="hidden" name="variant" value={resolved?.u ?? ''} data-variant />
-    {order.map((o) => <OptionPicker name={o.name} kind={kindOf(o.name)} items={itemsFor(o)} selected={sel[o.name] ?? ''} part={partOf(o.name)} error={sizeMissing && o.name === SIZE} tag={tag} />)}
-    <div class="buy">
-      <button type="submit" class="btn label" data-add disabled={soldOutNow} data-sc-id={tag('add-to-cart')}>{soldOutNow ? 'Sold out' : 'Add to cart'}</button>
-      <p class:list={['status', notice?.kind]} role="alert" data-status hidden={!notice}>{notice?.text}</p>
+
+    {order.map((o) => (
+      <OptionPicker
+        name={o.name}
+        kind={kindOf(o.name)}
+        items={itemsFor(o)}
+        selected={sel[o.name] ?? ''}
+        part={partOf(o.name)}
+        error={sizeMissing && o.name === SIZE}
+        tag={tag}
+      />
+    ))}
+
+    <StockLine view={stock} tag={tag} />
+
+    <div class="buy-row">
+      <button
+        type="submit"
+        class="btn btn-brand"
+        id="pd-add"
+        data-add
+        disabled={soldOutNow}
+        data-sc-id={tag('add-to-cart')}
+      >
+        {soldOutNow ? 'Sold out' : `Add to cart · ${(first?.m ?? money(p.priceMinor))}`}
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn wish-btn"
+        data-wish={p.handle}
+        aria-label="Save to wishlist"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
     </div>
+
+    <p class:list={['status', notice?.kind]} role="alert" data-status hidden={!notice}>{notice?.text}</p>
   </form>
 
   <script type="application/json" data-variants set:html={JSON.stringify(vs).replace(/</g, '\\u003c')} />
 
-  <div class="sticky" data-sticky inert aria-hidden="true" data-sc-id={tag('sticky-add-bar')}>
-    <div class="sticky-text">
-      <span class="sticky-name">{p.title}</span>
+  <div class="sticky-buy" id="sticky-buy" data-sticky inert aria-hidden="true" data-sc-id={tag('sticky-add-bar')}>
+    <div class="info">
+      <b>{p.title}</b>
       <span class="sticky-price tabular" data-sticky-price>{(first?.m ?? money(p.priceMinor))}</span>
     </div>
-    <button type="button" class="btn btn--sm label" data-sticky-add disabled={soldOutNow}>{soldOutNow ? 'Sold out' : needsSize ? 'Choose size' : 'Add to cart'}</button>
+    <button type="button" class="btn btn-brand btn-sm" data-sticky-add disabled={soldOutNow}>
+      {soldOutNow ? 'Sold out' : needsSize ? 'Choose size' : 'Add to cart'}
+    </button>
   </div>
 </div>
 
 <style>
-  .buybox { display: flex; flex-direction: column; gap: 1.5rem; }
+  .buybox { display: grid; gap: 18px; }
   .prices { display: flex; flex-direction: column; }
-  .price-slot { display: flex; flex-direction: column; gap: 1rem; }
   .price-slot[hidden] { display: none; }
-  .form { display: flex; flex-direction: column; gap: 1.75rem; margin-top: 0.5rem; }
-  .buy { display: flex; flex-direction: column; gap: 0.75rem; }
-  .btn { display: grid; place-items: center; width: 100%; height: 3.25rem; padding: 0 2.25rem; border: 1px solid var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); cursor: pointer; letter-spacing: var(--sc-tracking-label); transition: opacity 0.15s; }
-  .btn:hover:not(:disabled) { opacity: 0.88; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn--sm { width: auto; flex-shrink: 0; height: 2.75rem; }
-  .status { margin: 0; font-size: var(--sc-font-size-sm); }
-  .status[hidden] { display: none; }
-  .status.error { color: var(--sc-color-low); }
-  .status.success { color: var(--sc-color-success); }
+  .form { display: grid; gap: 18px; }
 
-  .sticky { position: fixed; inset: auto 0 0; z-index: 30; display: flex; align-items: center; gap: 1rem; padding: 0.75rem var(--sc-gutter) max(0.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--sc-color-border); background: var(--sc-color-surface); transform: translateY(100%); transition: transform 0.3s var(--sc-ease); }
-  .sticky.is-visible { transform: none; }
-  .sticky-text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
-  .sticky-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
-  .sticky-price { font-size: var(--sc-font-size-sm); font-weight: 500; }
-  @media (min-width: 768px) { .sticky { display: none; } }
+  .buy-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: 700 13px/1 var(--f-body, sans-serif); text-transform: uppercase; letter-spacing: .08em; cursor: pointer; text-decoration: none; border-radius: 4px; transition: opacity .15s; }
+  .btn-brand { background: var(--brand, #55066b); color: #fff; border: 0; min-height: 48px; width: 100%; }
+  .btn-brand:hover:not(:disabled) { opacity: .92; }
+  .btn-brand:disabled { background: var(--line, #e7e2ea); color: var(--muted, #6e6873); cursor: not-allowed; }
+  .btn-sm { width: auto; min-height: 40px; padding: 0 20px; font-size: 12px; }
+
+  .icon-btn { display: inline-grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line, #e7e2ea); border-radius: 4px; background: none; cursor: pointer; color: var(--ink, #121014); transition: border-color .15s, color .15s; }
+  .icon-btn:hover { border-color: var(--ink, #121014); color: var(--brand, #55066b); }
+  .icon-btn[aria-pressed="true"] svg { fill: var(--brand, #55066b); stroke: var(--brand, #55066b); }
+
+  .status { margin: 0; font-size: 13px; font-weight: 500; }
+  .status[hidden] { display: none; }
+  .status.error { color: var(--bad, #c53030); }
+  .status.success { color: var(--ok, #2e7d32); }
+
+  /* Mobile sticky buy bar */
+  .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: var(--bg, #fff); border-top: 1px solid var(--line, #e7e2ea); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); display: none; align-items: center; gap: 12px; transform: translateY(110%); transition: transform .25s ease; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+  .sticky-buy.is-visible { transform: none; }
+  .sticky-buy .info { flex: 1; min-width: 0; font-size: 13px; font-family: var(--f-body, sans-serif); }
+  .sticky-buy .info b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink, #121014); }
+  .sticky-buy .sticky-price { font-size: 13px; color: var(--muted, #6e6873); }
+
+  @media (max-width: 900px) {
+    .sticky-buy { display: flex; }
+  }
 </style>
 
 <script>
@@ -152,7 +202,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
   function init(box: HTMLElement) {
     const form = box.querySelector<HTMLFormElement>('[data-form]')!;
     const vs: PageVariant[] = JSON.parse(box.querySelector('[data-variants]')?.textContent ?? '[]');
-    const sets = [...form.querySelectorAll<HTMLFieldSetElement>('[data-option]')];
+    const sets = [...form.querySelectorAll<HTMLElement>('[data-option]')];
     const names = sets.map((s) => s.dataset.option!);
     const sizeSet = sets.find((s) => s.dataset.kind === 'size') ?? null;
     const sizeName = sizeSet?.dataset.option ?? null;
@@ -164,7 +214,30 @@ const sizeMissing = notice?.sizeMissing ?? false;
     const stickyAdd = box.querySelector<HTMLButtonElement>('[data-sticky-add]')!;
     const stickyPrice = box.querySelector<HTMLElement>('[data-sticky-price]')!;
     const status = box.querySelector<HTMLElement>('[data-status]')!;
+    const wishBtn = box.querySelector<HTMLButtonElement>('.wish-btn');
     let busy = false;
+
+    // Wishlist sync
+    if (wishBtn) {
+      const handle = box.dataset.handle!;
+      const checkWish = () => {
+        try {
+          const list = JSON.parse(localStorage.getItem('boolos-wishlist') || '[]');
+          wishBtn.setAttribute('aria-pressed', String(list.includes(handle)));
+        } catch {}
+      };
+      checkWish();
+      wishBtn.addEventListener('click', () => {
+        try {
+          let list: string[] = JSON.parse(localStorage.getItem('boolos-wishlist') || '[]');
+          if (list.includes(handle)) list = list.filter((h) => h !== handle);
+          else list.push(handle);
+          localStorage.setItem('boolos-wishlist', JSON.stringify(list));
+          wishBtn.setAttribute('aria-pressed', String(list.includes(handle)));
+          for (const el of document.querySelectorAll('[data-wish-count]')) el.textContent = String(list.length);
+        } catch {}
+      });
+    }
 
     const read = (): Selection => {
       const s: Selection = {};
@@ -187,12 +260,15 @@ const sizeMissing = notice?.sizeMissing ?? false;
 
     function update() {
       let sel = read();
-      // A chosen size that the new colour/pack no longer has is dropped.
       if (sizeSet && sizeName) {
         for (const input of sizeSet.querySelectorAll<HTMLInputElement>('input')) {
           input.disabled = !available(vs, sel, sizeName, input.value);
+          const parent = input.closest('label');
+          if (parent) parent.classList.toggle('out', input.disabled);
           if (input.checked && input.disabled) { input.checked = false; sel = read(); }
         }
+        const sizeLabel = sizeSet.querySelector('[data-selected-size]');
+        if (sizeLabel) sizeLabel.textContent = sel[sizeName] || 'Choose a size';
       }
       for (const set of sets) {
         if (set.dataset.kind !== 'colour') continue;
@@ -204,22 +280,28 @@ const sizeMissing = notice?.sizeMissing ?? false;
         const nameEl = set.querySelector('[data-selected-name]');
         if (nameEl) nameEl.textContent = sel[name] + (!available(vs, probe, name, sel[name] ?? '') ? ' (sold out)' : '');
       }
-      // Price: the first variant the choices point at.
+
+      // Update price
       const hit = matching(vs, sel)[0];
       for (const slot of box.querySelectorAll<HTMLElement>('[data-price-key]')) slot.hidden = !!hit && slot.dataset.priceKey !== hit.k;
       if (hit) stickyPrice.textContent = hit.m;
-      // Stock band.
+
+      // Update stock
       const view = stockView(vs, sel, sizeName);
       stockEl.dataset.state = view.state;
-      stockEl.querySelector('[data-stock-text]')!.textContent = view.text;
-      stockEl.querySelector('[data-stock-note]')!.textContent = view.note;
-      // Variant and buttons.
+      stockEl.className = `stockbox ${view.state}`;
+      const txtEl = stockEl.querySelector('[data-stock-text]');
+      if (txtEl) txtEl.textContent = view.text;
+      const meterBar = stockEl.querySelector<HTMLElement>('.meter span');
+      if (meterBar) meterBar.style.width = view.state === 'ok' ? '100%' : view.state === 'low' ? '25%' : '0%';
+
+      // Variant and buttons
       const one = resolve(vs, sel, names);
       variantInput.value = one?.u ?? '';
       const out = vs.length > 0 && !matching(vs, sel).some(sellable);
       const needsSize = !!sizeName && !sel[sizeName];
       add.disabled = out || busy;
-      add.textContent = out ? 'Sold out' : busy ? 'Adding…' : 'Add to cart';
+      add.textContent = out ? 'Sold out' : busy ? 'Adding…' : `Add to cart · ${(hit?.m ?? 'Rs ...')}`;
       stickyAdd.disabled = out || busy;
       stickyAdd.textContent = out ? 'Sold out' : busy ? 'Adding…' : needsSize ? 'Choose size' : 'Add to cart';
       if (!needsSize) hideSizeError();
@@ -244,7 +326,6 @@ const sizeMissing = notice?.sizeMissing ?? false;
         const data = await res.json().catch(() => null);
         if (res.ok && data?.ok) {
           const itemCount = Number(data.itemCount ?? data.item_count ?? 0);
-          // The header count changes even if no cart drawer is listening yet.
           for (const el of document.querySelectorAll('[data-cart-count]')) el.textContent = String(itemCount);
           document.dispatchEvent(new CustomEvent('cart:changed', { detail: { itemCount } }));
           document.dispatchEvent(new CustomEvent('cart:open'));
@@ -255,34 +336,31 @@ const sizeMissing = notice?.sizeMissing ?? false;
             (window as unknown as { coGa?: (n: string, p: unknown) => void }).coGa?.('add_to_cart', { currency: g.currency, value: item.price, items: [item] });
           }
           say('success', 'Added to your cart.');
-        } else if (data?.uncertain) {
-          say('error', 'We could not confirm that. Please check your cart.');
         } else {
-          say('error', data?.reason === 'out_of_stock' || data?.reason === 'not_purchasable' ? 'Sorry, that has just sold out.' : 'Something went wrong. Please try again.');
+          say('error', 'Could not add that to your cart. Please try again.');
         }
       } catch {
-        say('error', 'We could not reach the shop. Please check your connection and try again.');
+        say('error', 'Could not add that to your cart. Please try again.');
       } finally {
         busy = false; update();
       }
     });
 
+    // Sticky buy bar visibility
+    const observer = new IntersectionObserver(([entry]) => {
+      sticky.classList.toggle('is-visible', !entry.isIntersecting);
+      sticky.toggleAttribute('inert', entry.isIntersecting);
+      sticky.setAttribute('aria-hidden', String(entry.isIntersecting));
+    }, { rootMargin: '0px 0px -40px 0px' });
+    observer.observe(add);
+
     stickyAdd.addEventListener('click', () => {
       const sel = read();
-      if (sizeName && !sel[sizeName]) showSizeError();
-      else form.requestSubmit();
+      if (sizeName && !sel[sizeName]) {
+        showSizeError();
+        return;
+      }
+      add.click();
     });
-
-    // The sticky bar slides in when the main button has scrolled out of view.
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        const show = !!entry && !entry.isIntersecting;
-        sticky.classList.toggle('is-visible', show);
-        sticky.toggleAttribute('inert', !show);
-        sticky.setAttribute('aria-hidden', String(!show));
-      }).observe(add);
-    }
-
-    update();
   }
 </script>
