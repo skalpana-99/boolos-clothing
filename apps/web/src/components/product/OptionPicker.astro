@@ -34,7 +34,7 @@ const { name, kind, items, selected, part, error = false, tag = () => undefined 
       </div>
       <div class="colors">
         {items.map((it, i) => (
-          <label class:list={['colorbtn', { 'is-sold-out': it.soldOut }]} aria-pressed={it.value === selected} data-sc-id={tag(`${part}__swatch-${i + 1}`)}>
+          <label class:list={['colorbtn', { 'is-sold-out': it.soldOut }]} data-sc-id={tag(`${part}__swatch-${i + 1}`)}>
             <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} data-value={it.value} />
             <i style={it.swatch ? `background:${it.swatch};` : undefined}></i>
             <span>{it.value}</span>
@@ -50,7 +50,7 @@ const { name, kind, items, selected, part, error = false, tag = () => undefined 
       </div>
       <div class="sizes">
         {items.map((it, i) => (
-          <label class:list={['size', { out: it.disabled || it.soldOut }]} aria-pressed={it.value === selected} data-sc-id={tag(`${part}__button-${i + 1}`)}>
+          <label class:list={['size', { out: it.disabled || it.soldOut }]} data-sc-id={tag(`${part}__button-${i + 1}`)}>
             <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} disabled={it.disabled} data-value={it.value} />
             <span>{it.value}</span>
           </label>
@@ -65,7 +65,7 @@ const { name, kind, items, selected, part, error = false, tag = () => undefined 
       </div>
       <div class="pack-cards">
         {items.map((it, i) => (
-          <label class="pack-card" aria-pressed={it.value === selected} data-sc-id={tag(`${part}__radio-${i + 1}`)}>
+          <label class="pack-card" data-sc-id={tag(`${part}__radio-${i + 1}`)}>
             <input type="radio" class="sr-only" name={`option.${name}`} value={it.value} checked={it.value === selected} disabled={it.disabled} data-value={it.value} />
             <b>{it.value}</b>
             {it.sub && <span class="muted">{it.sub}</span>}

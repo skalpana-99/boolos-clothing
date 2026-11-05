@@ -18,7 +18,7 @@ interface Props {
 
 const { images, title, soldOut = false, tag = () => undefined } = Astro.props;
 ---
-<div class:list={['pdp-gallery', { soldout: soldOut }]} id="gallery" data-gallery data-sc-id={tag('product-gallery')}>
+<div class:list={['pdp-gallery', { soldout: soldOut }]} id="gallery" data-gallery role="region" tabindex="0" aria-label="Product image gallery" data-sc-id={tag('product-gallery')}>
   {images.map((img, i) => (
     <img
       src={img.url}

@@ -38,6 +38,8 @@ const title = 'BOOloS · Everyday Clothing & Active Lifestyle | Drop 01';
 const description = 'Our everyday oversized tees, stretch rib camis and relaxed wide-leg pants. Delivered island-wide in Sri Lanka.';
 ---
 <Shop title={title} description={description}>
+  <link rel="preload" as="image" href="/img/1000443546.jpg" media="(max-width: 700px)" fetchpriority="high" slot="head" />
+  <link rel="preload" as="image" href="/img/hero-navy.jpg" media="(min-width: 701px)" fetchpriority="high" slot="head" />
   <script type="application/ld+json" set:html={ld([storeLd(), websiteLd()])} />
 
   <HeroSlideshow tag={tag} />
