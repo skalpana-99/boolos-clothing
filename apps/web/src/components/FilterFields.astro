@@ -1,120 +1,177 @@
 ---
 /*
- * The filter groups (demo components 34-36), used twice: in the filter drawer and, on the sale at tablet width and
- * up, in the sidebar. Size and Men/Women are toggle chips, price and discount are radios, colour is a swatch list.
+ * Authentic Boolos Filter Groups.
+ * Accords with prototype in boolos local:
+ * - Details accordions with uppercase summaries and count badges (.f-n)
+ * - Size grid with .f-size buttons
+ * - Colour options with .f-sw swatch dots
+ * - Price bands and checkboxes with .f-box checkmarks
  */
 import type { Facets } from '@surge/ports';
 import { listingText as T } from '../content/collections.ts';
 import type { ListingState } from '../lib/listing.ts';
-interface Props { facets: Facets; state: ListingState; wide: boolean; prefix: string; flush?: boolean; tag?: (part: string) => string | undefined }
-const { facets, state, wide, prefix, flush = false, tag = () => undefined } = Astro.props;
-// Clothing sizes in wearing order, then the combined sizes, then numbers.
-const order = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
-const rank = (v: string) => (order.includes(v) ? order.indexOf(v) : v.includes('/') ? 100 : 200 + (parseFloat(v) || 0));
+
+interface Props {
+  facets: Facets;
+  state: ListingState;
+  wide?: boolean;
+  prefix: string;
+  flush?: boolean;
+  tag?: (part: string) => string | undefined;
+}
+
+const { facets, state, wide = false, prefix, tag = () => undefined } = Astro.props;
+
+// Clothing sizes in wearing order
+const order = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'OS'];
+const rank = (v: string) => {
+  const upper = v.toUpperCase();
+  return order.includes(upper) ? order.indexOf(upper) : v.includes('/') ? 100 : 200 + (parseFloat(v) || 0);
+};
 const sizes = [...facets.sizes].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 ---
-{sizes.length > 0 && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__size`)}>
-    <legend class="label">Size</legend>
-    <input type="hidden" name="size" value={state.size.join(',')} data-multi="size" />
-    <div class="chip-grid four">
-      {sizes.map((s) => <button type="button" class="chip tabular" aria-pressed={state.size.includes(s)} data-toggle="size" value={s}>{s}</button>)}
-    </div>
-  </fieldset>
-)}
 {wide && facets.tags.length > 0 && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__gender`)}>
-    <legend class="label">Men / Women</legend>
+  <details class="f-group" open data-sc-id={tag(`${prefix}__gender`)}>
+    <summary>Men / Women {state.gender.length > 0 && <span class="f-n">{state.gender.length}</span>}</summary>
     <input type="hidden" name="gender" value={state.gender.join(',')} data-multi="gender" />
-    <div class="chip-grid two">
+    <div class="f-opts">
       {T.genders.filter((g) => facets.tags.includes(g.value)).map((g) => (
-        <button type="button" class="chip" aria-pressed={state.gender.includes(g.value)} data-toggle="gender" value={g.value}>{g.label}</button>
+        <button type="button" class="f-opt" data-toggle="gender" value={g.value} aria-pressed={state.gender.includes(g.value)}>
+          <b class="f-box" aria-hidden="true" />
+          <span>{g.label}</span>
+        </button>
       ))}
     </div>
-  </fieldset>
+  </details>
 )}
-{wide && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__discount`)}>
-    <legend class="label">Discount</legend>
-    <div class="rows">
-      {T.discounts.map((d) => (
-        <label class="row"><input class="radio" type="radio" name="discount" value={d.value} checked={state.discount === d.value} /><span class="text tabular">{d.label}</span></label>
+
+{sizes.length > 0 && (
+  <details class="f-group" open data-sc-id={tag(`${prefix}__size`)}>
+    <summary>Size {state.size.length > 0 && <span class="f-n">{state.size.length}</span>}</summary>
+    <input type="hidden" name="size" value={state.size.join(',')} data-multi="size" />
+    <div class="f-opts f-opts-size">
+      {sizes.map((s) => (
+        <button
+          type="button"
+          class:list={['f-size', { os: s.toLowerCase() === 'os' }]}
+          data-toggle="size"
+          value={s}
+          aria-pressed={state.size.includes(s)}
+          data-fv={s.toLowerCase()}
+        >
+          {s}
+        </button>
       ))}
     </div>
-  </fieldset>
+  </details>
 )}
-<fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__price`)}>
-  <legend class="label">Price</legend>
-  <div class="rows">
+
+{facets.colours.length > 0 && (
+  <details class="f-group" open data-sc-id={tag(`${prefix}__colour`)}>
+    <summary>Colour {state.colour.length > 0 && <span class="f-n">{state.colour.length}</span>}</summary>
+    <input type="hidden" name="colour" value={state.colour.join(',')} data-multi="colour" />
+    <div class="f-opts">
+      {facets.colours.map((c) => (
+        <button
+          type="button"
+          class="f-opt"
+          data-toggle="colour"
+          value={c.value}
+          aria-pressed={state.colour.includes(c.value)}
+        >
+          <i class="f-sw" style={c.swatch ? `background:${c.swatch};` : undefined} />
+          <span>{c.value}</span>
+        </button>
+      ))}
+    </div>
+  </details>
+)}
+
+<details class="f-group" open data-sc-id={tag(`${prefix}__price`)}>
+  <summary>Price {state.price ? <span class="f-n">1</span> : null}</summary>
+  <div class="f-opts">
     {T.priceBands.map((b) => (
-      <label class="row"><input class="radio" type="radio" name="price" value={b.value} checked={state.price === b.value} /><span class="text tabular">{b.label}</span></label>
+      <label class="f-opt" aria-pressed={state.price === b.value}>
+        <input class="sr-only" type="radio" name="price" value={b.value} checked={state.price === b.value} />
+        <b class="f-box" aria-hidden="true" />
+        <span>{b.label}</span>
+      </label>
     ))}
   </div>
-</fieldset>
-{facets.colours.length > 0 && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__colour`)}>
-    <legend class="label">Colour</legend>
-    <input type="hidden" name="colour" value={state.colour.join(',')} data-multi="colour" />
-    <div class="rows two">
-      {facets.colours.map((c) => (
-        <label class="row"><input class="sr-only" type="checkbox" data-toggle="colour" value={c.value} checked={state.colour.includes(c.value)} /><span class="dot" style={c.swatch ? `background:${c.swatch}` : ''} /><span class="text name">{c.value}</span></label>
+</details>
+
+{wide && (
+  <details class="f-group" open data-sc-id={tag(`${prefix}__discount`)}>
+    <summary>Discount {state.discount ? <span class="f-n">1</span> : null}</summary>
+    <div class="f-opts">
+      {T.discounts.map((d) => (
+        <label class="f-opt" aria-pressed={state.discount === d.value}>
+          <input class="sr-only" type="radio" name="discount" value={d.value} checked={state.discount === d.value} />
+          <b class="f-box" aria-hidden="true" />
+          <span>{d.label}</span>
+        </label>
       ))}
     </div>
-  </fieldset>
+  </details>
 )}
+
 {wide && facets.vendors.length > 1 && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__brand`)}>
-    <legend class="label">Brand</legend>
+  <details class="f-group" open data-sc-id={tag(`${prefix}__brand`)}>
+    <summary>Brand {state.brand.length > 0 && <span class="f-n">{state.brand.length}</span>}</summary>
     <input type="hidden" name="brand" value={state.brand.join(',')} data-multi="brand" />
-    <div class="rows">
+    <div class="f-opts">
       {facets.vendors.map((v) => (
-        <label class="row"><input class="check" type="checkbox" data-toggle="brand" value={v} checked={state.brand.includes(v)} /><span class="text name">{v}</span></label>
+        <button type="button" class="f-opt" data-toggle="brand" value={v} aria-pressed={state.brand.includes(v)}>
+          <b class="f-box" aria-hidden="true" />
+          <span>{v}</span>
+        </button>
       ))}
     </div>
-  </fieldset>
+  </details>
 )}
-<fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__availability`)}>
-  <legend class="label">{T.availability}</legend>
-  <div class="rows">
-    <label class="row"><input class="check" type="checkbox" name="instock" value="1" checked={state.inStock} /><span class="text">{T.inStockOnly}</span></label>
-  </div>
-</fieldset>
+
 {!wide && (
-  <fieldset class:list={{ flush }} data-sc-id={tag(`${prefix}__offers`)}>
-    <legend class="label">Offers</legend>
-    <div class="rows">
-      <label class="row"><input class="check" type="checkbox" name="sale" value="1" checked={state.sale} /><span class="text">{T.reducedOnly}</span></label>
+  <details class="f-group" open data-sc-id={tag(`${prefix}__offers`)}>
+    <summary>Offers {state.sale ? <span class="f-n">1</span> : null}</summary>
+    <div class="f-opts">
+      <label class="f-opt" aria-pressed={state.sale}>
+        <input class="sr-only" type="checkbox" name="sale" value="1" checked={state.sale} />
+        <b class="f-box" aria-hidden="true" />
+        <span>{T.reducedOnly}</span>
+      </label>
     </div>
-  </fieldset>
+  </details>
 )}
+
 <style>
-  fieldset { margin: 0; min-width: 0; padding: 1.5rem 1.25rem; border: 0; border-bottom: 1px solid var(--sc-color-border); }
-  fieldset.flush { padding-inline: 0; }
-  fieldset:last-child { border-bottom: 0; }
-  legend { float: left; width: 100%; margin-bottom: 1rem; padding: 0; }
-  .chip-grid, .rows { clear: both; display: grid; }
-  .chip-grid { gap: 0.375rem; }
-  .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .two { grid-template-columns: 1fr; }
-  .chip-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .chip { height: 2.25rem; min-width: 0; padding: 0 0.25rem; border: 1px solid var(--sc-color-border); background: var(--sc-color-surface); font-size: var(--sc-font-size-xs); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
-  .chip-grid.two .chip { padding: 0 0.75rem; }
-  .chip:hover { border-color: var(--sc-color-text); }
-  .chip[aria-pressed='true'] { border-color: var(--sc-color-text); background: var(--sc-color-text); color: var(--sc-color-on-dark); }
-  .rows.two { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
-  .row { position: relative; display: flex; min-height: 2.5rem; min-width: 0; cursor: pointer; align-items: center; gap: 0.75rem; font-size: var(--sc-font-size-sm); }
-  .text { color: var(--sc-color-ink-soft); transition: color 0.15s; }
-  .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row:hover .text { color: var(--sc-color-text); }
-  .radio, .check { appearance: none; display: grid; flex: none; place-items: center; width: 1rem; height: 1rem; margin: 0; border: 1px solid var(--sc-color-border-strong); border-radius: 0; background: var(--sc-color-surface); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
-  .radio { border-radius: 50%; }
-  .row:hover .radio, .row:hover .check, .radio:checked, .check:checked { border-color: var(--sc-color-text); }
-  .radio:checked::after { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--sc-color-text); }
-  .check:checked { background: var(--sc-color-text); }
-  .check:checked::after { content: ''; width: 0.5rem; height: 0.25rem; margin-top: -0.0625rem; border-left: 2px solid var(--sc-color-on-dark); border-bottom: 2px solid var(--sc-color-on-dark); transform: rotate(-45deg); }
-  .radio:focus-visible, .check:focus-visible { outline: 2px solid var(--sc-color-text); outline-offset: 2px; }
-  .dot { width: 18px; height: 18px; flex: none; border-radius: 999px; box-shadow: 0 0 0 1px rgb(0 0 0 / 15%); margin-left: 2px; margin-right: 2px; transition: box-shadow 0.15s; }
-  input:checked + .dot { box-shadow: 0 0 0 2px var(--sc-color-surface), 0 0 0 4px var(--sc-color-text); }
-  input:focus-visible + .dot { outline: 2px solid var(--sc-color-text); outline-offset: 5px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .f-group { border-top: 1px solid var(--line, #e7e2ea); padding-block: 16px; margin: 0; }
+  .f-group summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font: 600 11px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink, #121014); user-select: none; }
+  .f-group summary::-webkit-details-marker { display: none; }
+  .f-group summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+  .f-group[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+
+  .f-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--brand-strong, #3d044d); color: #fff; font-size: 10px; letter-spacing: 0; display: inline-grid; place-items: center; }
+
+  .f-opts { display: grid; gap: 2px; margin-top: 14px; }
+  .f-opt { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 7px 0; text-align: left; font-size: 14px; font-family: var(--f-body, sans-serif); color: var(--ink, #121014); cursor: pointer; }
+  .f-opt:hover:not(:disabled) span { text-decoration: underline; text-underline-offset: 3px; }
+  .f-opt em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted, #6e6873); font-variant-numeric: tabular-nums; }
+  .f-opt:disabled { opacity: .4; cursor: not-allowed; }
+
+  .f-box { width: 18px; height: 18px; border: 1.5px solid #b9b2be; display: grid; place-items: center; flex: 0 0 auto; transition: background .15s, border-color .15s; }
+  .f-opt[aria-pressed="true"] .f-box, .f-opt:has(input:checked) .f-box { background: var(--ink, #121014); border-color: var(--ink, #121014); }
+  .f-opt[aria-pressed="true"] .f-box::after, .f-opt:has(input:checked) .f-box::after { content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+  .f-opt[aria-pressed="true"] span, .f-opt:has(input:checked) span { font-weight: 700; }
+
+  .f-sw { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line, #e7e2ea); flex: 0 0 auto; box-shadow: inset 0 0 0 2px #fff; }
+  .f-opt[aria-pressed="true"] .f-sw { outline: 1.5px solid var(--ink, #121014); outline-offset: 2px; }
+
+  .f-opts-size { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+  .f-size { min-height: 40px; border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); font: 700 12px/1 var(--f-body, sans-serif); color: var(--ink, #121014); cursor: pointer; display: grid; place-items: center; transition: border-color .15s, background .15s, color .15s; }
+  .f-size:hover:not(:disabled) { border-color: var(--ink, #121014); }
+  .f-size[data-fv="os"], .f-size.os { grid-column: span 2; }
+  .f-size[aria-pressed="true"] { background: var(--ink, #121014); border-color: var(--ink, #121014); color: #fff; }
+  .f-size:disabled { color: #c3bcc7; text-decoration: line-through; cursor: not-allowed; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>

@@ -33,8 +33,8 @@ const colors = colorOption?.values ?? [];
 <article class:list={['card', { soldout: isSoldOut }]} data-product-handle={p.handle} data-sc-id={tag} data-ga-item={ga}>
   <div class="card-media">
     <a class="card-cover" href={`/products/${p.handle}`} aria-label={p.title}></a>
-    <img src={primaryImg} alt={p.title} loading={eager ? 'eager' : 'lazy'} data-main />
-    <img class="alt" src={altImg} alt="" loading="lazy" data-alt />
+    <img src={primaryImg} alt={p.title} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" data-main />
+    <img class="alt" src={altImg} alt="" loading="lazy" decoding="async" data-alt />
 
     <div class="badges">
       {isSoldOut ? (
