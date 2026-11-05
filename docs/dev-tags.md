@@ -34,11 +34,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `account-addresses` | /account | section |
 | `account-addresses__manage` | /account | a |
 | `footer` | every page | footer |
-| `footer__service-links` | /account | ul |
-| `footer__column-shop` | /account | Shop |
-| `footer__column-help` | /account | Help |
-| `footer__column-company` | /account | Company |
-| `footer__visit` | /account | div |
+| `footer__strip` | /account | div |
+| `footer__instagram-tag` | /account | a |
+| `footer__social` | /account | div |
+| `footer__newsletter` | /account | form |
+| `footer__top` | /account | Back to top |
 | `cart-drawer` | /account | div |
 | `cart-drawer__close` | /account | Close |
 | `cart-drawer__free-shipping` | /account | div |
@@ -65,11 +65,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `verify-email` | /checkout | section |
 | `verify-email__dev-link` | /checkout | a |
 | `verify-email__resend` | /checkout | button |
-| `footer__service-links` | /checkout | ul |
-| `footer__column-shop` | /checkout | Shop |
-| `footer__column-help` | /checkout | Help |
-| `footer__column-company` | /checkout | Company |
-| `footer__visit` | /checkout | div |
+| `footer__strip` | /checkout | div |
+| `footer__instagram-tag` | /checkout | a |
+| `footer__social` | /checkout | div |
+| `footer__newsletter` | /checkout | form |
+| `footer__top` | /checkout | Back to top |
 | `cart-drawer` | /checkout | div |
 | `cart-drawer__close` | /checkout | Close |
 | `cart-drawer__free-shipping` | /checkout | div |
@@ -147,11 +147,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `trust-item-2` | / | div |
 | `trust-item-3` | / | div |
 | `trust-item-4` | / | div |
-| `footer__service-links` | / | ul |
-| `footer__column-shop` | / | Shop |
-| `footer__column-help` | / | Help |
-| `footer__column-company` | / | Company |
-| `footer__visit` | / | div |
+| `footer__strip` | / | div |
+| `footer__instagram-tag` | / | a |
+| `footer__social` | / | div |
+| `footer__newsletter` | / | form |
+| `footer__top` | / | Back to top |
 | `cart-drawer` | / | div |
 | `cart-drawer__close` | / | Close |
 | `cart-drawer__free-shipping` | / | div |
@@ -185,11 +185,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `filter-drawer__offers` | /collections/tops | fieldset |
 | `filter-drawer__clear` | /collections/tops | button |
 | `filter-drawer__apply` | /collections/tops | button |
-| `footer__service-links` | /collections/tops | ul |
-| `footer__column-shop` | /collections/tops | Shop |
-| `footer__column-help` | /collections/tops | Help |
-| `footer__column-company` | /collections/tops | Company |
-| `footer__visit` | /collections/tops | div |
+| `footer__strip` | /collections/tops | div |
+| `footer__instagram-tag` | /collections/tops | a |
+| `footer__social` | /collections/tops | div |
+| `footer__newsletter` | /collections/tops | form |
+| `footer__top` | /collections/tops | Back to top |
 | `cart-drawer` | /collections/tops | div |
 | `cart-drawer__close` | /collections/tops | Close |
 | `cart-drawer__free-shipping` | /collections/tops | div |
@@ -234,11 +234,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `filter-drawer__availability` | /collections/sale | fieldset |
 | `filter-drawer__clear` | /collections/sale | button |
 | `filter-drawer__apply` | /collections/sale | button |
-| `footer__service-links` | /collections/sale | ul |
-| `footer__column-shop` | /collections/sale | Shop |
-| `footer__column-help` | /collections/sale | Help |
-| `footer__column-company` | /collections/sale | Company |
-| `footer__visit` | /collections/sale | div |
+| `footer__strip` | /collections/sale | div |
+| `footer__instagram-tag` | /collections/sale | a |
+| `footer__social` | /collections/sale | div |
+| `footer__newsletter` | /collections/sale | form |
+| `footer__top` | /collections/sale | Back to top |
 | `cart-drawer` | /collections/sale | div |
 | `cart-drawer__close` | /collections/sale | Close |
 | `cart-drawer__free-shipping` | /collections/sale | div |
@@ -279,11 +279,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `filter-drawer__availability` | /search | fieldset |
 | `filter-drawer__clear` | /search | button |
 | `filter-drawer__apply` | /search | button |
-| `footer__service-links` | /search | ul |
-| `footer__column-shop` | /search | Shop |
-| `footer__column-help` | /search | Help |
-| `footer__column-company` | /search | Company |
-| `footer__visit` | /search | div |
+| `footer__strip` | /search | div |
+| `footer__instagram-tag` | /search | a |
+| `footer__social` | /search | div |
+| `footer__newsletter` | /search | form |
+| `footer__top` | /search | Back to top |
 | `cart-drawer` | /search | div |
 | `cart-drawer__close` | /search | Close |
 | `cart-drawer__free-shipping` | /search | div |
@@ -338,11 +338,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `related-products` | /products/loyalty-t | section |
 | `related-products__card-1` | /products/loyalty-t | article |
 | `related-products__card-2` | /products/loyalty-t | article |
-| `footer__service-links` | /products/loyalty-t | ul |
-| `footer__column-shop` | /products/loyalty-t | Shop |
-| `footer__column-help` | /products/loyalty-t | Help |
-| `footer__column-company` | /products/loyalty-t | Company |
-| `footer__visit` | /products/loyalty-t | div |
+| `footer__strip` | /products/loyalty-t | div |
+| `footer__instagram-tag` | /products/loyalty-t | a |
+| `footer__social` | /products/loyalty-t | div |
+| `footer__newsletter` | /products/loyalty-t | form |
+| `footer__top` | /products/loyalty-t | Back to top |
 | `cart-drawer` | /products/loyalty-t | div |
 | `cart-drawer__close` | /products/loyalty-t | Close |
 | `cart-drawer__free-shipping` | /products/loyalty-t | div |
@@ -379,11 +379,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `wishlist__card-13` | /wishlist | article |
 | `wishlist__empty` | /wishlist | div |
 | `wishlist__empty-cta` | /wishlist | a |
-| `footer__service-links` | /wishlist | ul |
-| `footer__column-shop` | /wishlist | Shop |
-| `footer__column-help` | /wishlist | Help |
-| `footer__column-company` | /wishlist | Company |
-| `footer__visit` | /wishlist | div |
+| `footer__strip` | /wishlist | div |
+| `footer__instagram-tag` | /wishlist | a |
+| `footer__social` | /wishlist | div |
+| `footer__newsletter` | /wishlist | form |
+| `footer__top` | /wishlist | Back to top |
 | `cart-drawer` | /wishlist | div |
 | `cart-drawer__close` | /wishlist | Close |
 | `cart-drawer__free-shipping` | /wishlist | div |
@@ -427,11 +427,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `faq__group-3-items__toggle-2` | /pages/faq | summary |
 | `help-aside` | /pages/faq | aside |
 | `help-aside__link` | /pages/faq | a |
-| `footer__service-links` | /pages/faq | ul |
-| `footer__column-shop` | /pages/faq | Shop |
-| `footer__column-help` | /pages/faq | Help |
-| `footer__column-company` | /pages/faq | Company |
-| `footer__visit` | /pages/faq | div |
+| `footer__strip` | /pages/faq | div |
+| `footer__instagram-tag` | /pages/faq | a |
+| `footer__social` | /pages/faq | div |
+| `footer__newsletter` | /pages/faq | form |
+| `footer__top` | /pages/faq | Back to top |
 | `cart-drawer` | /pages/faq | div |
 | `cart-drawer__close` | /pages/faq | Close |
 | `cart-drawer__free-shipping` | /pages/faq | div |
@@ -465,11 +465,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `contact-form__email` | /pages/contact | input |
 | `contact-form__message` | /pages/contact | textarea |
 | `contact-form__submit` | /pages/contact | button |
-| `footer__service-links` | /pages/contact | ul |
-| `footer__column-shop` | /pages/contact | Shop |
-| `footer__column-help` | /pages/contact | Help |
-| `footer__column-company` | /pages/contact | Company |
-| `footer__visit` | /pages/contact | div |
+| `footer__strip` | /pages/contact | div |
+| `footer__instagram-tag` | /pages/contact | a |
+| `footer__social` | /pages/contact | div |
+| `footer__newsletter` | /pages/contact | form |
+| `footer__top` | /pages/contact | Back to top |
 | `cart-drawer` | /pages/contact | div |
 | `cart-drawer__close` | /pages/contact | Close |
 | `cart-drawer__free-shipping` | /pages/contact | div |
@@ -494,11 +494,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `track-order__number` | /pages/track-order | input |
 | `track-order__mobile` | /pages/track-order | input |
 | `track-order__submit` | /pages/track-order | button |
-| `footer__service-links` | /pages/track-order | ul |
-| `footer__column-shop` | /pages/track-order | Shop |
-| `footer__column-help` | /pages/track-order | Help |
-| `footer__column-company` | /pages/track-order | Company |
-| `footer__visit` | /pages/track-order | div |
+| `footer__strip` | /pages/track-order | div |
+| `footer__instagram-tag` | /pages/track-order | a |
+| `footer__social` | /pages/track-order | div |
+| `footer__newsletter` | /pages/track-order | form |
+| `footer__top` | /pages/track-order | Back to top |
 | `cart-drawer` | /pages/track-order | div |
 | `cart-drawer__close` | /pages/track-order | Close |
 | `cart-drawer__free-shipping` | /pages/track-order | div |
@@ -522,11 +522,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `policy__body` | /policies/refund-policy | div |
 | `help-aside` | /policies/refund-policy | aside |
 | `help-aside__link` | /policies/refund-policy | a |
-| `footer__service-links` | /policies/refund-policy | ul |
-| `footer__column-shop` | /policies/refund-policy | Shop |
-| `footer__column-help` | /policies/refund-policy | Help |
-| `footer__column-company` | /policies/refund-policy | Company |
-| `footer__visit` | /policies/refund-policy | div |
+| `footer__strip` | /policies/refund-policy | div |
+| `footer__instagram-tag` | /policies/refund-policy | a |
+| `footer__social` | /policies/refund-policy | div |
+| `footer__newsletter` | /policies/refund-policy | form |
+| `footer__top` | /policies/refund-policy | Back to top |
 | `cart-drawer` | /policies/refund-policy | div |
 | `cart-drawer__close` | /policies/refund-policy | Close |
 | `cart-drawer__free-shipping` | /policies/refund-policy | div |
@@ -549,11 +549,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `cart-page__empty` | /cart | div |
 | `cart-page__empty-1` | /cart | a |
 | `cart-page__empty-2` | /cart | a |
-| `footer__service-links` | /cart | ul |
-| `footer__column-shop` | /cart | Shop |
-| `footer__column-help` | /cart | Help |
-| `footer__column-company` | /cart | Company |
-| `footer__visit` | /cart | div |
+| `footer__strip` | /cart | div |
+| `footer__instagram-tag` | /cart | a |
+| `footer__social` | /cart | div |
+| `footer__newsletter` | /cart | form |
+| `footer__top` | /cart | Back to top |
 | `cart-drawer` | /cart | div |
 | `cart-drawer__close` | /cart | Close |
 | `cart-drawer__free-shipping` | /cart | div |
@@ -587,11 +587,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `sign-in-form__password` | /account/login | input |
 | `sign-in-form__submit` | /account/login | button |
 | `sign-in-form__forgot` | /account/login | a |
-| `footer__service-links` | /account/login | ul |
-| `footer__column-shop` | /account/login | Shop |
-| `footer__column-help` | /account/login | Help |
-| `footer__column-company` | /account/login | Company |
-| `footer__visit` | /account/login | div |
+| `footer__strip` | /account/login | div |
+| `footer__instagram-tag` | /account/login | a |
+| `footer__social` | /account/login | div |
+| `footer__newsletter` | /account/login | form |
+| `footer__top` | /account/login | Back to top |
 | `cart-drawer` | /account/login | div |
 | `cart-drawer__close` | /account/login | Close |
 | `cart-drawer__free-shipping` | /account/login | div |
@@ -623,11 +623,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `register-form__confirm-password` | /account/register | input |
 | `register-form__consent` | /account/register | div |
 | `register-form__submit` | /account/register | button |
-| `footer__service-links` | /account/register | ul |
-| `footer__column-shop` | /account/register | Shop |
-| `footer__column-help` | /account/register | Help |
-| `footer__column-company` | /account/register | Company |
-| `footer__visit` | /account/register | div |
+| `footer__strip` | /account/register | div |
+| `footer__instagram-tag` | /account/register | a |
+| `footer__social` | /account/register | div |
+| `footer__newsletter` | /account/register | form |
+| `footer__top` | /account/register | Back to top |
 | `cart-drawer` | /account/register | div |
 | `cart-drawer__close` | /account/register | Close |
 | `cart-drawer__free-shipping` | /account/register | div |
@@ -652,11 +652,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `reset-form__login` | /account/reset | input |
 | `reset-form__submit` | /account/reset | button |
 | `reset-form__back` | /account/reset | a |
-| `footer__service-links` | /account/reset | ul |
-| `footer__column-shop` | /account/reset | Shop |
-| `footer__column-help` | /account/reset | Help |
-| `footer__column-company` | /account/reset | Company |
-| `footer__visit` | /account/reset | div |
+| `footer__strip` | /account/reset | div |
+| `footer__instagram-tag` | /account/reset | a |
+| `footer__social` | /account/reset | div |
+| `footer__newsletter` | /account/reset | form |
+| `footer__top` | /account/reset | Back to top |
 | `cart-drawer` | /account/reset | div |
 | `cart-drawer__close` | /account/reset | Close |
 | `cart-drawer__free-shipping` | /account/reset | div |
@@ -679,11 +679,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `verify` | /account/verify | section |
 | `verify__dead-link` | /account/verify | div |
 | `verify__account` | /account/verify | a |
-| `footer__service-links` | /account/verify | ul |
-| `footer__column-shop` | /account/verify | Shop |
-| `footer__column-help` | /account/verify | Help |
-| `footer__column-company` | /account/verify | Company |
-| `footer__visit` | /account/verify | div |
+| `footer__strip` | /account/verify | div |
+| `footer__instagram-tag` | /account/verify | a |
+| `footer__social` | /account/verify | div |
+| `footer__newsletter` | /account/verify | form |
+| `footer__top` | /account/verify | Back to top |
 | `cart-drawer` | /account/verify | div |
 | `cart-drawer__close` | /account/verify | Close |
 | `cart-drawer__free-shipping` | /account/verify | div |
@@ -708,11 +708,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `setup-dead__notice` | /account/setup | div |
 | `setup-dead__forgot` | /account/setup | a |
 | `setup__back` | /account/setup | a |
-| `footer__service-links` | /account/setup | ul |
-| `footer__column-shop` | /account/setup | Shop |
-| `footer__column-help` | /account/setup | Help |
-| `footer__column-company` | /account/setup | Company |
-| `footer__visit` | /account/setup | div |
+| `footer__strip` | /account/setup | div |
+| `footer__instagram-tag` | /account/setup | a |
+| `footer__social` | /account/setup | div |
+| `footer__newsletter` | /account/setup | form |
+| `footer__top` | /account/setup | Back to top |
 | `cart-drawer` | /account/setup | div |
 | `cart-drawer__close` | /account/setup | Close |
 | `cart-drawer__free-shipping` | /account/setup | div |
@@ -736,11 +736,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `not-found__button-1` | /does-not-exist | a |
 | `not-found__button-2` | /does-not-exist | a |
 | `not-found__button-3` | /does-not-exist | a |
-| `footer__service-links` | /does-not-exist | ul |
-| `footer__column-shop` | /does-not-exist | Shop |
-| `footer__column-help` | /does-not-exist | Help |
-| `footer__column-company` | /does-not-exist | Company |
-| `footer__visit` | /does-not-exist | div |
+| `footer__strip` | /does-not-exist | div |
+| `footer__instagram-tag` | /does-not-exist | a |
+| `footer__social` | /does-not-exist | div |
+| `footer__newsletter` | /does-not-exist | form |
+| `footer__top` | /does-not-exist | Back to top |
 | `cart-drawer` | /does-not-exist | div |
 | `cart-drawer__close` | /does-not-exist | Close |
 | `cart-drawer__free-shipping` | /does-not-exist | div |
@@ -772,11 +772,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `change-password-form__current` | /account/profile | input |
 | `change-password-form__new` | /account/profile | input |
 | `change-password-form__submit` | /account/profile | button |
-| `footer__service-links` | /account/profile | ul |
-| `footer__column-shop` | /account/profile | Shop |
-| `footer__column-help` | /account/profile | Help |
-| `footer__column-company` | /account/profile | Company |
-| `footer__visit` | /account/profile | div |
+| `footer__strip` | /account/profile | div |
+| `footer__instagram-tag` | /account/profile | a |
+| `footer__social` | /account/profile | div |
+| `footer__newsletter` | /account/profile | form |
+| `footer__top` | /account/profile | Back to top |
 | `cart-drawer` | /account/profile | div |
 | `cart-drawer__close` | /account/profile | Close |
 | `cart-drawer__free-shipping` | /account/profile | div |
@@ -823,11 +823,11 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `address-form__district` | /account/addresses | select |
 | `address-form__default` | /account/addresses | label |
 | `address-form__submit` | /account/addresses | button |
-| `footer__service-links` | /account/addresses | ul |
-| `footer__column-shop` | /account/addresses | Shop |
-| `footer__column-help` | /account/addresses | Help |
-| `footer__column-company` | /account/addresses | Company |
-| `footer__visit` | /account/addresses | div |
+| `footer__strip` | /account/addresses | div |
+| `footer__instagram-tag` | /account/addresses | a |
+| `footer__social` | /account/addresses | div |
+| `footer__newsletter` | /account/addresses | form |
+| `footer__top` | /account/addresses | Back to top |
 | `cart-drawer` | /account/addresses | div |
 | `cart-drawer__close` | /account/addresses | Close |
 | `cart-drawer__free-shipping` | /account/addresses | div |

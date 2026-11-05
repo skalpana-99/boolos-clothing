@@ -1,85 +1,424 @@
 ---
-/* Dark footer: three service links, brand blurb, link columns, address and opening hours, legal line. */
-import Icon from './Icon.astro';
-import Logo from './Logo.astro';
-import { footer } from '../content/shell.ts';
+interface Props {
+  tag?: (part: string) => string | undefined;
+}
 
-interface Props { tag?: (part: string) => string | undefined }
 const { tag = () => undefined } = Astro.props;
-const ext = (external?: boolean) => (external ? { target: '_blank', rel: 'noopener' } : {});
+
+const stripPhotos = [
+  { img: '/img/1000443543.jpg', href: '/products/loyalty-t', alt: 'Boolos everyday wear' },
+  { img: '/img/1000693344.jpg', href: '/products/two-tone-cami', alt: 'Two Tone Cami' },
+  { img: '/img/1000790871.jpg', href: '/products/boyfriend-pants', alt: 'Boyfriend Pants' },
+  { img: '/img/1000443546.jpg', href: '/products/loyalty-t', alt: 'Boolos collection' },
+  { img: '/img/1000693300.jpg', href: '/products/loyalty-t', alt: 'Tank Top' },
+  { img: '/img/1000443551.jpg', href: '/products/loyalty-t', alt: 'Boolos style' },
+];
+
+const shopLinks = [
+  { label: 'Shop all', href: '/collections/all' },
+  { label: 'Women', href: '/collections/women' },
+  { label: 'Men', href: '/collections/men' },
+  { label: 'Accessories', href: '/collections/accessories' },
+  { label: 'Offers', href: '/collections/sale' },
+  { label: 'About us', href: '/pages/about' },
+];
+
+const helpLinks = [
+  { label: 'Track an order', href: '/pages/track-order' },
+  { label: 'Delivery', href: '/policies/shipping-policy' },
+  { label: 'Returns & exchanges', href: '/policies/refund-policy' },
+  { label: 'FAQ', href: '/pages/faq' },
+  { label: 'Contact us', href: '/pages/contact' },
+];
 ---
-<footer class="site-footer" data-sc-id={tag('footer')}>
-  <div class="page-container">
-    <ul class="service" data-sc-id={tag('footer__service-links')}>
-      {footer.serviceLinks.map((l) => (
-        <li>
-          <a href={l.href} {...ext(l.external)}>
-            <span><span class="label">{l.label}</span><span class="sub">{l.sub}</span></span>
-            <Icon name="arrow-up-right" size={18} />
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-  <div class="page-container columns">
-    <div class="brand-block">
-      <a class="footer-logo" href="/" aria-label="Boolos home"><Logo /></a>
-      <p class="blurb">{footer.blurb}</p>
-    </div>
-    {footer.columns.map((c) => (
-      <nav aria-label={c.title} data-sc-id={tag(`footer__column-${c.title.toLowerCase()}`)}>
-        <h2 class="eyebrow heading">{c.title}</h2>
-        <ul class="links">{c.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-      </nav>
+<footer class="site" id="footer" data-sc-id={tag('footer')}>
+  <div class="fc-strip" data-sc-id={tag('footer__strip')}>
+    {stripPhotos.map((p) => (
+      <a href={p.href} aria-label={p.alt}>
+        <img src={p.img} alt={p.alt} loading="lazy" />
+      </a>
     ))}
-    <div data-sc-id={tag('footer__visit')}>
-      <h2 class="eyebrow heading">{footer.visit.title}</h2>
-      <address>{footer.visit.address.map((line) => <>{line}<br /></>)}</address>
-      <dl class="hours">
-        {footer.visit.hours.map((h) => <><dt>{h.days}</dt><dd>{h.time}</dd></>)}
-      </dl>
-    </div>
+    <a class="fc-tag" href="https://instagram.com" target="_blank" rel="noopener" data-sc-id={tag('footer__instagram-tag')}>
+      @boolos
+    </a>
   </div>
-  <div class="page-container">
-    <div class="legal">{footer.legal.map((l) => <p>{l}</p>)}</div>
+
+  <div class="wrap">
+    <div class="fc-grid">
+      <div class="fc-col">
+        <a href="/" class="logo" aria-label="Boolos home">BOOloS</a>
+        <p>Everyday clothing for a young crowd. Online only, delivered island-wide.</p>
+        <div class="ft-social" data-sc-id={tag('footer__social')}>
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Boolos on Instagram">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="4.5" />
+              <circle cx="12" cy="12" r="3.6" />
+              <circle cx="16.8" cy="7.2" r="0.7" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="/pages/contact" aria-label="Message us on WhatsApp">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z" />
+              <path d="M9.2 9.3c.2 2.4 3 5.2 5.5 5.5l1-1.2-1.8-1-1 .7c-.9-.4-1.8-1.3-2.2-2.2l.7-1-1-1.8z" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a href="/pages/contact" aria-label="Email us">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5.5" width="18" height="13" rx="1" />
+              <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="fc-col">
+        <h4>Shop</h4>
+        <ul>
+          {shopLinks.map((l) => (
+            <li><a href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="fc-col">
+        <h4>Help</h4>
+        <ul>
+          {helpLinks.map((l) => (
+            <li><a href={l.href}>{l.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="fc-col">
+        <h4>Newsletter</h4>
+        <p>New drops and launch offers, straight to your inbox.</p>
+        <form class="nl-form" id="nl-form" action="#" method="post" data-sc-id={tag('footer__newsletter')}>
+          <label for="nl-email" class="sr-only">Email address</label>
+          <input type="email" id="nl-email" placeholder="Your email address" autocomplete="email" required />
+          <button type="submit">
+            Sign up
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="fc-bottom">
+      <div class="fc-legal">
+        <span>© 2026 Boolos</span>
+        <a href="/policies/privacy-policy">Privacy</a>
+        <a href="/policies/terms-of-service">Terms</a>
+      </div>
+
+      <div class="pay-logos" aria-label="Accepted payment methods">
+        <svg viewBox="0 0 46 30" width="46" height="30" role="img" aria-label="Visa">
+          <rect width="46" height="30" rx="4" fill="#fff" />
+          <text x="23" y="20" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="900" font-style="italic" letter-spacing=".4" fill="#1434CB">VISA</text>
+        </svg>
+        <svg viewBox="0 0 46 30" width="46" height="30" role="img" aria-label="Mastercard">
+          <rect width="46" height="30" rx="4" fill="#fff" />
+          <circle cx="18.5" cy="15" r="8" fill="#EB001B" />
+          <circle cx="27.5" cy="15" r="8" fill="#F79E1B" />
+          <path d="M23 8.4a8 8 0 0 1 0 13.2a8 8 0 0 1 0-13.2z" fill="#FF5F00" />
+        </svg>
+        <svg viewBox="0 0 46 30" width="46" height="30" role="img" aria-label="American Express">
+          <rect width="46" height="30" rx="4" fill="#016FD0" />
+          <text x="23" y="19.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="900" letter-spacing=".6" fill="#fff">AMEX</text>
+        </svg>
+        <svg viewBox="0 0 46 30" width="46" height="30" role="img" aria-label="Payable">
+          <rect width="46" height="30" rx="4" fill="#fff" />
+          <text x="23" y="19" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#121014">payable</text>
+        </svg>
+      </div>
+
+      <button class="ft-up" type="button" data-to-top aria-label="Back to top" data-sc-id={tag('footer__top')}>
+        Back to top ↑
+      </button>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
-  .service { display: grid; border-bottom: 1px solid var(--sc-color-line-on-dark); }
-  .service a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; border-bottom: 1px solid var(--sc-color-line-on-dark); text-decoration: none; transition: color 0.2s; }
-  .service a:hover { color: rgb(255 255 255 / 80%); }
-  .service .label { display: block; }
-  .sub { display: block; margin-top: 0.25rem; font-size: var(--sc-font-size-xs); color: rgb(255 255 255 / 55%); }
-  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 1.5rem; padding-block: 3.5rem; }
-  .brand-block { grid-column: span 2; }
-  .footer-logo { display: block; width: 140px; }
-  .blurb { max-width: 30ch; margin-top: 1.25rem; font-size: var(--sc-font-size-sm); line-height: 1.625; color: rgb(255 255 255 / 65%); }
-  .heading { margin: 0 0 1.25rem; color: var(--sc-color-on-dark-faint); }
-  .links { display: flex; flex-direction: column; gap: 0.625rem; font-size: var(--sc-font-size-sm); }
-  .links a { color: rgb(255 255 255 / 85%); text-decoration: none; }
-  .links a:hover { color: var(--sc-color-on-dark); text-decoration: underline; text-underline-offset: 4px; }
-  address { font-size: var(--sc-font-size-sm); font-style: normal; line-height: 1.625; color: rgb(255 255 255 / 85%); }
-  .hours { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 1rem 0 0; font-size: var(--sc-font-size-sm); }
-  .hours dt { color: rgb(255 255 255 / 55%); }
-  .hours dd { margin: 0; color: rgb(255 255 255 / 85%); }
-  .legal { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--sc-color-line-on-dark); font-size: var(--sc-text-meta); text-transform: uppercase; letter-spacing: var(--sc-tracking-label); color: rgb(255 255 255 / 50%); }
-  .legal p { margin: 0; }
+  footer.site {
+    background: var(--ink, #121014);
+    color: #cfc8d4;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding-inline: clamp(16px, 3vw, 40px);
+  }
 
-  @media (min-width: 640px) {
-    .service { grid-template-columns: repeat(3, 1fr); }
-    .service li + li a { padding-left: 1.5rem; }
-    .service a { border-bottom: 0; padding-right: 1.5rem; }
-    .service li:not(:last-child) a { border-right: 1px solid var(--sc-color-line-on-dark); }
+  .fc-strip {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: relative;
   }
-  @media (min-width: 768px) {
-    .columns { grid-template-columns: repeat(4, 1fr); padding-block: 5rem; }
-    .brand-block { grid-column: span 4; }
-    .legal { flex-direction: row; justify-content: space-between; }
+  .fc-strip a {
+    aspect-ratio: 1;
+    overflow: hidden;
+    display: block;
   }
-  @media (min-width: 1024px) {
-    .columns { grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr; }
-    .brand-block { grid-column: auto; }
+  .fc-strip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .6s ease;
+  }
+  .fc-strip a:hover img {
+    transform: scale(1.06);
+  }
+  .fc-strip .fc-tag {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    aspect-ratio: auto;
+    background: #fff;
+    color: var(--ink, #121014);
+    padding: 12px 20px;
+    font: 700 13px/1 var(--f-body, sans-serif);
+    letter-spacing: .08em;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    transition: background .2s, color .2s;
+    z-index: 2;
+  }
+  .fc-strip .fc-tag:hover {
+    background: var(--brand-strong, #3d044d);
+    color: #fff;
+  }
+
+  .fc-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1.5fr;
+    border-bottom: 1px solid #2c2830;
+  }
+  .fc-col {
+    padding: clamp(32px, 4vw, 56px) clamp(16px, 2.5vw, 36px);
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    border-left: 1px solid #2c2830;
+  }
+  .fc-col:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .fc-col:last-child {
+    padding-right: 0;
+  }
+  .fc-col p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #cfc8d4;
+    margin: 0;
+  }
+  .fc-col .logo {
+    justify-self: start;
+    background: transparent;
+    padding: 0;
+    font: 600 30px/1 var(--f-logo, 'Playfair Display', Georgia, serif);
+    color: #fff;
+    text-decoration: none;
+    letter-spacing: .02em;
+  }
+  .fc-col h4 {
+    margin: 0 0 4px;
+    font: 700 11px/1 var(--f-body, sans-serif);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #8f8894;
+  }
+  .fc-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 11px;
+    font-size: 14px;
+  }
+  .fc-col ul a {
+    color: #cfc8d4;
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .fc-col ul a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ft-social {
+    display: flex;
+    gap: 8px;
+  }
+  .ft-social a {
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid #3a3440;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #cfc8d4;
+    text-decoration: none;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .ft-social a:hover {
+    background: var(--brand-strong, #3d044d);
+    border-color: var(--brand-strong, #3d044d);
+    color: #fff;
+  }
+
+  .nl-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #fff;
+  }
+  .nl-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: 500 15px/1 var(--f-body, sans-serif);
+  }
+  .nl-form input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .nl-form input:focus {
+    outline: none;
+  }
+  .nl-form button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: var(--ink, #121014);
+    border: 0;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font: 700 12px/1 var(--f-body, sans-serif);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+    white-space: nowrap;
+  }
+  .nl-form button:hover {
+    background: var(--brand-strong, #3d044d);
+    color: #fff;
+  }
+  .nl-form:focus-within {
+    border-color: var(--brand-light, #ce90df);
+  }
+
+  .fc-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+    font-size: 13px;
+    color: #8f8894;
+  }
+  .fc-legal {
+    display: flex;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .fc-legal a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .fc-legal a:hover {
+    color: #fff;
+  }
+  .pay-logos {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .ft-up {
+    background: none;
+    border: 0;
+    color: #8f8894;
+    font: 600 12px/1 var(--f-body, sans-serif);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .ft-up:hover {
+    color: #fff;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .fc-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .fc-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .fc-col:nth-child(2) {
+      border-left: 0;
+    }
+    .fc-col:nth-child(3) {
+      border-left: 0;
+      border-top: 1px solid #2c2830;
+    }
+    .fc-col:nth-child(4) {
+      border-top: 1px solid #2c2830;
+    }
+  }
+  @media (max-width: 600px) {
+    .fc-grid {
+      grid-template-columns: 1fr;
+    }
+    .fc-col {
+      border-left: 0 !important;
+      border-top: 1px solid #2c2830;
+      padding-inline: 0 !important;
+    }
+    .fc-col:first-child {
+      border-top: 0;
+    }
   }
 </style>
+
+<script>
+  document.querySelector('[data-to-top]')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const nlForm = document.getElementById('nl-form') as HTMLFormElement | null;
+  nlForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector('button');
+    if (btn) {
+      btn.textContent = 'Subscribed!';
+      setTimeout(() => {
+        btn.innerHTML = 'Sign up <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+      }, 3000);
+    }
+  });
+</script>
