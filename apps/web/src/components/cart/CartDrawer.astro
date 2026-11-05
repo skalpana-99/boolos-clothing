@@ -153,11 +153,11 @@ const back = Astro.url.pathname;
 </script>
 
 <style>
-  .cart-drawer { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+  .cart-drawer { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
   .cart-drawer.is-open { pointer-events: auto; }
-  .scrim { position: absolute; inset: 0; background: var(--sc-color-backdrop); opacity: 0; transition: opacity var(--sc-duration-slow) var(--sc-ease); }
+  .scrim { position: absolute; inset: 0; background: rgba(18,16,20,.5); opacity: 0; transition: opacity .25s ease; }
   .is-open .scrim { opacity: 1; }
-  .panel { position: absolute; inset-block: 0; right: 0; display: flex; width: 100%; max-width: var(--sc-drawer-width); flex-direction: column; background: var(--sc-color-surface); outline: none; transform: translateX(100%); transition: transform var(--sc-duration-slow) var(--sc-ease); }
+  .panel { position: absolute; inset-block: 0; right: 0; display: flex; width: min(440px, 100%); flex-direction: column; background: var(--bg, #ffffff); outline: none; transform: translateX(100%); transition: transform .3s ease; padding-top: env(safe-area-inset-top, 0px); }
   .is-open .panel { transform: none; }
   .content { display: flex; min-height: 0; flex: 1; flex-direction: column; }
   .content > :global(*) { flex: 1; min-height: 0; }
