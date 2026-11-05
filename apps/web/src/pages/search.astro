@@ -1,48 +1,101 @@
 ---
+/*
+ * Authentic Boolos Search Page.
+ * Matches boolos local V.search:
+ * - Search input with submit button
+ * - When query matches: renders listing with matching products
+ * - When empty: displays "Popular right now" products grid
+ */
 import Shop from '../layouts/Shop.astro';
 import ListingPage from '../components/ListingPage.astro';
+import ProductCard from '../components/ProductCard.astro';
 import { activeCount, readListing, toQuery } from '../lib/listing.ts';
 import { shop } from '../lib/shop.ts';
 import { tagger } from '../lib/dev-tags.ts';
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
 const state = readListing(Astro.url);
-const [deals, result] = await Promise.all([shop().getDeals(), q ? shop().browse(toQuery(state, { q })) : Promise.resolve(null)]);
+const [deals, allProducts, result] = await Promise.all([
+  shop().getDeals(),
+  shop().browse({ limit: 12 }),
+  q ? shop().browse(toQuery(state, { q })) : Promise.resolve(null),
+]);
+
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Search' }];
-const buttons = [
-  { label: 'Shop all', href: '/collections/all' },
-  { label: 'T-Shirts', href: '/collections/t-shirts' },
-  { label: 'Tops', href: '/collections/tops' },
-  { label: 'Bottoms', href: '/collections/bottoms' },
-];
 ---
-<Shop title={q ? `Search: ${q}` : 'Search'} noindex>
-  {/* Words that match nothing get the no-results page; filters that match nothing keep the listing (its empty message). */}
+<Shop title={q ? `Search: ${q} · BOOloS` : 'Search · BOOloS'} noindex>
   {result && (result.total > 0 || activeCount(state) > 0) ? (
-    <ListingPage path="/search" title={`“${q}”`} crumbs={crumbs} result={result} state={state} deals={deals} defaultSort="newest" wideFilters keep={{ q }} tag={tag} />
+    <ListingPage
+      path="/search"
+      title={`“${q}”`}
+      crumbs={crumbs}
+      result={result}
+      state={state}
+      deals={deals}
+      defaultSort="newest"
+      wideFilters
+      keep={{ q }}
+      tag={tag}
+    />
   ) : (
-    <div class="page-container search-page" data-sc-id={tag('search')}>
-      <p class="label muted">Search</p>
-      <h1>{q ? <>No results for “{q}”.</> : 'What are you looking for?'}</h1>
-      <p class="muted">{q ? 'Check the spelling or try a simpler word, like tee, cami, pants, shaker or bottle.' : 'Search by product name or collection.'}</p>
-      <form action="/search" method="get" role="search" class="search-form" data-sc-id={tag('search__form')}>
-        <label class="sr-only" for="search-page-q">Search products</label>
-        <input id="search-page-q" name="q" type="search" value={q} placeholder="Search tees, camis, pants..." />
-        <button class="sc-button" type="submit">Search</button>
+    <div class="wrap search-view" data-sc-id={tag('search')}>
+      <div class="page-head">
+        <h1>Search</h1>
+      </div>
+
+      <form action="/search" method="get" role="search" class="searchbox" id="search-form" data-sc-id={tag('search__form')}>
+        <label class="sr-only" for="q">Search products</label>
+        <input
+          id="q"
+          name="q"
+          type="search"
+          value={q}
+          placeholder="Tees, pants, tops…"
+          autocomplete="off"
+        />
+        <button class="btn btn-ink" type="submit">Search</button>
       </form>
-      <div class="buttons">{buttons.map((b) => <a class="sc-button sc-button--ghost" href={b.href}>{b.label}</a>)}</div>
+
+      <div class="search-suggestions">
+        <p class="eyebrow muted">Popular right now</p>
+        <ul class="grid cols-3" data-sc-id={tag('product-grid')}>
+          {allProducts.products.slice(0, 6).map((p, i) => (
+            <li><ProductCard product={p} deals={deals} eager={i < 4} tag={tag(`search-card-${i + 1}`)} listName="Popular search" index={i} /></li>
+          ))}
+        </ul>
+      </div>
     </div>
   )}
 </Shop>
 
 <style>
-  .search-page { max-width: 42rem; margin-inline: auto; padding-block: 4rem 6rem; text-align: center; }
-  h1 { font-size: var(--sc-text-h2); letter-spacing: -0.035em; }
-  .muted { color: var(--sc-color-muted); }
-  .search-form { display: flex; gap: 0.5rem; margin: 2rem 0 1.5rem; }
-  .search-form input { flex: 1; height: 3rem; padding: 0 1rem; border: 1px solid var(--sc-color-border-strong); font: inherit; }
-  .search-form input:focus { border-color: var(--sc-color-text); outline: none; }
-  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+  .search-view { padding-block: 36px 80px; }
+  
+  .page-head { margin-bottom: 24px; }
+  h1 { font: 700 clamp(36px, 5vw, 64px)/.95 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; color: var(--ink, #121014); }
+
+  .searchbox { display: flex; gap: 8px; max-width: 640px; margin-bottom: 48px; }
+  .searchbox input { flex: 1; min-height: 48px; border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); padding: 0 16px; font: 500 15px/1 var(--f-body, sans-serif); color: var(--ink, #121014); border-radius: 4px; }
+  .searchbox input:focus { border-color: var(--ink, #121014); outline: none; }
+  
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; font: 700 13px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; border: 0; cursor: pointer; }
+  .btn-ink { background: var(--ink, #121014); color: #fff; transition: background .15s; }
+  .btn-ink:hover { background: var(--brand, #55066b); }
+
+  .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #6e6873); margin-bottom: 18px; }
+
+  .grid { display: grid; list-style: none; padding: 0; margin: 0; }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 16px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 1000px) {
+    .grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .searchbox { flex-direction: column; }
+    .grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
+  }
 </style>

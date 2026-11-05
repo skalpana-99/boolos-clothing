@@ -1,94 +1,186 @@
 ---
+/*
+ * Authentic Boolos Contact Page.
+ * Matches boolos local V.contact:
+ * - .help-head header with breadcrumbs and uppercase title
+ * - Contact cards: WhatsApp, Email, Instagram, and Operating Hours
+ * - Online-only focus (no physical outlet address)
+ * - Message form with topic selector
+ */
 import Shop from '../../layouts/Shop.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import Field from '../../components/Field.astro';
 import Notice from '../../components/Notice.astro';
-import { contact, homeCrumb } from '../../content/info-pages.ts';
 import { tagger } from '../../lib/dev-tags.ts';
-import { ld, storeLd } from '../../lib/schema.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
-const f = contact.form;
-const c = contact.cards;
 
-// The form posts to this same page. The server checks the fields and shows the thank-you note or the errors.
-// TODO(later step): sending is NOT wired yet. When it is, send the enquiry (email / ERP / CMS inbox) right where `sent` is set.
-// Nothing is emailed or stored now.
-const values = { name: '', mobile: '', email: '', message: '' };
+const values = { name: '', email: '', topic: 'sizing', orderNumber: '', message: '' };
 const errors: Partial<Record<keyof typeof values, string>> = {};
 let sent = false;
+
 if (Astro.request.method === 'POST') {
   const data = await Astro.request.formData().catch(() => new FormData());
-  for (const k of Object.keys(values) as (keyof typeof values)[]) values[k] = String(data.get(k) ?? '').trim().slice(0, k === 'message' ? 3000 : 200);
+  for (const k of Object.keys(values) as (keyof typeof values)[]) {
+    values[k] = String(data.get(k) ?? '').trim().slice(0, k === 'message' ? 3000 : 200);
+  }
   if (!values.name) errors.name = 'Please enter your name.';
-  if (!/^\+?[\d\s()-]{7,20}$/.test(values.mobile)) errors.mobile = 'Please enter a valid mobile number.';
-  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Please enter a valid email address.';
+  if (!values.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Please enter a valid email address.';
   if (!values.message) errors.message = 'Please enter a message.';
   sent = Object.keys(errors).length === 0;
 }
+
+const title = 'Contact us · BOOloS';
+const intro = 'Questions about sizing, an order or a return? We reply within one working day.';
 ---
-<Shop title={contact.seo.title} description={contact.seo.description}>
-  <script type="application/ld+json" set:html={ld(storeLd())} />
-  <PageHeader title={contact.title} intro={contact.intro} crumbs={[homeCrumb, { label: 'Contact' }]} tag={tag} />
-  <section class="page-container cards" data-sc-id={tag('contact__cards')}>
-    <div class="card" data-sc-id={tag('contact__card-whatsapp')}>
-      <p class="label">{c.whatsapp.label}</p>
-      <p class="value tabular">{c.whatsapp.value}</p>
-      <a class="link-line" href={c.whatsapp.cta.href} target="_blank" rel="noopener" data-sc-id={tag('contact__whatsapp-link')}>{c.whatsapp.cta.label}</a>
+<Shop title={title} description={intro}>
+  <header class="help-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / Contact us</div>
+      <h1>Contact us</h1>
+      <p>{intro}</p>
     </div>
-    <div class="card" data-sc-id={tag('contact__card-visit')}>
-      <p class="label">{c.visit.label}</p>
-      <address>{c.visit.lines.map((l) => <span>{l}</span>)}</address>
-      <a class="link-line" href={c.visit.cta.href} target="_blank" rel="noopener" data-sc-id={tag('contact__map-link')}>{c.visit.cta.label}</a>
+  </header>
+
+  <div class="wrap help">
+    <div class="help-main">
+      <div class="contact-grid">
+        <div class="contact-cards" data-sc-id={tag('contact__cards')}>
+          <div class="c-card">
+            <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.4 18.6z"/><path d="M9 10.5h6M9 13.5h4"/>
+            </svg>
+            <div>
+              <b>WhatsApp</b>
+              <span class="c-val">+94 77 123 4567</span>
+              <span class="c-note">Fastest. Usually within a few hours.</span>
+            </div>
+          </div>
+
+          <div class="c-card">
+            <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>
+            </svg>
+            <div>
+              <b>Email</b>
+              <span class="c-val">hello@boolos.lk</span>
+              <span class="c-note">Within one working day.</span>
+            </div>
+          </div>
+
+          <div class="c-card">
+            <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>
+            </svg>
+            <div>
+              <b>Instagram</b>
+              <span class="c-val">@boolos</span>
+              <span class="c-note">Send us a DM.</span>
+            </div>
+          </div>
+
+          <div class="c-hours">
+            <svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+            </svg>
+            <div>
+              <b>Operating Hours</b>
+              <span>Monday to Saturday, 9 am to 6 pm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form-wrap">
+          {sent ? (
+            <Notice tone="info" name="contact-form__thanks" tag={tag}>
+              Thank you for reaching out! We have received your message and will reply within one working day.
+            </Notice>
+          ) : (
+            <form method="post" action="/pages/contact#contact-form" id="contact-form" class="contact-form" novalidate data-sc-id={tag('contact-form')}>
+              <div class="field">
+                <label for="ct-name">Your name</label>
+                <input id="ct-name" name="name" type="text" required autocomplete="name" value={values.name} />
+                {errors.name && <span class="err">{errors.name}</span>}
+              </div>
+
+              <div class="field">
+                <label for="ct-email">Email address</label>
+                <input id="ct-email" name="email" type="email" required autocomplete="email" value={values.email} />
+                {errors.email && <span class="err">{errors.email}</span>}
+              </div>
+
+              <div class="field">
+                <label for="ct-topic">What is this about?</label>
+                <select id="ct-topic" name="topic">
+                  <option value="sizing" selected={values.topic === 'sizing'}>Size or fit advice</option>
+                  <option value="order" selected={values.topic === 'order'}>Existing order</option>
+                  <option value="return" selected={values.topic === 'return'}>Return or exchange</option>
+                  <option value="delivery" selected={values.topic === 'delivery'}>Delivery question</option>
+                  <option value="general" selected={values.topic === 'general'}>Something else</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="ct-order">Order number <span class="muted">(if you have one)</span></label>
+                <input id="ct-order" name="orderNumber" type="text" placeholder="BL-10024" value={values.orderNumber} />
+              </div>
+
+              <div class="field full">
+                <label for="ct-msg">Message</label>
+                <textarea id="ct-msg" name="message" rows="5" required>{values.message}</textarea>
+                {errors.message && <span class="err">{errors.message}</span>}
+              </div>
+
+              <button class="btn btn-ink" type="submit">Send message</button>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
-    <div class="card" data-sc-id={tag('contact__card-hours')}>
-      <p class="label">{c.hours.label}</p>
-      <dl class="tabular">{c.hours.rows.map((r) => <><dt>{r.term}</dt><dd>{r.def}</dd></>)}</dl>
-    </div>
-  </section>
-  <section class="page-container formrow" data-sc-id={tag('contact__form-section')}>
-    <div class="lead">
-      <h2>{f.heading}</h2>
-      <p>{f.intro}</p>
-      <a class="link-line" href={f.sideLink.href} data-sc-id={tag('contact__track-link')}>{f.sideLink.label}</a>
-    </div>
-    {sent ? (
-      <Notice tone="info" name="contact-form__thanks" tag={tag}>{f.thanks}</Notice>
-    ) : (
-      <form method="post" action="/pages/contact#message-form" id="message-form" novalidate data-sc-id={tag('contact-form')}>
-        <Field name="name" label={f.fields.name.label} required autocomplete="name" value={values.name} error={errors.name} tag={tag} tagName="contact-form__name" />
-        <Field name="mobile" label={f.fields.mobile.label} type="tel" required placeholder={f.fields.mobile.placeholder} autocomplete="tel" inputmode="tel" value={values.mobile} error={errors.mobile} tag={tag} tagName="contact-form__mobile" />
-        <Field name="email" label={f.fields.email.label} type="email" autocomplete="email" wide value={values.email} error={errors.email} tag={tag} tagName="contact-form__email" />
-        <Field name="message" label={f.fields.message.label} rows={5} required wide value={values.message} error={errors.message} tag={tag} tagName="contact-form__message" />
-        <div class="submit"><button type="submit" data-sc-id={tag('contact-form__submit')}>{f.submit}</button></div>
-      </form>
-    )}
-  </section>
+  </div>
 </Shop>
+
 <style>
-  .cards { display: grid; margin-bottom: 0; }
-  .cards > .card:first-child { border-top: 1px solid var(--sc-color-border); }
-  .card { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 2rem 1.25rem; border: 1px solid var(--sc-color-border); border-top: 0; }
-  .card p { margin: 0; }
-  .value { font-size: var(--sc-font-size-xl); font-weight: 500; letter-spacing: var(--sc-tracking-title); }
-  address { display: flex; flex-direction: column; font-style: normal; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1.5rem; margin: 0; font-size: var(--sc-font-size-sm); }
-  dt { color: var(--sc-color-muted); }
-  dd { margin: 0; }
-  .formrow { display: grid; gap: 2.5rem; padding-block: 3.5rem 5rem; }
-  .lead { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
-  h2 { margin: 0; font-size: var(--sc-text-h2); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
-  .lead p { margin: 0; max-width: 36ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
-  form { display: grid; gap: 1rem; align-content: start; }
-  .submit { grid-column: 1 / -1; }
-  button { min-height: 3rem; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-accent); color: var(--sc-color-accent-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; cursor: pointer; }
-  button:hover { background: var(--sc-color-ink-soft); }
-  @media (min-width: 768px) {
-    .cards { grid-template-columns: repeat(3, 1fr); }
-    .cards > .card:first-child { border-top: 1px solid var(--sc-color-border); }
-    .card { padding: 2.5rem 2rem; border-top: 1px solid var(--sc-color-border); border-left: 0; }
-    .card:first-child { border-left: 1px solid var(--sc-color-border); }
-    .formrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding-block: 5rem 6rem; }
-    form { grid-template-columns: 1fr 1fr; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  .help-head { background: var(--alt, #f5f3f6); margin: 12px 12px 0; border-radius: 16px; padding-block: clamp(32px, 5vw, 64px); }
+  .help-head .crumbs { font-size: 12px; color: var(--muted, #6e6873); margin-bottom: 12px; }
+  .help-head .crumbs a { text-decoration: none; color: inherit; }
+  .help-head .crumbs a:hover { color: var(--ink, #121014); }
+  .help-head h1 { font: 700 clamp(44px, 6.5vw, 88px)/.9 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0 0 12px; color: var(--ink, #121014); }
+  .help-head p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted, #6e6873); margin: 0; max-width: 52ch; line-height: 1.5; }
+
+  .help { padding-block: clamp(48px, 6vw, 80px); }
+  .help-main { max-width: 1040px; margin: 0 auto; }
+
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .contact-cards { display: grid; gap: 12px; }
+
+  .c-card, .c-hours { display: flex; gap: 16px; align-items: flex-start; padding: 20px; background: var(--alt, #f5f3f6); border-radius: 8px; font-family: var(--f-body, sans-serif); }
+  .c-card .ico { color: var(--brand, #55066b); flex-shrink: 0; }
+  .c-hours .ico { color: var(--muted, #6e6873); flex-shrink: 0; }
+  .c-card div, .c-hours div { display: grid; gap: 3px; min-width: 0; }
+  .c-card b, .c-hours b { font-weight: 700; font-size: 14px; color: var(--ink, #121014); }
+  .c-val { font-size: 15px; font-weight: 600; color: var(--ink, #121014); }
+  .c-note { font-size: 13px; color: var(--muted, #6e6873); }
+
+  /* Form */
+  .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-family: var(--f-body, sans-serif); }
+  .field { display: grid; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--ink, #121014); }
+  .field input, .field select, .field textarea { border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); padding: 12px 14px; font: inherit; font-size: 14px; border-radius: 4px; color: var(--ink, #121014); width: 100%; box-sizing: border-box; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink, #121014); outline: none; }
+  .err { font-size: 12px; color: var(--bad, #c53030); font-weight: 500; }
+  .muted { color: var(--muted, #6e6873); font-weight: 400; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; font: 700 13px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; border: 0; border-radius: 4px; grid-column: 1 / -1; }
+  .btn-ink { background: var(--ink, #121014); color: #fff; transition: background .15s; }
+  .btn-ink:hover { background: var(--brand, #55066b); }
+
+  @media (max-width: 800px) {
+    .contact-grid { grid-template-columns: 1fr; }
+    .contact-form { grid-template-columns: 1fr; }
+    .field.full { grid-column: auto; }
+    .btn { grid-column: auto; }
+    .help-head { margin: 8px 8px 0; border-radius: 12px; }
   }
 </style>

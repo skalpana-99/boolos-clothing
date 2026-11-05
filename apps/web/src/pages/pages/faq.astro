@@ -1,36 +1,203 @@
 ---
+/*
+ * Authentic Boolos FAQ Page.
+ * Matches boolos local V.faq:
+ * - .help-head with breadcrumbs, title, and intro
+ * - .faq-tools: live search input + category chip buttons
+ * - Grouped questions with clean details.acc accordions
+ * - Bottom "Still need help?" CTA section
+ */
 import Shop from '../../layouts/Shop.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import Accordion from '../../components/Accordion.astro';
-import HelpAside from '../../components/HelpAside.astro';
-import { faq, homeCrumb } from '../../content/info-pages.ts';
 import { tagger } from '../../lib/dev-tags.ts';
-import { faqLd, ld } from '../../lib/schema.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+const faqs = [
+  {
+    category: 'Orders and payment',
+    items: [
+      { q: 'How do I pay?', a: "By Visa or Mastercard through PAYable's secure checkout. We never see or store your card number." },
+      { q: 'Do I need an account to order?', a: 'No, you can check out as a guest. An account lets you track orders and see exact stock levels.' },
+      { q: 'Can I change or cancel my order?', a: "Contact us straight away. If your order hasn't been packed yet, we can change or cancel it." },
+      { q: 'How do discount codes work?', a: 'Enter your code in the cart or at checkout. Codes come off after any sale price, before delivery.' },
+    ],
+  },
+  {
+    category: 'Delivery',
+    items: [
+      { q: 'How long does delivery take?', a: "Most orders arrive in 2–4 working days after they're packed." },
+      { q: 'How much is delivery?', a: 'Rs 450 per order, free on orders over Rs 10,000.' },
+      { q: 'How do I track my order?', a: 'Use the Track an order page with the order number from your confirmation email.' },
+    ],
+  },
+  {
+    category: 'Returns and exchanges',
+    items: [
+      { q: 'Can I exchange an item?', a: "Yes, within 7 days of delivery if it's unworn and has its tags." },
+      { q: 'How long do refunds take?', a: 'Refunds go back to your card within 7–10 working days of us receiving the item.' },
+      { q: 'Can I return sale items?', a: 'Yes. Sale items follow the same 7-day policy and are refunded at the price you paid.' },
+    ],
+  },
+  {
+    category: 'Sizing and products',
+    items: [
+      { q: 'How do sizes run?', a: 'The Loyalty T and Boyfriend Pants have a relaxed fit. The cami and tank are fitted. Each product page has a size and fit note.' },
+      { q: 'What does "Low stock" mean?', a: 'Only a few pieces are left in that size. Sign in to see the exact number.' },
+      { q: 'Will sold-out pieces come back?', a: "Some return in later drops. Tap 'Notify me' on the product and we'll email you if it's restocked." },
+    ],
+  },
+];
+
+const title = 'FAQ · BOOloS';
+const intro = 'Quick answers about orders, delivery, returns and sizing.';
 ---
-<Shop title={faq.seo.title} description={faq.seo.description}>
-  <script type="application/ld+json" set:html={ld(faqLd(faq.groups.flatMap((g) => g.items)))} />
-  <PageHeader title={faq.title} intro={faq.intro} crumbs={[homeCrumb, { label: 'FAQ' }]} rule tag={tag} />
-  <div class="page-container layout">
-    <div class="groups">
-      {faq.groups.map((g, gi) => (
-        <section data-sc-id={tag(`faq__group-${gi + 1}`)}>
-          <h2>{g.heading}</h2>
-          <Accordion items={g.items} name={`faq__group-${gi + 1}-items`} tag={tag} />
-        </section>
-      ))}
+<Shop title={title} description={intro}>
+  <header class="help-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / FAQ</div>
+      <h1>FAQ</h1>
+      <p>{intro}</p>
     </div>
-    <div class="aside"><HelpAside tag={tag} /></div>
+  </header>
+
+  <div class="wrap help">
+    <div class="help-main" data-sc-id={tag('faq')}>
+      <div class="faq-tools">
+        <label class="faq-search" for="faq-q">
+          <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>
+          </svg>
+          <span class="sr-only">Search the FAQ</span>
+          <input id="faq-q" type="search" placeholder="Search questions" autocomplete="off" />
+        </label>
+
+        <div class="faq-cats">
+          {faqs.map((f, i) => (
+            <button class="chip-btn" type="button" data-goto={`faq-${i}`}>{f.category}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="faq-groups">
+        {faqs.map((f, i) => (
+          <section class="faq-group" id={`faq-${i}`}>
+            <h2>{f.category}</h2>
+            <div class="accs">
+              {f.items.map((item) => (
+                <details class="acc">
+                  <summary>{item.q}</summary>
+                  <div><p>{item.a}</p></div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+        <p class="faq-empty" id="faq-empty" hidden>No questions match your search. Try another word, or <a href="/pages/contact">contact us</a>.</p>
+      </div>
+
+      <section class="help-cta">
+        <div>
+          <h2>Still need help?</h2>
+          <p>We reply within one working day, Monday to Saturday, 9 am to 6 pm.</p>
+        </div>
+        <div class="help-cta-btns">
+          <a class="btn btn-ink" href="/pages/contact">Contact us</a>
+        </div>
+      </section>
+    </div>
   </div>
 </Shop>
+
+<script>
+  const searchInput = document.getElementById('faq-q') as HTMLInputElement | null;
+  const groups = document.querySelectorAll<HTMLElement>('.faq-group');
+  const details = document.querySelectorAll<HTMLDetailsElement>('.faq-group details');
+  const emptyNote = document.getElementById('faq-empty');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let matchCount = 0;
+
+      details.forEach((d) => {
+        const text = d.textContent?.toLowerCase() || '';
+        const matches = text.includes(q);
+        d.hidden = !matches;
+        if (matches) matchCount++;
+      });
+
+      groups.forEach((g) => {
+        const visibleDetails = g.querySelectorAll('details:not([hidden])');
+        g.hidden = visibleDetails.length === 0;
+      });
+
+      if (emptyNote) emptyNote.hidden = matchCount > 0;
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.goto;
+      const target = id ? document.getElementById(id) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
 <style>
-  .layout { display: grid; gap: 2.5rem; padding-block: 2.5rem 5rem; }
-  .groups { display: flex; flex-direction: column; gap: 3rem; max-width: 40rem; }
-  h2 { margin: 0 0 1rem; font-size: 1.375rem; font-weight: 500; letter-spacing: var(--sc-tracking-title); }
-  @media (min-width: 768px) {
-    .layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; padding-block: 0.75rem 6rem; }
-    .groups { padding-top: 3.375rem; }
-    .aside { align-self: start; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  .help-head { background: var(--alt, #f5f3f6); margin: 12px 12px 0; border-radius: 16px; padding-block: clamp(32px, 5vw, 64px); }
+  .help-head .crumbs { font-size: 12px; color: var(--muted, #6e6873); margin-bottom: 12px; }
+  .help-head .crumbs a { text-decoration: none; color: inherit; }
+  .help-head .crumbs a:hover { color: var(--ink, #121014); }
+  .help-head h1 { font: 700 clamp(44px, 6.5vw, 88px)/.9 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0 0 12px; color: var(--ink, #121014); }
+  .help-head p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted, #6e6873); margin: 0; max-width: 52ch; line-height: 1.5; }
+
+  .help { padding-block: clamp(48px, 6vw, 80px); }
+  .help-main { max-width: 960px; margin: 0 auto; display: grid; gap: clamp(44px, 6vw, 72px); }
+
+  .faq-tools { display: grid; gap: 18px; }
+  .faq-search { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink, #121014); padding-bottom: 8px; }
+  .faq-search .ico { color: var(--muted, #6e6873); }
+  .faq-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: 500 clamp(18px, 2vw, 22px)/1.4 var(--f-body, sans-serif); padding: 4px 0; color: var(--ink, #121014); }
+  .faq-search input:focus { outline: none; }
+  .faq-search input::placeholder { color: #b3abb8; }
+
+  .faq-cats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip-btn { border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); border-radius: 999px; padding: 8px 16px; font: 600 12px/1 var(--f-body, sans-serif); color: var(--ink, #121014); cursor: pointer; transition: all .2s; }
+  .chip-btn:hover { border-color: var(--ink, #121014); }
+
+  .faq-groups { display: grid; gap: clamp(32px, 5vw, 56px); }
+  .faq-group { display: grid; gap: 12px; scroll-margin-top: calc(var(--top, 60px) + 24px); }
+  .faq-group h2 { font: 600 clamp(24px, 3vw, 32px)/1 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; color: var(--ink, #121014); }
+
+  .accs { border-top: 1px solid var(--line, #e7e2ea); }
+  details.acc { border-bottom: 1px solid var(--line, #e7e2ea); }
+  details.acc summary { list-style: none; cursor: pointer; padding: 16px 0; display: flex; justify-content: space-between; align-items: center; font: 600 14px/1.3 var(--f-body, sans-serif); color: var(--ink, #121014); }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc summary::after { content: "+"; font-size: 20px; line-height: .6; flex-shrink: 0; margin-left: 16px; }
+  details.acc[open] summary::after { content: "–"; }
+  details.acc > div { padding-bottom: 16px; color: var(--muted, #6e6873); font-size: 14px; line-height: 1.6; }
+
+  .faq-empty { color: var(--muted, #6e6873); font-size: 15px; margin: 0; }
+  .faq-empty a { color: var(--ink, #121014); }
+
+  /* Help CTA */
+  .help-cta { background: var(--ink, #121014); color: #fff; padding: clamp(28px, 4vw, 44px); display: flex; justify-content: space-between; align-items: center; gap: 20px 32px; flex-wrap: wrap; border-radius: 16px; }
+  .help-cta h2 { font: 700 clamp(28px, 3.6vw, 40px)/1 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; }
+  .help-cta p { color: #b5aeba; margin: 8px 0 0; font-size: 14px; }
+  .help-cta-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 24px; font: 700 12px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; text-decoration: none; cursor: pointer; }
+  .btn-ink { background: #fff; color: var(--ink, #121014); border: 0; transition: background .15s; }
+  .btn-ink:hover { background: var(--brand, #55066b); color: #fff; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 800px) {
+    .help-head { margin: 8px 8px 0; border-radius: 12px; }
+    .help-cta { border-radius: 12px; }
   }
 </style>

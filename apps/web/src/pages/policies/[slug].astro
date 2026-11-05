@@ -1,35 +1,81 @@
 ---
+/*
+ * Authentic Boolos Legal & Policy Pages.
+ * Matches boolos local legalPage layout:
+ * - .help-head with breadcrumbs and title
+ * - .wrap.help with prose content
+ */
 import Shop from '../../layouts/Shop.astro';
-import PageHeader from '../../components/PageHeader.astro';
 import Prose from '../../components/Prose.astro';
 import Notice from '../../components/Notice.astro';
-import HelpAside from '../../components/HelpAside.astro';
 import { policyByHandle } from '../../content/policies.ts';
-import { homeCrumb } from '../../content/info-pages.ts';
 import { inline } from '../../lib/inline-md.ts';
 import { tagger } from '../../lib/dev-tags.ts';
 
-// Policy text lives in src/content/policies.ts until the CMS step.
 const policy = policyByHandle(Astro.params.slug ?? '');
 if (!policy) return Astro.rewrite('/404');
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 ---
-<Shop title={policy.seo.title} description={policy.seo.description}>
-  <PageHeader title={policy.title} intro={policy.intro} crumbs={[homeCrumb, { label: policy.title }]} tag={tag} />
-  <div class:list={['page-container', 'layout', { aside: policy.helpAside }]}>
-    <div class="main">
-      <Notice html={inline(policy.draft)} name="policy__draft-note" tag={tag} />
-      <Prose sections={policy.sections} name="policy__body" tag={tag} />
+<Shop title={`${policy.title} · BOOloS`} description={policy.seo.description}>
+  <header class="help-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / {policy.title}</div>
+      <h1>{policy.title}</h1>
+      {policy.intro && <p>{policy.intro}</p>}
     </div>
-    {policy.helpAside && <div class="side"><HelpAside tag={tag} /></div>}
+  </header>
+
+  <div class="wrap help">
+    <div class="help-main">
+      <div class="prose-wrap">
+        {policy.draft && <Notice html={inline(policy.draft)} name="policy__draft-note" tag={tag} />}
+        <Prose sections={policy.sections} name="policy__body" tag={tag} />
+      </div>
+
+      <section class="help-cta">
+        <div>
+          <h2>Still need help?</h2>
+          <p>We reply within one working day, Monday to Saturday, 9 am to 6 pm.</p>
+        </div>
+        <div class="help-cta-btns">
+          <a class="btn btn-ink" href="/pages/contact">Contact us</a>
+          <a class="btn btn-line" href="/pages/faq">Read the FAQ</a>
+        </div>
+      </section>
+    </div>
   </div>
 </Shop>
+
 <style>
-  .layout { display: grid; gap: 2.5rem; padding-block: 1rem 5rem; }
-  .main { display: flex; flex-direction: column; gap: 2rem; max-width: 68ch; }
-  @media (min-width: 768px) {
-    .layout { padding-block: 1.5rem 6rem; }
-    .layout.aside { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; }
-    .side { align-self: start; position: sticky; top: 6rem; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  .help-head { background: var(--alt, #f5f3f6); margin: 12px 12px 0; border-radius: 16px; padding-block: clamp(32px, 5vw, 64px); }
+  .help-head .crumbs { font-size: 12px; color: var(--muted, #6e6873); margin-bottom: 12px; }
+  .help-head .crumbs a { text-decoration: none; color: inherit; }
+  .help-head .crumbs a:hover { color: var(--ink, #121014); }
+  .help-head h1 { font: 700 clamp(44px, 6.5vw, 88px)/.9 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0 0 12px; color: var(--ink, #121014); }
+  .help-head p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted, #6e6873); margin: 0; max-width: 52ch; line-height: 1.5; }
+
+  .help { padding-block: clamp(48px, 6vw, 80px); }
+  .help-main { max-width: 860px; margin: 0 auto; display: grid; gap: clamp(32px, 5vw, 56px); }
+
+  .prose-wrap { font-family: var(--f-body, sans-serif); line-height: 1.7; color: var(--ink, #121014); }
+  .prose-wrap :global(h2) { font: 600 24px/1.2 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 32px 0 12px; color: var(--ink, #121014); }
+  .prose-wrap :global(p) { margin: 0 0 16px; color: var(--muted, #6e6873); }
+  .prose-wrap :global(a) { color: var(--brand, #55066b); text-decoration: underline; text-underline-offset: 3px; }
+
+  .help-cta { background: var(--ink, #121014); color: #fff; padding: clamp(28px, 4vw, 44px); display: flex; justify-content: space-between; align-items: center; gap: 20px 32px; flex-wrap: wrap; border-radius: 16px; }
+  .help-cta h2 { font: 700 clamp(28px, 3.6vw, 40px)/1 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; }
+  .help-cta p { color: #b5aeba; margin: 8px 0 0; font-size: 14px; }
+  .help-cta-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 24px; font: 700 12px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; border-radius: 4px; text-decoration: none; cursor: pointer; }
+  .btn-ink { background: #fff; color: var(--ink, #121014); border: 0; transition: background .15s; }
+  .btn-ink:hover { background: var(--brand, #55066b); color: #fff; }
+  .btn-line { background: none; border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; }
+  .btn-line:hover { background: #fff; color: var(--ink, #121014); }
+
+  @media (max-width: 800px) {
+    .help-head { margin: 8px 8px 0; border-radius: 12px; }
+    .help-cta { border-radius: 12px; }
   }
 </style>

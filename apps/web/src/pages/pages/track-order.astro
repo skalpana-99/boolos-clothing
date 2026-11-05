@@ -1,7 +1,13 @@
 ---
+/*
+ * Authentic Boolos Track Order Page.
+ * Matches boolos local V.tracking:
+ * - .help-head with breadcrumbs, Oswald title, and intro
+ * - .track-card form: Order number (BL-XXXXX) + Checkout mobile + Track button
+ * - Explanatory note below form
+ * - Seamless integration with ports order tracking
+ */
 import Shop from '../../layouts/Shop.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import Field from '../../components/Field.astro';
 import Notice from '../../components/Notice.astro';
 import { track } from '../../content/info-pages.ts';
 import { whatsapp } from '../../content/shell.ts';
@@ -12,18 +18,17 @@ import { messageFor, reasonOf } from '../../lib/messages.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
-// The form posts to this same page. The order is looked up by its number and the checkout mobile (ports
-// trackOrder); a match opens the order page with its link token. Unknown number and wrong mobile get the same note.
 const values = { number: '', mobile: '' };
 const errors: Partial<Record<keyof typeof values, string>> = {};
 let notFound = false;
 let problem: string | null = null;
+
 if (Astro.request.method === 'POST') {
   const data = await Astro.request.formData().catch(() => new FormData());
   values.number = String(data.get('number') ?? '').trim().toUpperCase().slice(0, 40);
   values.mobile = String(data.get('mobile') ?? '').trim().slice(0, 30);
   if (!values.number) errors.number = 'Please enter your order number.';
-  if (!/^\+?[\d\s()-]{7,20}$/.test(values.mobile)) errors.mobile = 'Please enter the mobile number you used at checkout.';
+  if (!/^\+?[\d\s()-]{7,20}$/.test(values.mobile)) errors.mobile = 'Please enter the mobile number used at checkout.';
   if (Object.keys(errors).length === 0) {
     try {
       const { order, accessToken } = await shop().trackOrder(shopper(Astro.cookies), { number: values.number, mobile: values.mobile });
@@ -35,33 +40,132 @@ if (Astro.request.method === 'POST') {
     }
   }
 }
+
+const title = 'Track an order · BOOloS';
+const intro = 'Enter your order number to see where your parcel is.';
 ---
-<Shop title={track.seo.title} description={track.seo.description}>
-  <PageHeader title={track.title} intro={track.intro} tag={tag} />
-  <section class="page-container body" data-sc-id={tag('track-order')}>
-    <form method="post" action="/pages/track-order" novalidate data-sc-id={tag('track-order__form')}>
-      <Field name="number" label={track.fields.number.label} required placeholder={track.fields.number.placeholder} upper value={values.number} error={errors.number} tag={tag} tagName="track-order__number" />
-      <Field name="mobile" label={track.fields.mobile.label} type="tel" required placeholder={track.fields.mobile.placeholder} autocomplete="tel" inputmode="tel" value={values.mobile} error={errors.mobile} tag={tag} tagName="track-order__mobile" />
-      <button type="submit" data-sc-id={tag('track-order__submit')}>{track.submit}</button>
-    </form>
-    {problem && (
-      <div class="result" data-sc-id={tag('track-order__problem')}>
-        <Notice tone="error" name="track-order__error" tag={tag}>{problem}</Notice>
-      </div>
-    )}
-    {notFound && (
-      <div class="result" data-sc-id={tag('track-order__result')}>
-        <Notice tone="info" name="track-order__not-found" tag={tag}>{track.notFound}</Notice>
-        <a class="link-line" href={whatsapp.link(track.whatsappText(values.number))} target="_blank" rel="noopener" data-sc-id={tag('track-order__whatsapp')}>{track.whatsappLabel}</a>
-      </div>
-    )}
-  </section>
+<Shop title={title} description={intro}>
+  <header class="help-head">
+    <div class="wrap">
+      <div class="crumbs"><a href="/">Home</a> / Track an order</div>
+      <h1>Track an order</h1>
+      <p>{intro}</p>
+    </div>
+  </header>
+
+  <div class="wrap help" data-sc-id={tag('track-order')}>
+    <div class="help-main">
+      <form class="track-card" method="post" action="/pages/track-order" novalidate data-sc-id={tag('track-order__form')}>
+        <div class="field">
+          <label for="track-id">{track.fields.number.label}</label>
+          <input
+            id="track-id"
+            name="number"
+            type="text"
+            placeholder={track.fields.number.placeholder}
+            value={values.number}
+            autocomplete="off"
+            required
+            data-sc-id={tag('track-order__number')}
+          />
+          {errors.number && <span class="err">{errors.number}</span>}
+        </div>
+
+        <div class="field">
+          <label for="track-contact">{track.fields.mobile.label}</label>
+          <input
+            id="track-contact"
+            name="mobile"
+            type="tel"
+            placeholder={track.fields.mobile.placeholder}
+            value={values.mobile}
+            autocomplete="tel"
+            required
+            data-sc-id={tag('track-order__mobile')}
+          />
+          {errors.mobile && <span class="err">{errors.mobile}</span>}
+        </div>
+
+        <button class="btn btn-ink" type="submit" data-sc-id={tag('track-order__submit')}>
+          {track.submit}
+        </button>
+
+        <p class="track-tip">
+          Your order number starts with <b>BL</b>. You will find it in your confirmation email and SMS.
+        </p>
+      </form>
+
+      {problem && (
+        <div class="result" data-sc-id={tag('track-order__problem')}>
+          <Notice tone="error" name="track-order__error" tag={tag}>{problem}</Notice>
+        </div>
+      )}
+
+      {notFound && (
+        <div class="result" data-sc-id={tag('track-order__result')}>
+          <Notice tone="info" name="track-order__not-found" tag={tag}>{track.notFound}</Notice>
+          <a class="link" href={whatsapp.link(track.whatsappText(values.number))} target="_blank" rel="noopener" data-sc-id={tag('track-order__whatsapp')}>
+            {track.whatsappLabel}
+          </a>
+        </div>
+      )}
+
+      <section class="help-cta">
+        <div>
+          <h2>Still need help?</h2>
+          <p>We reply within one working day, Monday to Saturday, 9 am to 6 pm.</p>
+        </div>
+        <div class="help-cta-btns">
+          <a class="btn btn-ink" href="/pages/contact">Contact us</a>
+          <a class="btn btn-line" href="/pages/faq">Read the FAQ</a>
+        </div>
+      </section>
+    </div>
+  </div>
 </Shop>
+
 <style>
-  .body { padding-bottom: 5rem; }
-  form { display: grid; gap: 1rem; max-width: 42rem; }
-  button { min-height: 3rem; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-accent); color: var(--sc-color-accent-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; cursor: pointer; }
-  button:hover { background: var(--sc-color-ink-soft); }
-  .result { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; max-width: 42rem; margin-top: 2rem; }
-  @media (min-width: 640px) { form { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  .help-head { background: var(--alt, #f5f3f6); margin: 12px 12px 0; border-radius: 16px; padding-block: clamp(32px, 5vw, 64px); }
+  .help-head .crumbs { font-size: 12px; color: var(--muted, #6e6873); margin-bottom: 12px; }
+  .help-head .crumbs a { text-decoration: none; color: inherit; }
+  .help-head .crumbs a:hover { color: var(--ink, #121014); }
+  .help-head h1 { font: 700 clamp(44px, 6.5vw, 88px)/.9 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0 0 12px; color: var(--ink, #121014); }
+  .help-head p { font-size: clamp(16px, 1.6vw, 19px); color: var(--muted, #6e6873); margin: 0; max-width: 52ch; line-height: 1.5; }
+
+  .help { padding-block: clamp(48px, 6vw, 80px); }
+  .help-main { max-width: 960px; margin: 0 auto; display: grid; gap: clamp(32px, 5vw, 56px); }
+
+  .track-card { border: 1px solid var(--line, #e7e2ea); padding: clamp(22px, 3vw, 32px); display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; border-radius: 8px; font-family: var(--f-body, sans-serif); background: var(--bg, #fff); }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--ink, #121014); }
+  .field input { border: 1px solid var(--line, #e7e2ea); background: var(--bg, #fff); padding: 12px 14px; font: inherit; font-size: 14px; border-radius: 4px; color: var(--ink, #121014); width: 100%; box-sizing: border-box; }
+  .field input:focus { border-color: var(--ink, #121014); outline: none; }
+  .err { font-size: 12px; color: var(--bad, #c53030); font-weight: 500; }
+
+  .track-tip { grid-column: 1 / -1; font-size: 13px; color: var(--muted, #6e6873); margin: 4px 0 0; }
+  .track-tip b { color: var(--ink, #121014); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; font: 700 13px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; border: 0; border-radius: 4px; white-space: nowrap; text-decoration: none; }
+  .btn-ink { background: var(--ink, #121014); color: #fff; transition: background .15s; }
+  .btn-ink:hover { background: var(--brand, #55066b); }
+  .btn-line { background: none; border: 1px solid rgba(255, 255, 255, 0.4); color: #fff; }
+  .btn-line:hover { background: #fff; color: var(--ink, #121014); }
+
+  .result { display: grid; gap: 12px; }
+  .link { font: 600 13px/1 var(--f-body, sans-serif); text-decoration: underline; color: var(--brand, #55066b); text-underline-offset: 4px; }
+
+  .help-cta { background: var(--ink, #121014); color: #fff; padding: clamp(28px, 4vw, 44px); display: flex; justify-content: space-between; align-items: center; gap: 20px 32px; flex-wrap: wrap; border-radius: 16px; }
+  .help-cta h2 { font: 700 clamp(28px, 3.6vw, 40px)/1 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; }
+  .help-cta p { color: #b5aeba; margin: 8px 0 0; font-size: 14px; }
+  .help-cta-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .help-cta .btn-ink { background: #fff; color: var(--ink, #121014); }
+  .help-cta .btn-ink:hover { background: var(--brand, #55066b); color: #fff; }
+
+  @media (max-width: 800px) {
+    .help-head { margin: 8px 8px 0; border-radius: 12px; }
+    .help-cta { border-radius: 12px; }
+    .track-card { grid-template-columns: 1fr; }
+  }
 </style>

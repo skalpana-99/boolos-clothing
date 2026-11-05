@@ -1,36 +1,193 @@
 ---
+/*
+ * Authentic Boolos About Page.
+ * Matches prototype in boolos local V.about:
+ * - .ab-hero with model photo and bold condensed headline "Made for the everyday."
+ * - .ab-intro: "Our story" lead + 3 stats (Drop 01 pieces, 25 districts, 2-4 days)
+ * - 3 editorial story rows (.ab-row and .ab-row.rev):
+ *   1. "What we make" · Pieces you'll actually wear
+ *   2. "How we drop" · Small drops, no restocks
+ *   3. "Where we are" · Online only, island-wide
+ * - Bottom CTA banner (.ab-cta)
+ */
 import Shop from '../../layouts/Shop.astro';
-import { about } from '../../content/info-pages.ts';
 import { tagger } from '../../lib/dev-tags.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+
+const title = 'About us · BOOloS';
+const description = 'Boolos is everyday clothing for a young crowd in Sri Lanka. High quality, relaxed cuts, delivered island-wide.';
 ---
-<Shop title={about.seo.title} description={about.seo.description}>
-  <section class="hero" data-sc-id={tag('about__hero')}>
-    <img src={about.image.src} alt={about.image.alt} loading="eager" />
-  </section>
-  <section class="page-container intro" data-sc-id={tag('about__intro')}>
-    <p class="eyebrow">{about.eyebrow}</p>
-    <h1>{about.title}</h1>
-    <div class="copy">
-      {about.paragraphs.map((p) => <p>{p}</p>)}
-    </div>
-    <div class="buttons">
-      {about.buttons.map((b, i) => <a class="btn" href={b.href} data-sc-id={tag(`about__button-${i + 1}`)}>{b.label}</a>)}
+<Shop title={title} description={description}>
+  <section class="ab-hero" aria-label="About Boolos" data-sc-id={tag('about__hero')}>
+    <picture>
+      <source media="(max-width: 700px)" srcset="/img/1000443547.jpg" />
+      <img src="/img/about-hero.jpg" alt="Model wearing the Boolos Loyalty T in navy blue" fetchpriority="high" />
+    </picture>
+    <div class="wrap ab-hero-copy">
+      <span class="eyebrow">About Boolos</span>
+      <h1>Made for<br /><em>the everyday.</em></h1>
     </div>
   </section>
-  <p class="page-container legal" data-sc-id={tag('about__legal')}>{about.legal}</p>
+
+  <div class="wrap" data-sc-id={tag('about__intro')}>
+    <section class="ab-intro">
+      <div class="ab-story">
+        <span class="eyebrow">Our story</span>
+        <div class="ab-story-txt">
+          <p class="ab-lead">
+            Boolos started on Instagram as a small run of tees for friends. Today it's an online store for <em>everyday clothing</em>, made for a young crowd in Sri Lanka.
+          </p>
+          <p class="ab-sub">
+            Same idea as day one: a few pieces we'd actually wear, made well and easy to get.
+          </p>
+        </div>
+      </div>
+
+      <div class="ab-stats">
+        <div>
+          <span class="eyebrow">Pieces in Drop 01</span>
+          <b>4</b>
+          <p>Tees, tops and pants made to mix.</p>
+        </div>
+        <div>
+          <span class="eyebrow">Districts covered</span>
+          <b>25</b>
+          <p>Island-wide delivery from day one.</p>
+        </div>
+        <div>
+          <span class="eyebrow">Days to your door</span>
+          <b>2–4</b>
+          <p>Packed within one working day.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-row">
+      <div class="ab-ph">
+        <img src="/img/1000693341.jpg" alt="" loading="lazy" style="object-position: 50% 30%;" />
+      </div>
+      <div class="ab-txt">
+        <span class="eyebrow">What we make</span>
+        <h2>Pieces you'll<br />actually wear</h2>
+        <p>A short list, done well: an oversized heavyweight tee, a layered rib cami and wide-leg pants. Colours that go with everything and cuts that work for everyone.</p>
+        <a class="link" href="/collections/all" data-sc-id={tag('about__button-1')}>Shop the collection</a>
+      </div>
+    </section>
+
+    <section class="ab-row rev">
+      <div class="ab-ph">
+        <img src="/img/1000790870.jpg" alt="" loading="lazy" style="object-position: 50% 60%;" />
+      </div>
+      <div class="ab-txt">
+        <span class="eyebrow">How we drop</span>
+        <h2>Small drops,<br />no restocks</h2>
+        <p>We release in small runs. When a piece sells out it may not come back, so the things you buy stay a little rare. Sign up to hear about the next drop first.</p>
+        <a class="link" href="#site-footer" data-sc-id={tag('about__button-2')}>Get drop alerts</a>
+      </div>
+    </section>
+
+    <section class="ab-row">
+      <div class="ab-ph">
+        <img src="/img/1000443542.jpg" alt="" loading="lazy" style="object-position: 50% 20%;" />
+      </div>
+      <div class="ab-txt">
+        <span class="eyebrow">Where we are</span>
+        <h2>Online only,<br />island-wide</h2>
+        <p>No stores and no middlemen. Order online, pay securely by card and we deliver to all 25 districts, usually within 2–4 working days.</p>
+        <a class="link" href="/policies/shipping-policy" data-sc-id={tag('about__button-3')}>Delivery details</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="ab-cta">
+    <div class="ab-cta-txt">
+      <span class="eyebrow">Drop 01 is live</span>
+      <h2>Find your<br /><em>everyday fit.</em></h2>
+      <div class="ab-cta-btns">
+        <a class="btn btn-white" href="/collections/all">Shop now</a>
+      </div>
+    </div>
+    <div class="ab-cta-ph">
+      <img src="/img/1000693342.jpg" alt="" loading="lazy" />
+    </div>
+  </section>
 </Shop>
+
 <style>
-  .hero { background: var(--sc-color-sand); }
-  .hero img { display: block; width: 100%; max-height: 28rem; aspect-ratio: 16 / 7; object-fit: cover; }
-  .intro { display: flex; flex-direction: column; gap: 1.25rem; padding-block: 3rem 2rem; }
-  h1 { margin: 0; max-width: 18ch; font-size: var(--sc-text-h1); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1.05; }
-  .copy { display: flex; flex-direction: column; gap: 1rem; max-width: 60ch; color: var(--sc-color-muted); line-height: var(--sc-line-height-relaxed); }
-  .copy p { margin: 0; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
-  .btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; transition: background 0.2s, color 0.2s; }
-  .btn:first-child { background: var(--sc-color-accent); color: var(--sc-color-accent-text); }
-  .btn:hover { background: var(--sc-color-ink-soft); color: var(--sc-color-on-dark); }
-  .legal { margin-block: 2rem 4rem; max-width: var(--sc-max-width); font-size: var(--sc-text-meta); letter-spacing: var(--sc-tracking-label); text-transform: uppercase; color: var(--sc-color-muted); }
+  .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }
+
+  /* Hero */
+  .ab-hero { position: relative; height: min(78svh, 760px); min-height: 480px; overflow: hidden; background: var(--ink, #121014); color: #fff; margin: 12px 12px 0; border-radius: 16px; }
+  .ab-hero picture, .ab-hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ab-hero img { object-fit: cover; object-position: 50% 30%; }
+  .ab-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,16,20,.75) 0%, rgba(18,16,20,.35) 35%, transparent 60%), radial-gradient(ellipse 70% 60% at 0% 100%, rgba(18,16,20,.4), transparent 70%); }
+  
+  .ab-hero-copy { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(32px, 6vw, 72px); display: grid; gap: 14px; }
+  .ab-hero-copy .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand-light, #ce90df); }
+  .ab-hero-copy h1 { font: 700 clamp(52px, 9vw, 128px)/.88 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; text-shadow: 0 4px 28px rgba(18,16,20,.35); }
+  .ab-hero-copy h1 em { font-style: normal; color: var(--brand-light, #ce90df); }
+
+  /* Intro */
+  .ab-intro { padding-block: clamp(64px, 9vw, 128px) clamp(8px, 2vw, 24px); display: grid; gap: clamp(48px, 7vw, 96px); }
+  .ab-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 24px clamp(24px, 4vw, 64px); align-items: start; }
+  .ab-story .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand-ink, #3d044d); padding-top: .9em; border-top: 2px solid var(--ink, #121014); justify-self: start; }
+  .ab-story-txt { display: grid; gap: 22px; }
+  .ab-lead { font: 500 clamp(26px, 3.4vw, 46px)/1.18 var(--f-body, sans-serif); letter-spacing: -.015em; max-width: 26ch; color: var(--ink, #121014); margin: 0; }
+  .ab-lead em { font-style: normal; color: var(--brand, #55066b); }
+  .ab-sub { font-size: 16px; color: var(--muted, #6e6873); max-width: 48ch; margin: 0; line-height: 1.6; }
+
+  /* Stats */
+  .ab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line, #e7e2ea); }
+  .ab-stats > div { display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 40px) clamp(16px, 2.5vw, 36px); border-left: 1px solid var(--line, #e7e2ea); }
+  .ab-stats > div:first-child { border-left: 0; padding-left: 0; }
+  .ab-stats .eyebrow { font: 600 11px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #6e6873); }
+  .ab-stats b { font: 700 clamp(64px, 8vw, 112px)/.85 var(--f-display, Oswald, sans-serif); color: var(--ink, #121014); letter-spacing: -.01em; }
+  .ab-stats > div:first-child b { color: var(--brand, #55066b); }
+  .ab-stats p { font-size: 14px; color: var(--muted, #6e6873); max-width: 26ch; margin: 0; }
+
+  /* Editorial rows */
+  .ab-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center; padding-top: clamp(56px, 7vw, 96px); }
+  .ab-row.rev .ab-ph { order: 2; }
+  .ab-ph { aspect-ratio: 4 / 5; overflow: hidden; background: var(--alt, #f5f3f6); border-radius: 12px; }
+  .ab-ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; display: block; }
+  .ab-row:hover .ab-ph img { transform: scale(1.03); }
+  .ab-txt { display: grid; gap: 18px; justify-items: start; max-width: 460px; }
+  .ab-txt .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brand, #55066b); }
+  .ab-txt h2 { font: 700 clamp(40px, 5vw, 72px)/.9 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; color: var(--ink, #121014); }
+  .ab-txt p { font-size: 16px; color: var(--muted, #6e6873); line-height: 1.7; margin: 0; }
+  
+  .link { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 3px; color: var(--ink, #121014); }
+  .link:hover { color: var(--brand, #55066b); }
+
+  /* Bottom CTA */
+  .ab-cta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: clamp(56px, 7vw, 96px) 12px 12px; background: var(--ink, #121014); color: #fff; min-height: min(80svh, 680px); border-radius: 16px; overflow: hidden; }
+  .ab-cta-txt { padding: clamp(36px, 6vw, 96px) clamp(24px, 4vw, 64px); display: grid; gap: 20px; align-content: center; justify-items: start; }
+  .ab-cta-txt .eyebrow { font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #b5aeba; }
+  .ab-cta-txt h2 { font: 700 clamp(48px, 7vw, 104px)/.88 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; }
+  .ab-cta-txt h2 em { font-style: normal; color: var(--brand-light, #ce90df); }
+  .ab-cta-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding-inline: 28px; border-radius: 999px; font: 600 12px/1 var(--f-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: all .2s; }
+  .btn-white { background: #fff; color: var(--ink, #121014); border: 0; }
+  .btn-white:hover { background: var(--brand-light, #ce90df); color: var(--brand-strong, #3d044d); }
+
+  .ab-cta-ph { position: relative; overflow: hidden; background: #d8ccc8; }
+  .ab-cta-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+  @media (max-width: 900px) {
+    .ab-hero { margin: 8px 8px 0; border-radius: 12px; }
+    .ab-story { grid-template-columns: 1fr; }
+    .ab-stats { grid-template-columns: 1fr; }
+    .ab-stats > div, .ab-stats > div:first-child { grid-template-columns: 104px minmax(0, 1fr); grid-template-areas: "num eye" "num txt"; column-gap: 20px; row-gap: 6px; align-items: center; padding: 22px 0; border-left: 0; border-top: 1px solid var(--line, #e7e2ea); }
+    .ab-stats > div:first-child { border-top: 0; }
+    .ab-stats b { grid-area: num; font-size: 56px; }
+    .ab-stats .eyebrow { grid-area: eye; align-self: end; }
+    .ab-stats p { grid-area: txt; align-self: start; }
+    .ab-row, .ab-row.rev { grid-template-columns: 1fr; }
+    .ab-row.rev .ab-ph { order: 0; }
+    .ab-txt { max-width: none; }
+    .ab-cta { grid-template-columns: 1fr; margin-inline: 8px; margin-bottom: 8px; border-radius: 12px; }
+    .ab-cta-ph { min-height: 120vw; order: -1; }
+  }
 </style>

@@ -65,7 +65,8 @@ const { products } = await shop().browse({ limit: 50 });
 <script>
   function renderWishlist() {
     try {
-      const wish: string[] = JSON.parse(localStorage.getItem('boolos-wish') || '[]');
+      const stored = localStorage.getItem('boolos-wishlist') || localStorage.getItem('boolos-wish') || '[]';
+      const wish: string[] = JSON.parse(stored);
       const items = document.querySelectorAll<HTMLElement>('[data-wish-item]');
       const emptyState = document.getElementById('wishlist-empty');
       const totalEl = document.getElementById('wishlist-total');
