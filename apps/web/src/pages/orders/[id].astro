@@ -111,29 +111,29 @@ const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLo
   .order { display: flex; flex-direction: column; gap: 2.5rem; padding-block: 2.5rem 6rem; }
   .head { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
   .head p { margin: 0; }
-  h1 { margin: 0; font-size: var(--sc-text-display); letter-spacing: -0.045em; line-height: 1; }
-  .muted { color: var(--sc-color-muted); }
-  .status { padding: 0.375rem 0.75rem; border: 1px solid var(--sc-color-border-strong); }
+  h1 { margin: 0; font: 700 clamp(36px, 5vw, 56px)/.95 var(--f-display, Oswald, sans-serif); text-transform: uppercase; color: var(--ink, #121014); }
+  .muted { color: var(--muted, #6e6873); }
+  .status { padding: 0.375rem 0.75rem; border: 1px solid var(--line, #e7e2ea); border-radius: 4px; font-weight: 600; }
   .status.ok { border-color: var(--sc-color-success); color: var(--sc-color-success); }
   .status.bad { border-color: var(--sc-color-low); background: var(--sc-color-low-soft); color: var(--sc-color-low); }
-  .account-note { max-width: 52ch; padding: 0.75rem 1rem; border: 1px solid var(--sc-color-border); background: var(--sc-color-sand); font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
-  .account-note a { color: var(--sc-color-text); text-decoration: underline; text-underline-offset: 4px; }
-  .next { max-width: 52ch; line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  .account-note { max-width: 52ch; padding: 0.75rem 1rem; border: 1px solid var(--line, #e7e2ea); background: var(--alt, #f5f3f6); border-radius: 4px; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
+  .account-note a { color: var(--brand, #55066b); text-decoration: underline; text-underline-offset: 4px; }
+  .next { max-width: 52ch; line-height: var(--sc-line-height-relaxed); color: var(--muted, #6e6873); }
   .cols { display: grid; gap: 2rem; }
-  .box { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.75rem; background: var(--sc-color-sand); }
-  .lines, .rows { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--sc-color-border); font-size: var(--sc-font-size-sm); }
+  .box { display: flex; flex-direction: column; gap: 1.25rem; padding: 24px; background: var(--alt, #f5f3f6); border: 1px solid var(--line, #e7e2ea); border-radius: 8px; }
+  .lines, .rows { display: flex; flex-direction: column; gap: 0.625rem; margin: 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line, #e7e2ea); font-size: 14px; }
   .line, .row { display: flex; justify-content: space-between; gap: 1rem; }
   .row dt, .row dd { margin: 0; }
-  .steel { color: var(--sc-color-steel); }
+  .steel { color: var(--brand, #55066b); }
   .total { display: flex; align-items: baseline; justify-content: space-between; }
-  .total .tabular { font-size: var(--sc-font-size-xl); font-weight: 500; }
+  .total .tabular { font-size: 20px; font-weight: 700; color: var(--ink, #121014); }
   .help { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; }
   .help .label { margin: 0 0 0.25rem; }
-  .btn { display: inline-flex; height: 3rem; align-items: center; justify-content: center; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); text-decoration: none; transition: background-color 0.2s, color 0.2s; }
-  .primary { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
-  .primary:hover { background: var(--sc-color-ink-soft); }
-  .secondary { color: var(--sc-color-text); }
-  .secondary:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .btn { display: inline-flex; height: 48px; align-items: center; justify-content: center; padding-inline: 1.5rem; border: 1px solid var(--ink, #121014); border-radius: 4px; font: 700 13px/1 var(--f-body, sans-serif); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s, opacity 0.2s; }
+  .primary { background: var(--brand, #55066b); border-color: var(--brand, #55066b); color: #fff; }
+  .primary:hover { opacity: .92; background: var(--brand-strong, #3d044d); }
+  .secondary { color: var(--ink, #121014); background: #fff; }
+  .secondary:hover { background: var(--ink, #121014); color: #fff; }
   @media (min-width: 1024px) {
     .order { padding-top: 4rem; }
     .cols { grid-template-columns: minmax(0, 1fr) 320px; gap: 3.5rem; align-items: start; }

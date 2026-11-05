@@ -31,16 +31,16 @@ const tabs = [
 <style>
   .auth { display: grid; gap: 2.5rem; padding-block: 2.5rem 5rem; }
   .lead { display: flex; flex-direction: column; gap: 1.25rem; }
-  h1 { margin: 0; font-size: var(--sc-text-display); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1; }
-  .intro { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
-  .guest { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
-  .guest a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-  .guest a:hover { color: var(--sc-color-text); }
+  h1 { margin: 0; font: 700 clamp(36px, 5vw, 56px)/.95 var(--f-display, Oswald, sans-serif); text-transform: uppercase; color: var(--ink, #121014); }
+  .intro { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--muted, #6e6873); }
+  .guest { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); color: var(--muted, #6e6873); }
+  .guest a { color: var(--brand, #55066b); text-decoration: underline; text-underline-offset: 4px; }
+  .guest a:hover { color: var(--brand-strong, #3d044d); }
   .panel { width: 100%; max-width: 28rem; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--sc-color-border); }
-  .tab { margin-bottom: -1px; padding-block: 1rem; border-bottom: 2px solid transparent; text-align: center; text-decoration: none; color: var(--sc-color-muted); transition: color 0.2s, border-color 0.2s; }
-  .tab:hover { color: var(--sc-color-text); }
-  .tab[aria-current='page'] { border-bottom-color: var(--sc-color-text); color: var(--sc-color-text); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line, #e7e2ea); }
+  .tab { margin-bottom: -1px; padding-block: 1rem; border-bottom: 2px solid transparent; text-align: center; text-decoration: none; font: 700 13px/1 var(--f-body, sans-serif); text-transform: uppercase; letter-spacing: .08em; color: var(--muted, #6e6873); transition: color 0.2s, border-color 0.2s; }
+  .tab:hover { color: var(--ink, #121014); }
+  .tab[aria-current='page'] { border-bottom-color: var(--brand, #55066b); color: var(--brand, #55066b); }
   @media (min-width: 768px) {
     .auth { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; padding-block: 5rem 6rem; }
     .intro { font-size: var(--sc-font-size-base); }
