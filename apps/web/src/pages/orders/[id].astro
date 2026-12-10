@@ -6,11 +6,12 @@ import { money } from '../../lib/site.ts';
 import { tagger } from '../../lib/dev-tags.ts';
 import GaEvent from '../../components/GaEvent.astro';
 import { gaId, gaLookup, gaPurchase } from '../../lib/ga.ts';
-import { whatsapp } from '../../content/shell.ts';
-import { orderPage as copy } from '../../content/cart.ts';
+import { whatsappLink } from '../../lib/shared-content.ts';
+import { orderPage as copy, checkout as checkoutCopy } from '../../content/cart.ts';
 import { cms } from '../../lib/cms.ts';
 import { orderCopy } from '../../lib/order-copy.ts';
 import { devSetupLink } from '../../lib/account.ts';
+import Icon from '../../components/Icon.astro';
 
 // An order page. Opens with the secret link (?t=...) from the order email, or from the same browser.
 let order = null;
@@ -23,7 +24,9 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 const tag = tagger(Astro.cookies, '/orders/[id]') ?? (() => undefined);
 // The status and tracking words come from Strapi ("Order page words"); today's text when a field is empty or Strapi is down.
-const w = orderCopy(await cms.orderCopy());
+const [orderWords, site] = await Promise.all([cms.orderCopy(), cms.siteSetting()]);
+const w = orderCopy(orderWords);
+const chat = whatsappLink(site, `Hi, I have a question about order ${order.number}.`);
 const statusWords = { awaiting_payment: w.statusAwaitingPayment, paid: w.statusPaid, confirmed: w.statusConfirmed, declined: w.statusDeclined, expired: w.statusExpired, needs_review: w.statusNeedsReview };
 const next = { awaiting_payment: w.nextAwaitingPayment, paid: w.nextPaid, confirmed: w.nextConfirmed, declined: w.nextDeclined, expired: w.nextExpired, needs_review: w.nextNeedsReview };
 const amount = (text: string, minor: number) => text.split('{amount}').join(money(minor));
@@ -31,11 +34,15 @@ const itemsMinor = order.subtotalMinor ?? order.lines.reduce((n, l) => n + l.lin
 const deliveryMinor = order.deliveryMinor ?? order.fulfilment.feeMinor;
 const discountMinor = order.discountMinor ?? Math.max(0, itemsMinor + deliveryMinor - order.totalMinor);
 const bad = order.status === 'declined' || order.status === 'expired';
+// Arriving from checkout (?placed=1): the thank-you part, as a shop's order confirmation does. Words from Strapi.
+const placed = Astro.url.searchParams.get('placed') === '1' && !bad;
+const days = order.fulfilment.etaDays;
+const steps = [w.thanksStep1, w.thanksStep2, days ? w.thanksStep3.split('{days}').join(String(days)) : null].filter((s): s is string => !!s);
 const created = new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' });
 // GA4 purchase: once per order (the browser remembers), only when the order is confirmed.
 // DN-16: a guest order on an account with no password yet: "check your email to set your password". In the mock the
 // setup link is shown too (read from the mock's outbox; no email leaves a demo shop).
-const setupLink = order.accountSetupPending ? devSetupLink(order.email) : null;
+const setupLink = order.accountSetupPending ? await devSetupLink(order.email) : null;
 // Where the ERP has got to (order tracking, from the feed): the stage replaces the plain status once there is one.
 const pr = order.progress;
 // No pickup in this shop, so the delivery words ("on its way", "delivered").
@@ -49,11 +56,27 @@ const when = pr
       pr.refundedAt && `${w.dateRefunded} ${day(pr.refundedAt)}`,
     ].filter(Boolean)
   : [];
-const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLookup((await shop().browse({})).products)) : null;
+// Pictures for the summary (order lines keep no image): the product's first picture, found by product or variant uid.
+const products = (await shop().browse({}).catch(() => ({ products: [] }))).products;
+const picture = new Map(products.flatMap((p) => [p.uid, ...(p.variants ?? []).map((v) => v.uid)].map((uid) => [uid, p.images[0] ?? null] as const)));
+const itemCount = order.lines.reduce((n, l) => n + l.qty, 0);
+const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLookup(products)) : null;
 ---
 <Shop title={`Order ${order.number}`} noindex>
   {purchase && <GaEvent name="purchase" params={purchase} once={`purchase:${order.number}`} />}
   <section class="page-container order" data-sc-id={tag('order-page')}>
+    <div class="main">
+    {placed && (
+      <div class="thanks" data-testid="order-thanks" data-sc-id={tag('order-page__thanks')}>
+        <span class="tick" aria-hidden="true"><Icon name="check" size={22} /></span>
+        <p class="thanks-title">{w.thanksHeading}</p>
+        <p class="muted">{w.thanksSent.split('{email}').join(order.email)}</p>
+        <h2 class="label next-title">{w.thanksNextHeading}</h2>
+        <ol class="steps" style={`--steps:${steps.length}`}>
+          {steps.map((s, i) => <li data-sc-id={tag(`order-page__step-${i + 1}`)}><span class="num tabular">{String(i + 1).padStart(2, '0')}</span><span>{s}</span></li>)}
+        </ol>
+      </div>
+    )}
     <header class="head">
       <p class="label muted">Order · {created}</p>
       <h1 class="tabular" data-testid="order-number">{order.number}</h1>
@@ -80,36 +103,58 @@ const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLo
       )}
     </header>
 
-    <div class="cols">
-      <div class="box" data-sc-id={tag('order-page__lines')}>
-        <ul class="lines">
-          {order.lines.map((l) => (
-            <li class="line"><span>{l.title} <span class="muted tabular">× {l.qty}</span></span><span class="tabular">{money(l.lineMinor)}</span></li>
-          ))}
-        </ul>
-        <dl class="rows">
-          <div class="row"><dt>{copy.items}</dt><dd class="tabular">{money(itemsMinor)}</dd></div>
-          {discountMinor > 0 && <div class="row steel"><dt>{copy.discount}</dt><dd class="tabular">−{money(discountMinor)}</dd></div>}
-          <div class="row"><dt>{order.fulfilment.label}</dt><dd class="tabular">{deliveryMinor ? money(deliveryMinor) : 'Free'}</dd></div>
-        </dl>
-        <div class="total"><span class="label">{copy.total}</span><span class="tabular">{money(order.totalMinor)}</span></div>
-      </div>
-
-      <aside class="help" data-sc-id={tag('order-page__help')}>
+      <div class="help" data-sc-id={tag('order-page__help')}>
         <p class="label">{copy.help}</p>
-        <a class="btn label secondary" href={whatsapp.link(`Hi, I have a question about order ${order.number}.`)} target="_blank" rel="noopener" data-sc-id={tag('order-page__whatsapp')}>{copy.whatsapp}</a>
-        {bad ? (
-          <a class="btn label primary" href="/cart" data-sc-id={tag('order-page__cart')}>{copy.tryAgain}</a>
-        ) : (
-          <a class="btn label primary" href="/collections/all" data-sc-id={tag('order-page__keep-shopping')}>{copy.keepShopping}</a>
-        )}
-      </aside>
+        <div class="buttons">
+          {chat && <a class="btn label secondary" href={chat} target="_blank" rel="noopener" data-sc-id={tag('order-page__whatsapp')}>{copy.whatsapp}</a>}
+          {bad ? (
+            <a class="btn label primary" href="/cart" data-sc-id={tag('order-page__cart')}>{copy.tryAgain}</a>
+          ) : (
+            <a class="btn label primary" href="/collections/all" data-sc-id={tag('order-page__keep-shopping')}>{copy.keepShopping}</a>
+          )}
+        </div>
+      </div>
     </div>
+
+    <aside class="summary" aria-labelledby="order-summary-title" data-sc-id={tag('order-page__lines')}>
+      <h2 class="label" id="order-summary-title">{checkoutCopy.summary(itemCount)}</h2>
+      <ul class="lines">
+        {order.lines.map((l) => {
+          const img = picture.get(l.uid);
+          return (
+            <li class="line">
+              <span class="thumb">
+                {img && <img src={img.url} alt="" width="60" height="80" loading="lazy" decoding="async" />}
+                <span class="badge tabular" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
+              </span>
+              <span class="line-name">{l.title}</span>
+              <span class="line-price tabular">{money(l.lineMinor)}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <dl class="rows">
+        <div class="row"><dt>{copy.items}</dt><dd class="tabular">{money(itemsMinor)}</dd></div>
+        {discountMinor > 0 && <div class="row steel"><dt>{copy.discount}</dt><dd class="tabular">−{money(discountMinor)}</dd></div>}
+        <div class="row"><dt>{order.fulfilment.label}</dt><dd class="tabular">{deliveryMinor ? money(deliveryMinor) : 'Free'}</dd></div>
+      </dl>
+      <div class="total"><span class="label">{copy.total}</span><span class="tabular">{money(order.totalMinor)}</span></div>
+    </aside>
   </section>
 </Shop>
 <style>
-  .order { display: flex; flex-direction: column; gap: 2.5rem; padding-block: 2.5rem 6rem; }
+  .order { display: grid; gap: 2.5rem; padding-block: 2.5rem 6rem; }
+  .main { display: flex; min-width: 0; flex-direction: column; gap: 2.5rem; }
   .head { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .thanks { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .thanks p { margin: 0; }
+  .tick { display: grid; place-items: center; width: 3rem; height: 3rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); }
+  .thanks-title { font-size: var(--sc-text-h1); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1.05; }
+  .next-title { margin: 1rem 0 0; font-size: var(--sc-font-size-xs); }
+  .steps { display: grid; gap: 1px; width: 100%; margin: 0; padding: 0; list-style: none; background: var(--sc-color-border); border: 1px solid var(--sc-color-border); }
+  .steps li { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem; background: var(--sc-color-bg); line-height: var(--sc-line-height-relaxed); }
+  .steps .num { font-size: var(--sc-text-meta); color: var(--sc-color-muted); }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr)); } }
   .head p { margin: 0; }
   h1 { margin: 0; font: 700 clamp(36px, 5vw, 56px)/.95 var(--f-display, Oswald, sans-serif); text-transform: uppercase; color: var(--ink, #121014); }
   .muted { color: var(--muted, #6e6873); }
@@ -136,7 +181,8 @@ const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLo
   .secondary:hover { background: var(--ink, #121014); color: #fff; }
   @media (min-width: 1024px) {
     .order { padding-top: 4rem; }
-    .cols { grid-template-columns: minmax(0, 1fr) 320px; gap: 3.5rem; align-items: start; }
+    .order { grid-template-columns: minmax(0, 1fr) 380px; gap: 3.5rem; }
+    .summary { position: sticky; top: calc(var(--sc-header-height) + 2rem); }
   }
   .progress { display: flex; flex-direction: column; gap: 0.375rem; font-size: var(--sc-font-size-sm); }
   .progress p, .tracking { margin: 0; }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIMITS, PortsError } from '../src/index.ts';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { LIMITS, MemoryStore, PortsError } from '../src/index.ts';
 import { CONTACT, ctx, readyToPay, setup, signUp, tokenOf, verifiedMember, signedUp } from './helpers.ts';
 
 /*
@@ -329,4 +330,23 @@ test('email-code shops make no accounts for guest orders', async () => {
   assert.equal(order.accountSetupPending, undefined);
   assert.equal(await env.store.getCustomerByEmail('shopper@example.com'), null);
   await assert.rejects(env.ports.setupAccount(ctx(2), { token: 'x'.repeat(43), password: 'long-enough-1', confirmPassword: 'long-enough-1', consent: CONSENT }), reason('sign_in_disabled'));
+});
+
+test("the customer sync a confirmed guest order starts runs outside the order's lock (never on its database connection)", async () => {
+  // A store that knows which lock a call runs in, the way PgStore knows the locked connection.
+  const seen: (string | undefined)[] = [];
+  class LockAware extends MemoryStore {
+    als = new AsyncLocalStorage<string>();
+    withLock<T>(name: string, fn: () => Promise<T>) { return super.withLock(name, () => this.als.run(name, fn)); }
+    runOutsideLock<T>(fn: () => T) { return this.als.exit(fn); }
+    async dueCustomerSyncs(now: Date, limit: number) {
+      seen.push(this.als.getStore());
+      return super.dueCustomerSyncs(now, limit);
+    }
+  }
+  const env = setup({ signIn: 'password', store: new LockAware() });
+  await guestOrder(env, 1);
+  await env.ports.flushCustomerSync();
+  assert.ok(seen.length >= 1);
+  assert.deepEqual(seen.filter(Boolean), [], 'no background sync ran inside a lock');
 });

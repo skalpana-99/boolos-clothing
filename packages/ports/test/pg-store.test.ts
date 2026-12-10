@@ -1,6 +1,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { PgStore } from '../src/core/pg-store.ts';
+import { PgFeedStore } from '../src/storefront/pg-feed-store.ts';
 import { createCommerce, PortsError } from '../src/index.ts';
 import { createMockBackend } from '../src/mock/backend.ts';
 import { CONTACT, ctx, SECRET, signUp, tokenOf, signedUp } from './helpers.ts';
@@ -25,6 +27,34 @@ after(async () => {
   await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
   await c.end();
   await store.close();
+});
+
+// No database needed for these three: nothing listens on port 1.
+const NOWHERE = 'postgres://x:y@127.0.0.1:1/x';
+
+test('pools give up waiting for a connection after 10 seconds instead of hanging a page', async () => {
+  const s = new PgStore({ connectionString: NOWHERE });
+  const f = new PgFeedStore({ connectionString: NOWHERE, lockName: 't' });
+  assert.equal((s as unknown as { pool: { options: { connectionTimeoutMillis: number } } }).pool.options.connectionTimeoutMillis, 10_000);
+  assert.equal((f as unknown as { pool: { options: { connectionTimeoutMillis: number } } }).pool.options.connectionTimeoutMillis, 10_000);
+  await Promise.all([s.close(), f.close()]);
+});
+
+test("runOutsideLock leaves the lock's connection behind (background work never runs on it)", async () => {
+  const s = new PgStore({ connectionString: NOWHERE });
+  const als = (s as unknown as { als: AsyncLocalStorage<unknown> }).als;
+  assert.equal(als.run('locked-client', () => s.runOutsideLock(() => als.getStore())), undefined);
+  assert.equal(als.run('locked-client', () => als.getStore()), 'locked-client');
+  await s.close();
+});
+
+test('the feed store tries its migration again after a failure, as PgStore does', async () => {
+  const f = new PgFeedStore({ connectionString: NOWHERE, lockName: 't' });
+  const first = f.migrate();
+  await assert.rejects(first);
+  assert.notEqual(f.migrate(), first, 'a fresh try, not the cached failure');
+  await assert.rejects(f.migrate());
+  await f.close();
 });
 
 function ports(s: PgStore, signIn: 'email-code' | 'password' = 'email-code') {
@@ -54,6 +84,19 @@ test('checkout state survives in Postgres and orders confirm once', { skip: !url
   assert.equal((await p.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'confirmed');
   assert.equal((await other.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'confirmed'); // ...but reads the confirmed order
   assert.equal(mock.placed.size, 1);
+});
+
+test('the background check finds unfinished orders in Postgres and settles them', { skip: !url && 'TEST_DATABASE_URL not set' }, async () => {
+  const { ports: p, mock } = ports(store);
+  await p.addToCart(ctx(81), { handle: 'notebook', qty: 1 });
+  await p.setContact(ctx(81), CONTACT);
+  await p.setFulfilment(ctx(81), { optionId: 'pickup-main' });
+  const s = await p.startPayment(ctx(81), { quoteId: (await p.quoteCheckout(ctx(81))).quoteId, returnUrl: 'http://127.0.0.1:4321/checkout/return' });
+  assert.ok((await store.ordersToSettle(new Date(0), 500)).some((o) => o.orderId === s.order.orderId));
+  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  await p.settlePending();
+  assert.equal((await store.getOrder(s.order.orderId))!.status, 'confirmed');
+  assert.ok(!(await store.ordersToSettle(new Date(0), 500)).some((o) => o.orderId === s.order.orderId));
 });
 
 test('password accounts: one account per email and mobile, sign-in by mobile (switch on), single-use reset and confirmation links', { skip: !url && 'TEST_DATABASE_URL not set' }, async () => {

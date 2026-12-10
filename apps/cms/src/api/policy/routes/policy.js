@@ -1,3 +1,4 @@
 const { factories } = require('@strapi/strapi');
 
-module.exports = factories.createCoreRouter('api::policy.policy');
+// The website only reads (find); editors work through the admin, which doesn't use these routes.
+module.exports = factories.createCoreRouter('api::policy.policy', { only: ['find'] });

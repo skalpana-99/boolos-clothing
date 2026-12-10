@@ -4,14 +4,48 @@
   "info": {
     "singularName": "navigation",
     "pluralName": "navigations",
-    "displayName": "Navigation",
-    "description": "Links in the header."
+    "displayName": "02. Header & menu",
+    "description": "The header menu (the phone menu shows the same items, with the badge on its own line), the search box wording, and the phone menu's extra links. The product and cart counts come from the shop."
   },
   "options": {
     "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
+    "menu": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.menu-item"
+    },
+    "searchPlaceholder": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "searchLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "accountLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "cartLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "phoneMenuTitle": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "phoneLinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.extra-link"
+    },
     "header": {
       "type": "component",
       "repeatable": true,

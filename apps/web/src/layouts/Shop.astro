@@ -6,12 +6,14 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import CartDrawer from '../components/cart/CartDrawer.astro';
 import GaTag from '../components/GaTag.astro';
-import { announcement } from '../content/shell.ts';
 import { site } from '../lib/site.ts';
 import { shop } from '../lib/shop.ts';
 import { shopper } from '../lib/session.ts';
 import { env } from '../lib/env.ts';
 import { devTagsOn, tagger } from '../lib/dev-tags.ts';
+import { cms } from '../lib/cms.ts';
+import { brandCss } from '../lib/blocks.ts';
+import { shopHref } from '../lib/shared-content.ts';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
 const cfg = site();
@@ -21,8 +23,17 @@ const { title, description, noindex = env.appEnv !== 'live' } = Astro.props;
 const kits = import.meta.glob('../../../../packages/ui/brands/*/tokens.css', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const kitUrl = Object.entries(kits).find(([p]) => p.includes(`/brands/${cfg.look.brandKit}/`))?.[1];
 
-// Shell content (announcement, menus, footer) comes from src/content/shell.ts until the CMS step.
-const cart = await shop().getCart(shopper(Astro.cookies)).catch(() => null);
+// The parts on every page (announcement bar, header, footer, basket words, the shop's numbers) come from Strapi,
+// fetched with the cart. The shopper is read (and their cookie set) before any await: once the page starts streaming
+// no cookie can be set.
+const [cart, brandSettings, announcement, header, footer, settings, basket] = await Promise.all([
+  shop().getCart(shopper(Astro.cookies)).catch(() => null), cms.brand(), cms.announcement(), cms.header(), cms.footer(), cms.siteSetting(), cms.basket(),
+]);
+const announcementItems = announcement?.messages?.length ? announcement.messages
+  : announcement?.message ? [{ text: announcement.message, href: announcement.href }] : [];
+const messages = announcement?.enabled ? announcementItems.map((m) => ({ text: m.text, href: shopHref(m.href, settings) })) : [];
+// Brand colours set in Strapi win over the kit's (each checked as #RRGGBB before it reaches the CSS).
+const brandColours = brandCss(brandSettings);
 const siteName = cfg.displayName;
 const pageTitle = title && title !== siteName ? `${title} | ${siteName}` : siteName;
 const page = Astro.url.pathname;
@@ -52,6 +63,7 @@ const analytics = env.analytics && !tags && !/^\/(orders|account|mock-gateway|de
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600&family=Manrope:wght@400;500;600;700&display=swap" />
     {kitUrl && <link rel="stylesheet" href={kitUrl} />}
+    {brandColours && <style is:inline set:html={brandColours} />}
     <script is:inline>
       // Images fade in as they load (styles/site.css). Load events are caught from the start, so none is missed.
       document.documentElement.setAttribute('data-fade', '');
@@ -77,12 +89,12 @@ const analytics = env.analytics && !tags && !/^\/(orders|account|mock-gateway|de
   </head>
   <body class:list={[{ 'is-home': isHome }]}>
     <div class="top" id="top">
-      <AnnouncementBar label={announcement.label} messages={announcement.messages} devTag={tag('announcement')} />
-      <SiteHeader cartCount={cart?.itemCount ?? 0} tag={tag} />
+      <AnnouncementBar label={announcement?.label ?? undefined} messages={announcement ? messages : undefined} devTag={tag('announcement')} />
+      <SiteHeader cartCount={cart?.itemCount ?? 0} header={header} settings={settings} tag={tag} />
     </div>
     <main id="main" data-sc-id={tag('main')}><slot /></main>
-    <SiteFooter tag={tag} />
-    <CartDrawer cart={cart} />
+    <SiteFooter footer={footer} settings={settings} tag={tag} />
+    <CartDrawer cart={cart} words={basket} />
 
     <style is:global>
       .top {

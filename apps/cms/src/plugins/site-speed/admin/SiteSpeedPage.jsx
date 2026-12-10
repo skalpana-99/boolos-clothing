@@ -1,14 +1,17 @@
 /*
- * The Site speed page: Google PageSpeed Insights (Lighthouse) for the shop's pages, on mobile and desktop. Per page,
- * the latest scores as gauges, Core Web Vitals, what to improve, a performance trend and every past run. Also "Run
- * now" (pick the pages for this check) and the daily pages. The data comes from the plugin's admin routes.
+ * The Site speed page: Google PageSpeed Insights (Lighthouse) for the shop's pages, on mobile and desktop. Checks are
+ * grouped by day (Damitha, 5 Nov: one card per page piled up): each day shows its average scores; opening it lists
+ * the pages checked that day; a page opens its full card (gauges, Core Web Vitals, what to improve, trend, past runs).
+ * Runs older than 90 days are deleted. Also "Run now" (pick the pages for this check) and the daily pages. The data
+ * comes from the plugin's admin routes.
  */
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Alert, Badge, Box, Button, Checkbox, Flex, Grid, Link, Loader, Modal, Table, Tbody, Td, Th, Thead, Tr, Typography,
+  Alert, Badge, Box, Button, Checkbox, Flex, Grid, Link, Loader, Modal, SingleSelect, SingleSelectOption, Table, Tbody, Td, Th,
+  Thead, Tr, Typography,
 } from '@strapi/design-system';
 import { Layouts, Page, useFetchClient, useNotification, useRBAC } from '@strapi/strapi/admin';
-import { band, clsText, ms, rate, vitalGroups, when } from './ratings.mjs';
+import { band, clsText, groupByDay, ms, rate, vitalGroups, when } from './ratings.mjs';
 
 const RUN_PERMISSION = [{ action: 'plugin::site-speed.run', subject: null }];
 const errorText = (err) => err?.response?.data?.message ?? err?.response?.data?.error?.message ?? err?.message ?? 'Something went wrong.';
@@ -199,6 +202,43 @@ function History({ rows, onReport }) {
   );
 }
 
+const AVERAGES = [['performance', 'Perf'], ['accessibility', 'A11y'], ['best_practices', 'Best pr.'], ['seo', 'SEO']];
+const monthName = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const longDay = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const path = (url) => { try { return new URL(url).pathname; } catch { return url; } };
+
+/** One device's four average scores for a day, as small gauges. */
+function DayScores({ label, scores }) {
+  return (
+    <Flex direction="column" alignItems="flex-start" gap={2}>
+      <Typography variant="sigma" textColor="neutral600">{label}</Typography>
+      <Flex gap={3}>{AVERAGES.map(([k, name]) => <Gauge key={k} value={scores[k]} label={name} size={44} />)}</Flex>
+    </Flex>
+  );
+}
+
+/** A day's pages: each page's scores on both devices, and a button to its full card. */
+function DayPages({ day, onOpen }) {
+  const head = ['Page', 'Mobile perf', 'A11y', 'Best pr.', 'SEO', 'Desktop perf', 'A11y', 'Best pr.', 'SEO', ''];
+  const cells = (r) => (r?.error ? [<Td key="f" colSpan={4}><Badge variant="danger">failed</Badge></Td>]
+    : AVERAGES.map(([k]) => <Td key={k}>{r ? <Score v={r[k]} /> : '–'}</Td>));
+  return (
+    <Table colCount={head.length} rowCount={day.pages.length + 1}>
+      <Thead><Tr>{head.map((h, i) => <Th key={i}><Typography variant="sigma">{h}</Typography></Th>)}</Tr></Thead>
+      <Tbody>
+        {day.pages.map((p) => (
+          <Tr key={p.url}>
+            <Td><Typography>{path(p.url)}</Typography></Td>
+            {cells(p.mobile)}
+            {cells(p.desktop)}
+            <Td><Button variant="tertiary" size="S" onClick={() => onOpen(p.url)}>Full report</Button></Td>
+          </Tr>
+        ))}
+      </Tbody>
+    </Table>
+  );
+}
+
 /** A tick list of the shop's pages with select all and none. */
 function PageChecklist({ pages, chosen, setChosen }) {
   const toggle = (u, on) => setChosen(on ? [...new Set([...chosen, u])] : chosen.filter((x) => x !== u));
@@ -232,6 +272,10 @@ const SiteSpeedPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [thisRun, setThisRun] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [openDay, setOpenDay] = useState(null);
+  const [openPage, setOpenPage] = useState(null);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const [month, setMonth] = useState('all');
 
   const load = useCallback(async () => {
     try {
@@ -295,7 +339,11 @@ const SiteSpeedPage = () => {
   if (!data) return <Page.Loading />;
 
   const refusal = data.refusal && data.refusal !== 'running' ? data.messages[data.refusal] : null;
-  const pages = [...new Set(data.rows.map((r) => r.url))];
+  const days = groupByDay(data.rows);
+  const months = [...new Set(days.map((d) => d.day.slice(0, 7)))];
+  const shownDays = month === 'all' ? days : days.filter((d) => d.day.startsWith(month));
+  const pageRows = openPage ? data.rows.filter((r) => r.url === openPage) : [];
+  const latest = (s) => pageRows.find((r) => r.strategy === s && !r.error);
   const sitemapPages = sitemap?.pages ?? [];
 
   return (
@@ -325,42 +373,84 @@ const SiteSpeedPage = () => {
               </Typography>
             </Box>
           )}
-          {pages.map((url) => {
-            const mine = data.rows.filter((r) => r.url === url);
-            const latest = (s) => mine.find((r) => r.strategy === s && !r.error);
+          <Box background="neutral0" padding={6} shadow="tableShadow" hasRadius tag="section">
+            <Flex justifyContent="space-between" alignItems="flex-start" gap={6} wrap="wrap">
+              <Flex direction="column" alignItems="flex-start" gap={1}>
+                <Typography variant="delta" tag="h2">Daily pages</Typography>
+                <Typography textColor="neutral600">
+                  {daily.length} of {sitemapPages.length || daily.length} pages are checked by the scheduled check, from the shop's sitemap. With none ticked, it doesn't run.
+                </Typography>
+              </Flex>
+              <Button variant="secondary" onClick={() => setDailyOpen(!dailyOpen)} aria-expanded={dailyOpen}>{dailyOpen ? 'Hide' : 'Choose pages'}</Button>
+            </Flex>
+            {dailyOpen && (
+              <Box paddingTop={4}>
+                {!sitemap ? <Loader small>Loading the shop's pages</Loader> : (
+                  <Flex direction="column" alignItems="stretch" gap={3}>
+                    {sitemap.problem && <Alert variant="warning" closeLabel="Close" title="Pages">{sitemap.problem}</Alert>}
+                    <PageChecklist pages={sitemapPages} chosen={daily} setChosen={setDaily} />
+                    <Box><Button onClick={saveDaily} disabled={!canRun || busy} loading={busy}>Save</Button></Box>
+                  </Flex>
+                )}
+              </Box>
+            )}
+          </Box>
+          {months.length > 1 && (
+            <Flex gap={3} alignItems="center">
+              <Typography variant="sigma" textColor="neutral600" id="month-label">Month</Typography>
+              <Box minWidth="220px">
+                <SingleSelect aria-labelledby="month-label" value={month} onChange={(v) => { setMonth(String(v)); setOpenDay(null); }}>
+                  <SingleSelectOption value="all">All months</SingleSelectOption>
+                  {months.map((m) => <SingleSelectOption key={m} value={m}>{monthName(m)}</SingleSelectOption>)}
+                </SingleSelect>
+              </Box>
+            </Flex>
+          )}
+          {shownDays.map((day) => {
+            const open = openDay === day.day;
             return (
-              <Box key={url} background="neutral0" padding={6} shadow="tableShadow" hasRadius tag="section">
-                <Typography variant="delta" tag="h2"><Link href={url} isExternal>{url}</Link></Typography>
-                <Box paddingTop={3}>
-                  <Grid.Root gap={4} gridCols={2}>
-                    <Grid.Item col={1} xs={2} direction="column" alignItems="stretch"><Device label="Mobile" row={latest('mobile')} onReport={openReport} /></Grid.Item>
-                    <Grid.Item col={1} xs={2} direction="column" alignItems="stretch"><Device label="Desktop" row={latest('desktop')} onReport={openReport} /></Grid.Item>
-                  </Grid.Root>
-                </Box>
-                <Label>Performance over time</Label>
-                <Trend rows={mine} />
-                <Label>Past runs ({mine.length})</Label>
-                <History rows={mine} onReport={openReport} />
+              <Box key={day.day} background="neutral0" padding={6} shadow="tableShadow" hasRadius tag="section">
+                <Flex justifyContent="space-between" alignItems="flex-start" gap={6} wrap="wrap">
+                  <Flex direction="column" alignItems="flex-start" gap={1}>
+                    <Typography variant="delta" tag="h2">{longDay(day.day)}</Typography>
+                    <Typography textColor="neutral600">
+                      {day.pages.length} {day.pages.length === 1 ? 'page' : 'pages'} checked{day.failed ? `, ${day.failed} failed` : ''} (UTC day). Average scores:
+                    </Typography>
+                  </Flex>
+                  <Button variant="secondary" onClick={() => setOpenDay(open ? null : day.day)} aria-expanded={open}>
+                    {open ? 'Hide pages' : 'Show pages'}
+                  </Button>
+                </Flex>
+                <Flex gap={8} paddingTop={4} wrap="wrap">
+                  <DayScores label="Mobile" scores={day.average.mobile} />
+                  <DayScores label="Desktop" scores={day.average.desktop} />
+                </Flex>
+                {open && <Box paddingTop={5}><DayPages day={day} onOpen={setOpenPage} /></Box>}
               </Box>
             );
           })}
-          <Box background="neutral0" padding={6} shadow="tableShadow" hasRadius tag="section">
-            <Typography variant="delta" tag="h2">Daily pages</Typography>
-            <Typography tag="p" textColor="neutral600">
-              The pages checked by the scheduled check, from the shop's sitemap. With none ticked, the scheduled check doesn't run.
-            </Typography>
-            <Box paddingTop={4}>
-              {!sitemap ? <Loader small>Loading the shop's pages</Loader> : (
-                <Flex direction="column" alignItems="stretch" gap={3}>
-                  {sitemap.problem && <Alert variant="warning" closeLabel="Close" title="Pages">{sitemap.problem}</Alert>}
-                  <PageChecklist pages={sitemapPages} chosen={daily} setChosen={setDaily} />
-                  <Box><Button onClick={saveDaily} disabled={!canRun || busy} loading={busy}>Save</Button></Box>
-                </Flex>
-              )}
-            </Box>
-          </Box>
         </Flex>
       </Layouts.Content>
+
+      <Modal.Root open={Boolean(openPage)} onOpenChange={(o) => !o && setOpenPage(null)}>
+        <Modal.Content style={{ width: 'min(1100px, 95vw)', maxWidth: 'none' }}>
+          <Modal.Header><Modal.Title>{openPage}</Modal.Title></Modal.Header>
+          <Modal.Body>
+            <Grid.Root gap={4} gridCols={2}>
+              <Grid.Item col={1} xs={2} direction="column" alignItems="stretch"><Device label="Mobile" row={latest('mobile')} onReport={openReport} /></Grid.Item>
+              <Grid.Item col={1} xs={2} direction="column" alignItems="stretch"><Device label="Desktop" row={latest('desktop')} onReport={openReport} /></Grid.Item>
+            </Grid.Root>
+            <Label>Performance over time</Label>
+            <Trend rows={pageRows} />
+            <Label>Past runs ({pageRows.length})</Label>
+            <History rows={pageRows} onReport={openReport} />
+          </Modal.Body>
+          <Modal.Footer>
+            <Modal.Close><Button variant="tertiary">Close</Button></Modal.Close>
+            <Link href={openPage ?? '#'} isExternal>Open the page</Link>
+          </Modal.Footer>
+        </Modal.Content>
+      </Modal.Root>
 
       <Modal.Root open={dialogOpen} onOpenChange={setDialogOpen}>
         <Modal.Content>

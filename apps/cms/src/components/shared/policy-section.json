@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_shared_policy_section",
+  "info": {
+    "displayName": "Policy section",
+    "description": "A heading (optional) and its text. Leave an empty line between paragraphs. For a list, start each line with - (bullets) or 1. (numbered). **bold** and [link text](/address) work in the text."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "body": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

@@ -230,6 +230,11 @@ export interface Store {
   listOrdersByCustomer(customerId: string, limit: number): Promise<OrderRecord[]>;
   /** A rising number for friendly order numbers. */
   nextOrderSeq(): Promise<number>;
+  /**
+   * Orders the background check must look at, oldest first: every awaiting_payment and paid order, and declined or
+   * expired orders made after `lateSince` (money can still arrive for those).
+   */
+  ordersToSettle(lateSince: Date, limit: number): Promise<OrderRecord[]>;
 
   getSignInCode(email: string): Promise<SignInCodeRecord | null>;
   saveSignInCode(r: SignInCodeRecord): Promise<void>;
@@ -268,6 +273,8 @@ export interface Store {
 
   /** Run `fn` so that no other caller (on any server) runs a `withLock` of the same name at the same time. */
   withLock<T>(name: string, fn: () => Promise<T>): Promise<T>;
+  /** Run `fn` as if outside any withLock (for background work started inside one, which must not use its connection). */
+  runOutsideLock<T>(fn: () => T): T;
 }
 
 const clone = <T>(v: T): T => structuredClone(v);
@@ -313,6 +320,12 @@ export class MemoryStore implements Store {
     return clone([...this.orders.values()].filter((o) => o.customerId === customerId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit));
   }
   async nextOrderSeq() { this.seq += 1; return this.seq; }
+  async ordersToSettle(lateSince: Date, limit: number) {
+    return clone([...this.orders.values()]
+      .filter((o) => o.status === 'awaiting_payment' || o.status === 'paid' || ((o.status === 'declined' || o.status === 'expired') && new Date(o.createdAt) > lateSince))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, limit));
+  }
   async getSignInCode(email: string) { return clone(this.codes.get(email) ?? null); }
   async saveSignInCode(r: SignInCodeRecord) { this.codes.set(r.email, clone(r)); }
   async deleteSignInCode(email: string) { this.codes.delete(email); }
@@ -360,4 +373,5 @@ export class MemoryStore implements Store {
     this.locks.set(name, run.catch(() => {}));
     return run;
   }
+  runOutsideLock<T>(fn: () => T): T { return fn(); }
 }

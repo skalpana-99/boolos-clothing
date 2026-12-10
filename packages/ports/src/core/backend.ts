@@ -103,9 +103,13 @@ export interface PlaceOrderRequest {
   orderId: string;
   number: string;
   cartId: string;
-  lines: { uid: string; qty: number }[];
+  /** displayTitle: the shop's name for the product (a CMS title), only when it has one. Kept by the shop, not sent to the ERP. */
+  lines: { uid: string; qty: number; displayTitle?: string }[];
   quote: { quoteId: string; totalMinor: number; currency: string };
+  /** paidOn: the day paid, YYYY-MM-DD in the shop's own calendar (the invoice date, the VAT tax point). Never a time. */
   payment: { reference: string; transactionId: string; amountMinor: number; paidOn: string };
+  /** The day the order was quoted (YYYY-MM-DD, shop calendar): deals and packs are worked out as on that day. */
+  today?: string;
   shopper: { email: string; phone: string; firstName: string; lastName: string };
   fulfilment: { optionId: string; kind: 'delivery' | 'pickup' };
   shipTo: { line1: string; line2: string; city: string; postcode: string; area: string } | null;

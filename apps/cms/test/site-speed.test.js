@@ -2,8 +2,9 @@
 
 /*
  * Site speed (src/plugins/site-speed): PageSpeed results parsed, stored, pruned, guarded and shown. Never calls
- * Google: every fetch is handed in. The database tests use the Postgres in TEST_DATABASE_URL (as the ports tests do)
- * in their own schema, dropped afterwards, and are skipped when it is not set or can't be reached.
+ * Google: every fetch is handed in. The database tests use the local Postgres (docker compose service "db", on
+ * 127.0.0.1:55435, password from DATABASE_PASSWORD) in their own schema, dropped afterwards, and are skipped when it
+ * can't be reached.
  */
 const assert = require('node:assert/strict');
 const { test, describe, before, after } = require('node:test');
@@ -262,15 +263,15 @@ describe('page helpers', () => {
 
 let db = null;
 const SCHEMA = 'site_speed_test';
-const NO_DB = 'set TEST_DATABASE_URL to a reachable Postgres to run the database cases';
+const NO_DB = 'local Postgres not reachable (docker compose up -d db, and DATABASE_PASSWORD set)';
 /** A test that needs the database; skipped when it can't be reached (known only once before() has run). */
 const dbTest = (name, fn) => test(name, async (t) => (db ? fn() : t.skip(NO_DB)));
 
 before(async () => {
-  if (!process.env.TEST_DATABASE_URL) return;
+  if (!process.env.DATABASE_PASSWORD) return;
   const conn = knex({
     client: 'pg',
-    connection: { connectionString: process.env.TEST_DATABASE_URL, connectionTimeoutMillis: 3000 },
+    connection: { host: '127.0.0.1', port: 55435, database: 'cms', user: 'cms', password: process.env.DATABASE_PASSWORD, connectionTimeoutMillis: 3000 },
     searchPath: [SCHEMA],
     pool: { min: 0, max: 4 },
   });
@@ -364,6 +365,18 @@ describe('running checks (database)', () => {
     assert.equal(listed.has_report, true);
     assert.equal(listed.note, 'note');
     assert.equal(typeof listed.cls, 'number');
+  });
+
+  dbTest(`deletes runs and their reports older than ${speed.KEEP_DAYS} days`, async () => {
+    const OLD_URL = 'https://speed-old-test.example/';
+    const base = speed.parsePsi(mobileLhr);
+    const day = 24 * 60 * 60 * 1000;
+    const oldId = await speed.saveResult(db, { ...base, url: OLD_URL, fetchedAt: new Date(Date.now() - 91 * day).toISOString(), report: { old: true } }, 'scheduled');
+    const newId = await speed.saveResult(db, { ...base, url: OLD_URL, fetchedAt: new Date(Date.now() - 89 * day).toISOString(), report: { new: true } }, 'scheduled');
+    assert.ok((await speed.deleteOldRuns(db)) >= 1);
+    const ids = (await speed.listRuns(db)).filter((r) => r.url === OLD_URL).map((r) => r.id);
+    assert.deepEqual(ids, [newId]);
+    assert.equal(await speed.hasReport(db, oldId), false);
   });
 
   dbTest(`keeps the newest ${speed.REPORTS_KEPT} reports per page and device; the runs stay`, async () => {

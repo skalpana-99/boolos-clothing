@@ -11,13 +11,24 @@ import Shop from '../../layouts/Shop.astro';
 import Notice from '../../components/Notice.astro';
 import { tagger } from '../../lib/dev-tags.ts';
 
+import CmsPageView from '../../components/blocks/CmsPageView.astro';
+import { cms } from '../../lib/cms.ts';
+import { isPreview } from '../../lib/preview.ts';
+import { submitPageForm } from '../../lib/cms-page-form.ts';
+
+const preview = isPreview(Astro.url);
+const page = await cms.page('contact', preview);
+const cmsPage = page && (preview || page.blocks.some((block) => block.__component === 'blocks.contact-form')) ? page : null;
+const submission = cmsPage ? await submitPageForm(cmsPage, Astro.request, Astro.cookies) : null;
+if (submission?.location) return Astro.redirect(submission.location, 303);
+
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
 const values = { name: '', email: '', topic: 'sizing', orderNumber: '', message: '' };
 const errors: Partial<Record<keyof typeof values, string>> = {};
 let sent = false;
 
-if (Astro.request.method === 'POST') {
+if (!cmsPage && Astro.request.method === 'POST') {
   const data = await Astro.request.formData().catch(() => new FormData());
   for (const k of Object.keys(values) as (keyof typeof values)[]) {
     values[k] = String(data.get(k) ?? '').trim().slice(0, k === 'message' ? 3000 : 200);
@@ -31,7 +42,7 @@ if (Astro.request.method === 'POST') {
 const title = 'Contact us · BOOloS';
 const intro = 'Questions about sizing, an order or a return? We reply within one working day.';
 ---
-<Shop title={title} description={intro}>
+{cmsPage ? <CmsPageView page={cmsPage} form={submission?.form} /> : <Shop title={title} description={intro}>
   <header class="help-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> / Contact us</div>
@@ -136,7 +147,7 @@ const intro = 'Questions about sizing, an order or a return? We reply within one
       </div>
     </div>
   </div>
-</Shop>
+</Shop>}
 
 <style>
   .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }

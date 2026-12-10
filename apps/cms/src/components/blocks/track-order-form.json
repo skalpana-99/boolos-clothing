@@ -1,0 +1,47 @@
+{
+  "collectionName": "components_blocks_track_order_form",
+  "info": {
+    "displayName": "Track order form",
+    "description": "Order number and mobile. A match opens the order page, from the shop. Its fields and their checks are fixed; their words are set here. WhatsApp message: {number} becomes the order number typed."
+  },
+  "options": {},
+  "attributes": {
+    "numberLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "numberPlaceholder": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "mobileLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "mobilePlaceholder": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "submitLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "required": true
+    },
+    "notFound": {
+      "type": "text",
+      "required": true
+    },
+    "whatsappLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "whatsappMessage": {
+      "type": "string",
+      "maxLength": 200,
+      "required": true
+    }
+  }
+}

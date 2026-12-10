@@ -1,0 +1,44 @@
+---
+/* Track order form block. It posts to its own page, which looks the order up by number and checkout mobile (ports
+   trackOrder) and opens the order page on a match; otherwise it hands back `form` with the errors or the not-found note.
+   Unknown number and wrong mobile get the same note. */
+import Field from '../Field.astro';
+import Notice from '../Notice.astro';
+import type { Block } from '../../lib/blocks.ts';
+import type { FormState } from '../../lib/page-forms.ts';
+import { cms } from '../../lib/cms.ts';
+import { whatsappLink } from '../../lib/shared-content.ts';
+interface Props { block: Extract<Block, { __component: 'blocks.track-order-form' }>; name: string; form?: FormState; tag?: (part: string) => string | undefined }
+const { block: t, name, form, tag = () => undefined } = Astro.props;
+const mine = form?.kind === 'track' ? form : undefined;
+const site = await cms.siteSetting();
+const v = mine?.values ?? {};
+const e = mine?.errors ?? {};
+---
+<section class="page-container body" data-sc-id={tag(name)}>
+  <form method="post" action={Astro.url.pathname} novalidate data-sc-id={tag('track-order__form')}>
+    <input type="hidden" name="form" value="track" />
+    <Field name="number" label={t.numberLabel} required placeholder={t.numberPlaceholder ?? undefined} upper value={v.number} error={e.number} tag={tag} tagName="track-order__number" />
+    <Field name="mobile" label={t.mobileLabel} type="tel" required placeholder={t.mobilePlaceholder ?? undefined} autocomplete="tel" inputmode="tel" value={v.mobile} error={e.mobile} tag={tag} tagName="track-order__mobile" />
+    <button class="btn" type="submit" data-sc-id={tag('track-order__submit')}>{t.submitLabel}</button>
+  </form>
+  {mine?.problem && (
+    <div class="result" data-sc-id={tag('track-order__problem')}>
+      <Notice tone="error" name="track-order__error" tag={tag}>{mine.problem}</Notice>
+    </div>
+  )}
+  {mine?.notFound && (
+    <div class="result" data-sc-id={tag('track-order__result')}>
+      <Notice tone="info" name="track-order__not-found" tag={tag}>{t.notFound}</Notice>
+      <a class="link-line" href={whatsappLink(site, t.whatsappMessage.replaceAll('{number}', v.number ?? '')) ?? undefined} target="_blank" rel="noopener" data-sc-id={tag('track-order__whatsapp')}>{t.whatsappLabel}</a>
+    </div>
+  )}
+</section>
+<style>
+  .body { padding-bottom: 5rem; }
+  form { display: grid; gap: 1rem; max-width: 42rem; }
+  button { min-height: 3rem; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-accent); color: var(--sc-color-accent-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; cursor: pointer; }
+  button:hover { background: var(--sc-color-ink-soft); }
+  .result { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; max-width: 42rem; margin-top: 2rem; }
+  @media (min-width: 640px) { form { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+</style>

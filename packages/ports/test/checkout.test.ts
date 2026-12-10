@@ -248,3 +248,117 @@ test('a retry after a failed placement sends the same paid time', async () => {
   assert.equal(seen.length, 2);
   assert.equal(seen[0], seen[1]);
 });
+
+test("the ERP gets the payment's day in the shop's calendar: paid at 01:00 in Colombo is that day, not UTC's day before", async () => {
+  // 2026-11-18 19:30 UTC is 2026-11-19 01:00 in Colombo (UTC+05:30).
+  const { ports, mock } = setup({ start: new Date('2026-11-18T19:30:00Z') });
+  const q = await readyToPay(ports);
+  const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
+  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  const seen: { paidOn: string; today?: string }[] = [];
+  const original = mock.backend.placeOrder;
+  mock.backend.placeOrder = async (req) => {
+    seen.push({ paidOn: req.payment.paidOn, today: req.today });
+    return original(req);
+  };
+  await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken });
+  assert.deepEqual(seen, [{ paidOn: '2026-11-19', today: '2026-11-19' }], 'a plain day, never a time and never the UTC date');
+});
+
+test('shopDay: the calendar day of a moment in a time zone', async () => {
+  const { shopDay } = await import('../src/core/commerce.ts');
+  assert.equal(shopDay('2026-11-18T18:29:59Z', 'Asia/Colombo'), '2026-11-18', '23:59:59 in Colombo');
+  assert.equal(shopDay('2026-11-18T18:30:00Z', 'Asia/Colombo'), '2026-11-19', 'midnight in Colombo');
+  assert.equal(shopDay('2026-11-19T00:00:00Z', 'Asia/Colombo'), '2026-11-19', '05:30 in Colombo');
+  assert.equal(shopDay('2026-11-18T18:30:00Z', 'UTC'), '2026-11-18');
+});
+
+test('a product the ERP stops listing leaves the basket at checkout instead of blocking it', async () => {
+  const { MOCK_PRODUCTS, MOCK_COLLECTIONS, MOCK_DELIVERY } = await import('../src/mock/catalog.ts');
+  const products = structuredClone(MOCK_PRODUCTS);
+  const { ports } = setup({ catalogue: { products, collections: MOCK_COLLECTIONS, delivery: MOCK_DELIVERY } });
+  await ports.addToCart(ctx(), { handle: 'notebook', qty: 1 });
+  await ports.addToCart(ctx(), { handle: 'everyday-tote', qty: 1 });
+  products.splice(products.findIndex((p) => p.handle === 'notebook'), 1); // removed in the ERP
+  assert.deepEqual((await ports.getCart(ctx())).lines.map((l) => l.handle), ['everyday-tote']);
+  await ports.setContact(ctx(), CONTACT);
+  await ports.setFulfilment(ctx(), { optionId: 'delivery-colombo' });
+  const q = await ports.quoteCheckout(ctx());
+  assert.deepEqual(q.lines.map((l) => l.qty), [1]);
+  assert.equal((await ports.getCart(ctx())).lines.length, 1);
+  // Only the removed product: the basket is empty, as the shopper already sees it.
+  products.splice(products.findIndex((p) => p.handle === 'everyday-tote'), 1);
+  await assert.rejects(ports.quoteCheckout(ctx()), reason('cart_empty'));
+});
+
+test('settlePending confirms a paid order and places it in the ERP with no page open', async () => {
+  const { ports, mock } = setup();
+  const q = await readyToPay(ports);
+  const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
+  assert.deepEqual(await ports.settlePending(), { checked: 1 }); // nothing paid yet: still waiting
+  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  assert.deepEqual(await ports.settlePending(), { checked: 1 });
+  assert.equal(mock.placed.size, 1);
+  assert.deepEqual(await ports.settlePending(), { checked: 0 }, 'a confirmed order is not looked at again');
+  assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'confirmed');
+  assert.equal((await ports.getCart(ctx())).lines.length, 0);
+});
+
+test('settlePending expires an abandoned payment, then watches it 48 hours for a late payment', async () => {
+  const { ports, mock, clock } = setup();
+  const q = await readyToPay(ports);
+  const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
+  clock.advanceMinutes(25);
+  await ports.settlePending();
+  assert.equal((await ports.getCart(ctx())).editable, true, 'the basket is open again without the shopper coming back');
+  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  assert.deepEqual(await ports.settlePending(), { checked: 1 });
+  assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'needs_review');
+});
+
+test('settlePending leaves declined orders alone after 48 hours', async () => {
+  const { ports, mock, clock } = setup();
+  const s = await ports.startPayment(ctx(), { quoteId: (await readyToPay(ports)).quoteId, returnUrl: RETURN });
+  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'declined')!);
+  await ports.settlePending();
+  assert.deepEqual(await ports.settlePending(), { checked: 1 }, 'a declined order is still watched for a late payment');
+  clock.advanceMinutes(49 * 60);
+  assert.deepEqual(await ports.settlePending(), { checked: 0 });
+});
+
+test('settlePending: a second call while one runs gets the same run', async () => {
+  const { ports } = setup();
+  await ports.startPayment(ctx(), { quoteId: (await readyToPay(ports)).quoteId, returnUrl: RETURN });
+  const a = ports.settlePending();
+  const b = ports.settlePending();
+  assert.equal(a, b);
+  assert.deepEqual(await a, { checked: 1 });
+});
+
+test('a started payment keeps its stock held until the order would expire, not only the quote hold', async () => {
+  const { ports, clock } = setup();
+  // linen-napkins has 3 sellable.
+  for (const n of [1, 2]) {
+    await ports.addToCart(ctx(n), { handle: 'linen-napkins', qty: 2 });
+    await ports.setContact(ctx(n), CONTACT);
+    await ports.setFulfilment(ctx(n), { optionId: 'pickup-main' });
+  }
+  const q = await ports.quoteCheckout(ctx(1));
+  await ports.startPayment(ctx(1), { quoteId: q.quoteId, returnUrl: RETURN });
+  clock.advanceMinutes(13); // past the quote's 12-minute hold; the shopper may still be paying
+  await assert.rejects(ports.quoteCheckout(ctx(2)), reason('out_of_stock'));
+  clock.advanceMinutes(12); // the order has expired now
+  await ports.settlePending();
+  await ports.quoteCheckout(ctx(2));
+});
+
+test('a basket left "being paid" with no order (a crash mid-way) opens again after 2 minutes', async () => {
+  const { ports, store, clock } = setup();
+  await readyToPay(ports);
+  const c = (await store.getCart((await ports.getCart(ctx())).id))!;
+  await store.saveCart({ ...c, status: 'checking_out', pendingOrderId: null, updatedAt: clock.now().toISOString() });
+  await assert.rejects(ports.addToCart(ctx(), { handle: 'notebook', qty: 1 }), reason('cart_closed'), 'not while a payment may be starting');
+  clock.advanceMinutes(3);
+  assert.equal((await ports.getCart(ctx())).editable, true);
+  assert.equal((await ports.addToCart(ctx(), { handle: 'notebook', qty: 1 })).lines.length, 2);
+});

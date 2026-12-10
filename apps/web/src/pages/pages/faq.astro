@@ -10,6 +10,14 @@
 import Shop from '../../layouts/Shop.astro';
 import { tagger } from '../../lib/dev-tags.ts';
 
+import CmsPageView from '../../components/blocks/CmsPageView.astro';
+import { cms } from '../../lib/cms.ts';
+import { isPreview } from '../../lib/preview.ts';
+
+const preview = isPreview(Astro.url);
+const page = await cms.page('faq', preview);
+const cmsPage = page && (preview || page.blocks.some((block) => block.__component === 'blocks.faq')) ? page : null;
+
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
 const faqs = [
@@ -51,7 +59,7 @@ const faqs = [
 const title = 'FAQ · BOOloS';
 const intro = 'Quick answers about orders, delivery, returns and sizing.';
 ---
-<Shop title={title} description={intro}>
+{cmsPage ? <CmsPageView page={cmsPage} /> : <Shop title={title} description={intro}>
   <header class="help-head">
     <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> / FAQ</div>
@@ -106,7 +114,7 @@ const intro = 'Quick answers about orders, delivery, returns and sizing.';
       </section>
     </div>
   </div>
-</Shop>
+</Shop>}
 
 <script>
   const searchInput = document.getElementById('faq-q') as HTMLInputElement | null;

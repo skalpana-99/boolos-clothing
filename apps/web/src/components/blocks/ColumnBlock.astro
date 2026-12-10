@@ -1,0 +1,28 @@
+---
+/* Text, FAQ and Note blocks: across the page on their own, or inside the main column beside a help card (`inColumn`). */
+import Accordion from '../Accordion.astro';
+import Prose from '../Prose.astro';
+import { textBlocks, type Block } from '../../lib/blocks.ts';
+
+type ColumnKind = Extract<Block, { __component: 'blocks.faq' | 'blocks.rich-text' | 'blocks.note' }>;
+interface Props { block: ColumnKind; name: string; inColumn?: boolean; tag?: (part: string) => string | undefined }
+const { block: b, name, inColumn = false, tag = () => undefined } = Astro.props;
+---
+{b.__component === 'blocks.faq' ? (
+  <section class:list={[{ 'page-container': !inColumn, text: !inColumn }]} data-sc-id={tag(name)}>
+    {b.heading && <h2>{b.heading}</h2>}
+    <Accordion items={b.items.map((it) => ({ q: it.question, a: it.answer }))} name={`${name}-items`} tag={tag} />
+  </section>
+) : b.__component === 'blocks.rich-text' ? (
+  <section class:list={[{ 'page-container': !inColumn, text: !inColumn }]} data-sc-id={tag(name)}>
+    <Prose sections={[{ heading: b.heading ?? undefined, blocks: textBlocks(b.body) }]} />
+  </section>
+) : (
+  <div class:list={['note', { 'page-container': !inColumn, foot: !inColumn }]} data-sc-id={tag(name)}><p>{b.text}</p></div>
+)}
+<style>
+  .text { padding-block: 2rem; }
+  h2 { margin: 0 0 1rem; font-size: 1.375rem; font-weight: 500; letter-spacing: var(--sc-tracking-title); }
+  .foot { padding-block: 2.5rem 6rem; }
+  .note p { margin: 0; max-width: 60ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+</style>

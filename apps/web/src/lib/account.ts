@@ -22,9 +22,10 @@ export const verifyBack = (v: unknown): string => (VERIFY_BACK as readonly strin
  * Mock adapter only (no email leaves a demo shop): the newest confirmation link mailed to `email`, so a dev can open it.
  * Null for a real mailer or the connector adapter. The link is only shown to the signed-in owner of that email.
  */
-export function devVerifyLink(email: string): string | null {
-  const outbox = shop().mock?.outbox;
-  if (!outbox) return null;
+export async function devVerifyLink(email: string): Promise<string | null> {
+  const dev = shop().dev;
+  if (!dev) return null;
+  const outbox = await dev.outbox(email);
   for (let i = outbox.length - 1; i >= 0; i--) {
     if (outbox[i].to !== email) continue;
     const hit = /https?:\/\/\S+\/account\/verify\?token=[A-Za-z0-9_-]{43}/.exec(outbox[i].text);
@@ -38,10 +39,11 @@ export function devVerifyLink(email: string): string | null {
  * account without a mailbox. Null for a real mailer or a real adapter. The store never keeps the token; this reads the
  * mock's outbox only.
  */
-export function devSetupLink(email: string): string | null {
-  const outbox = shop().mock?.outbox;
-  if (!outbox) return null;
+export async function devSetupLink(email: string): Promise<string | null> {
+  const dev = shop().dev;
+  if (!dev) return null;
   const to = email.trim().toLowerCase();
+  const outbox = await dev.outbox(to);
   for (let i = outbox.length - 1; i >= 0; i--) {
     if (outbox[i].to !== to) continue;
     const hit = /https?:\/\/\S+\/account\/setup\?token=[A-Za-z0-9_-]{43}/.exec(outbox[i].text);

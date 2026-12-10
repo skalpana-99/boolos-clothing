@@ -1,43 +1,45 @@
 ---
 import Shop from '../../layouts/Shop.astro';
 import ListingPage from '../../components/ListingPage.astro';
-import { collectionCopy, productTypeNames, saleIntro } from '../../content/collections.ts';
+import { collectionCopy } from '../../lib/blocks.ts';
+import { cms } from '../../lib/cms.ts';
 import { readListing, toQuery } from '../../lib/listing.ts';
 import { shop } from '../../lib/shop.ts';
 import { tagger } from '../../lib/dev-tags.ts';
 
 const handle = Astro.params.handle!;
-const [collection, deals] = await Promise.all([shop().getCollection(handle), shop().getDeals()]);
+const [collection, deals, settings] = await Promise.all([shop().getCollection(handle), shop().getDeals(), cms.collectionSettings()]);
 if (!collection) return Astro.rewrite('/404');
 
-const copy = collectionCopy[handle] ?? { title: collection.title, intro: collection.description || undefined };
-const defaultSort = copy.defaultSort ?? 'newest';
+// The words come from Strapi's Collection settings when set; the products, counts and deals from the shop.
+const copy = collectionCopy(settings.get(handle), collection);
+const defaultSort = copy.defaultSort;
 const path = `/collections/${handle}`;
 const state = readListing(Astro.url, defaultSort);
 const result = await shop().browse(toQuery(state, { collection: handle }));
 const dealStrip = copy.dealId ? deals.find((d) => d.id === copy.dealId) ?? null : null;
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
-// The sale has category tabs with counts (from the whole sale, before filters).
-const isSale = handle === 'sale';
-const saleAll = isSale ? await shop().browse({ collection: 'sale' }) : null;
-const tabs = saleAll
+// Category tabs (set in Collection settings) with counts from the whole collection, before filters; the top bar's
+// {count} is that total too.
+const whole = copy.tabs || copy.bar ? await shop().browse({ collection: handle }) : null;
+const tabs = copy.tabs && whole
   ? [
-      { label: 'All', count: saleAll.total, href: path, current: !state.category.length },
-      ...Object.entries(productTypeNames)
-        .map(([value, label]) => ({ value, label, count: saleAll.facets.productTypes.find((t) => t.value === value)?.count ?? 0 }))
+      { label: 'All', count: whole.total, href: path, current: !state.category.length },
+      ...copy.tabs.items
+        .map(({ category: value, label }) => ({ value, label, count: whole.facets.productTypes.find((t) => t.value === value)?.count ?? 0 }))
         .filter((t) => t.count > 0)
         .map((t) => ({ label: t.label, count: t.count, href: `${path}?category=${t.value}`, current: state.category.length === 1 && state.category[0] === t.value })),
     ]
   : [];
-const crumbs = [{ label: 'Home', href: '/' }, ...(copy.trail ?? []), { label: copy.title }];
+const crumbs = [{ label: 'Home', href: '/' }, ...copy.trail, { label: copy.title }];
 ---
 <Shop title={copy.metaTitle ?? copy.title} description={copy.description ?? copy.intro}>
-  {isSale && saleAll && (
-    <section class="page-container sale-wrap" aria-label={saleIntro.label} data-sc-id={tag('sale-intro')}>
+  {copy.bar && whole && (
+    <section class="page-container sale-wrap" aria-label={copy.bar.label} data-sc-id={tag('sale-intro')}>
       <div class="sale-intro">
-        <p>{saleIntro.lines[0]}</p>
-        <p class="label tabular">{saleIntro.lines[1].replace('{count}', String(saleAll.total)).split(' · ').map((part, i) => i === 0 ? part : <><span class="sep"> · </span>{part}</>)}</p>
+        <p>{copy.bar.text}</p>
+        {copy.bar.facts && <p class="label tabular">{copy.bar.facts.replace('{count}', String(whole.total)).split(' · ').map((part, i) => i === 0 ? part : <><span class="sep"> · </span>{part}</>)}</p>}
       </div>
     </section>
   )}
@@ -56,7 +58,7 @@ const crumbs = [{ label: 'Home', href: '/' }, ...(copy.trail ?? []), { label: co
     tag={tag}
   >
     {tabs.length > 0 && (
-      <nav class="tabs" aria-label="Sale categories" slot="above-grid" data-sc-id={tag('sale-tabs')}>
+      <nav class="tabs" aria-label={copy.tabs?.label} slot="above-grid" data-sc-id={tag('sale-tabs')}>
         <ul>
           {tabs.map((t) => (
             <li><a class:list={[{ current: t.current }]} href={t.href} aria-current={t.current ? 'page' : undefined}>{t.label} <span class="tabular">{t.count}</span></a></li>

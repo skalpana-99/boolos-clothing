@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_blocks_banners",
+  "info": {
+    "displayName": "Banners",
+    "description": "One banner fills the width; two sit side by side."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "banners": {
+      "type": "component",
+      "component": "shared.banner",
+      "repeatable": true,
+      "min": 1,
+      "max": 2
+    },
+    "stackOnPhones": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

@@ -9,6 +9,7 @@ import type { Cart } from '@surge/ports';
 import { shop } from '../../../lib/shop.ts';
 import { shopper } from '../../../lib/session.ts';
 import { tagger } from '../../../lib/dev-tags.ts';
+import { cms } from '../../../lib/cms.ts';
 
 // A fragment, not a page: no doctype, head or injected styles (the layout already carries the drawer's styles).
 export const partial = true;
@@ -17,6 +18,7 @@ const headers = { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' };
 if (Astro.request.method !== 'POST') return new Response('Method not allowed.', { status: 405, headers: { ...headers, Allow: 'POST' } });
 if (!sameOrigin(Astro.request)) return new Response('Request refused.', { status: 403, headers });
 let cart: Cart;
+const words = cms.basket();
 try {
   cart = await shop().getCart(shopper(Astro.cookies));
 } catch {
@@ -34,4 +36,4 @@ try {
 Astro.response.headers.set('Cache-Control', 'no-store');
 Astro.response.headers.set('Vary', 'Cookie');
 ---
-<CartDrawerContent cart={cart} tag={tagger(Astro.cookies, '/cart-drawer')} back={back} />
+<CartDrawerContent cart={cart} words={await words} tag={tagger(Astro.cookies, '/cart-drawer')} back={back} />

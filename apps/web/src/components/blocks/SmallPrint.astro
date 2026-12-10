@@ -1,0 +1,9 @@
+---
+/* Small print block: one short line in small capitals (company details and the like). */
+interface Props { text: string; tag?: string }
+const { text, tag } = Astro.props;
+---
+<p class="page-container legal" data-sc-id={tag}>{text}</p>
+<style>
+  .legal { margin-block: 2rem 4rem; max-width: var(--sc-max-width); font-size: var(--sc-text-meta); letter-spacing: var(--sc-tracking-label); text-transform: uppercase; color: var(--sc-color-muted); }
+</style>

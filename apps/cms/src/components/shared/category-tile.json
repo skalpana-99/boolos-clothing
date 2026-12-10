@@ -1,0 +1,47 @@
+{
+  "collectionName": "components_shared_category_tile",
+  "info": {
+    "displayName": "Category tile",
+    "description": "The badge (up to X% off) and the number of styles come from the shop. The photo is the biggest saving in the category unless you add one."
+  },
+  "options": {},
+  "attributes": {
+    "category": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "category"
+      },
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": [
+        "sand",
+        "steel",
+        "ink-soft",
+        "ink"
+      ],
+      "default": "sand"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "imageAlt": {
+      "type": "string",
+      "maxLength": 250
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PortsError, normalizeMobile } from '../src/index.ts';
-import { ctx, setup, signUp, tokenOf, signedUp } from './helpers.ts';
+import { CONTACT, ctx, setup, signUp, tokenOf, signedUp } from './helpers.ts';
 
 /*
  * Password accounts (commerce.signIn = 'password'): sign up with first and last name, email, mobile, password (twice)
@@ -260,4 +260,15 @@ test('sign-up with the email of an account a guest order made: the same answer a
   assert.match(mail[0].text, /You already have an account/);
   assert.equal(/token=/.test(mail[0].text), false);
   assert.equal((await store.getCustomer('c-guest'))?.password, null, 'the password typed at sign-up is not used');
+});
+
+test('signing out also forgets the checkout contact and delivery choice', async () => {
+  const { ports, store } = accounts();
+  await signedUp(ports, ctx(1), ASHA);
+  await ports.setContact(ctx(1), CONTACT);
+  await ports.setFulfilment(ctx(1), { optionId: 'pickup-main' });
+  assert.equal((await store.getSession(ctx(1).sessionId))?.fulfilmentId, 'pickup-main');
+  await ports.signOut(ctx(1));
+  assert.equal(await ports.getContact(ctx(1)), null);
+  assert.equal((await store.getSession(ctx(1).sessionId))?.fulfilmentId, null);
 });

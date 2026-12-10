@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_shared_quick_link",
+  "info": {
+    "displayName": "Quick link",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "maxLength": 40,
+      "required": true
+    },
+    "sublabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300,
+      "required": true
+    },
+    "highlighted": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "collectionName": "components_blocks_contact_form",
+  "info": {
+    "displayName": "Contact form",
+    "description": "The message form. Its fields and their checks are fixed; their labels and the words around them are set here. Messages are not sent anywhere yet."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "maxLength": 120,
+      "required": true
+    },
+    "intro": {
+      "type": "text"
+    },
+    "sideLinkLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "sideLinkHref": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "nameLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "mobileLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "mobilePlaceholder": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "emailLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "messageLabel": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "submitLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "required": true
+    },
+    "thanks": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

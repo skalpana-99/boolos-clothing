@@ -1,0 +1,31 @@
+# The private commerce service and the sync worker (apps/web/commerce/server.ts). Build from the REPO ROOT:
+#   docker build -f apps/web/Dockerfile.commerce .
+# COMMERCE_ROLE=api or sync picks what it does. Node runs the TypeScript directly (type stripping), so there is no build.
+FROM node:24.22.1-bookworm-slim AS deps
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN corepack enable
+WORKDIR /app
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json .npmrc ./
+COPY apps/web/package.json apps/web/
+COPY packages/ports/package.json packages/ports/
+COPY packages/site-config/package.json packages/site-config/
+COPY packages/ui/package.json packages/ui/
+RUN pnpm install --frozen-lockfile --filter "@surge/web..."
+
+FROM node:24.22.1-bookworm-slim
+ENV NODE_ENV=production PORT=4400 SITE_CONFIG=/app/site.config.json
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
+# Each package's own node_modules links from the install, then the package sources over them.
+COPY --from=deps /app/packages ./packages
+COPY packages ./packages
+COPY apps/web/package.json ./apps/web/
+COPY apps/web/src/lib ./apps/web/src/lib
+COPY apps/web/commerce ./apps/web/commerce
+COPY site.config.json ./
+COPY sample-data ./sample-data
+USER node
+EXPOSE 4400
+WORKDIR /app/apps/web
+CMD ["node", "commerce/server.ts"]

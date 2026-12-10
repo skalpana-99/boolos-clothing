@@ -1,63 +1,206 @@
 {
   "site-setting": {
     "siteName": "BOOloS",
-    "tagline": "Everyday clothing and active lifestyle brand based in Sri Lanka."
+    "tagline": "Everyday clothing and active lifestyle brand based in Sri Lanka.",
+    "whatsapp": "+94 77 123 4567",
+    "phone": "+94 77 123 4567"
   },
   "navigation": {
-    "header": [
-      { "label": "Drop 01", "href": "/collections/all" },
-      { "label": "Women", "href": "/collections/women" },
-      { "label": "Men", "href": "/collections/men" },
-      { "label": "Tops", "href": "/collections/tops" },
-      { "label": "T-Shirts", "href": "/collections/t-shirts" },
-      { "label": "Bottoms", "href": "/collections/bottoms" },
-      { "label": "Accessories", "href": "/collections/accessories" }
+    "menu": [
+      {
+        "label": "Shop",
+        "href": "/collections/all"
+      },
+      {
+        "label": "Women",
+        "href": "/collections/women"
+      },
+      {
+        "label": "Men",
+        "href": "/collections/men"
+      },
+      {
+        "label": "Accessories",
+        "href": "/collections/accessories"
+      },
+      {
+        "label": "Offers",
+        "href": "/collections/sale"
+      },
+      {
+        "label": "About",
+        "href": "/pages/about"
+      }
     ],
-    "footer": [
-      { "label": "All Products", "href": "/collections/all" },
-      { "label": "Women", "href": "/collections/women" },
-      { "label": "Men", "href": "/collections/men" },
-      { "label": "About us", "href": "/pages/about" },
-      { "label": "Contact", "href": "/pages/contact" },
-      { "label": "FAQ", "href": "/pages/faq" }
+    "searchPlaceholder": "Search tees, tops, pants, accessories...",
+    "searchLabel": "Search products",
+    "accountLabel": "Account",
+    "cartLabel": "Cart",
+    "phoneMenuTitle": "Menu",
+    "phoneLinks": [
+      {
+        "label": "About BOOloS",
+        "href": "/pages/about"
+      },
+      {
+        "label": "My account",
+        "href": "/account"
+      },
+      {
+        "label": "Wishlist",
+        "href": "/wishlist"
+      },
+      {
+        "label": "Track order",
+        "href": "/pages/track-order"
+      },
+      {
+        "label": "Contact us",
+        "href": "/pages/contact"
+      },
+      {
+        "label": "FAQ",
+        "href": "/pages/faq"
+      }
     ]
   },
   "footer": {
-    "text": "Everyday clothing and active lifestyle pieces for young Sri Lanka. Designed to mix.",
+    "blurb": "Everyday clothing for a young crowd. Online only, delivered island-wide.",
     "columns": [
       {
         "title": "Shop",
         "links": [
-          { "label": "All Products", "href": "/collections/all" },
-          { "label": "Women", "href": "/collections/women" },
-          { "label": "Men", "href": "/collections/men" },
-          { "label": "Sale", "href": "/collections/sale" }
+          {
+            "label": "Shop all",
+            "href": "/collections/all"
+          },
+          {
+            "label": "Women",
+            "href": "/collections/women"
+          },
+          {
+            "label": "Men",
+            "href": "/collections/men"
+          },
+          {
+            "label": "Accessories",
+            "href": "/collections/accessories"
+          },
+          {
+            "label": "Offers",
+            "href": "/collections/sale"
+          },
+          {
+            "label": "About us",
+            "href": "/pages/about"
+          }
         ]
       },
       {
         "title": "Help",
         "links": [
-          { "label": "Track order", "href": "/pages/track-order" },
-          { "label": "FAQ", "href": "/pages/faq" },
-          { "label": "Contact us", "href": "/pages/contact" },
-          { "label": "Wishlist", "href": "/wishlist" }
-        ]
-      },
-      {
-        "title": "Policies",
-        "links": [
-          { "label": "Shipping & delivery", "href": "/policies/shipping-policy" },
-          { "label": "Returns & exchanges", "href": "/policies/refund-policy" },
-          { "label": "Privacy policy", "href": "/policies/privacy-policy" },
-          { "label": "Terms of service", "href": "/policies/terms-of-service" }
+          {
+            "label": "Track your order",
+            "href": "/pages/track-order"
+          },
+          {
+            "label": "Delivery",
+            "href": "/policies/shipping-policy"
+          },
+          {
+            "label": "Returns & exchanges",
+            "href": "/policies/refund-policy"
+          },
+          {
+            "label": "FAQ",
+            "href": "/pages/faq"
+          },
+          {
+            "label": "Contact us",
+            "href": "/pages/contact"
+          }
         ]
       }
-    ]
+    ],
+    "serviceLinks": [
+      {
+        "label": "Track your order",
+        "href": "/pages/track-order",
+        "sublabel": "Order number + mobile"
+      },
+      {
+        "label": "Island-wide delivery",
+        "href": "/policies/shipping-policy",
+        "sublabel": "Delivered to all 25 districts"
+      },
+      {
+        "label": "WhatsApp us",
+        "href": "https://wa.me/94771234567?text=Hi%20Boolos%2C%20I%20have%20a%20question.",
+        "external": true,
+        "sublabel": "+94 77 123 4567"
+      }
+    ],
+    "visitTitle": "Boolos Online Store",
+    "address": "Colombo\nSri Lanka",
+    "email": "hello@boolos.lk",
+    "hours": [
+      {
+        "days": "Mon - Fri",
+        "time": "9.00am - 6.00pm"
+      }
+    ],
+    "legal": "© 2026 Boolos"
   },
   "announcement": {
     "enabled": true,
-    "message": "Island-wide delivery · Cash-free checkout · Free shipping over Rs 10,000",
-    "href": "/collections/all"
+    "label": "Drop 01",
+    "messages": [
+      {
+        "text": "Launch sale · Up to 15% off · Code WELCOME10 for 10% off your first order",
+        "href": "/collections/sale"
+      }
+    ]
+  },
+  "help-card": {
+    "heading": "Need help?",
+    "body": "WhatsApp or call us on {phone}.",
+    "linkLabel": "Contact us",
+    "linkHref": "/pages/contact"
+  },
+  "basket-wording": {
+    "drawerTitle": "Your cart",
+    "closeLabel": "Close",
+    "drawerEmptyHeading": "Your cart is empty",
+    "drawerEmptyBody": "Start with Drop 01.",
+    "pageTitle": "Your cart",
+    "pageEmptyHeading": "Nothing here yet.",
+    "pageEmptyBody": "Explore Drop 01 or check out what's on sale.",
+    "emptyButtons": [
+      {
+        "label": "Shop Drop 01",
+        "href": "/collections/all"
+      },
+      {
+        "label": "Shop the sale",
+        "href": "/collections/sale"
+      }
+    ],
+    "itemsLabel": "Items",
+    "subtotalLabel": "Subtotal",
+    "deliveryNote": "Delivery chosen at checkout.",
+    "checkoutLabel": "Checkout",
+    "continueLabel": "Continue shopping",
+    "continueHref": "/collections/all",
+    "summaryLabel": "Summary",
+    "deliveryLabel": "Delivery",
+    "deliveryValue": "Chosen at checkout",
+    "totalLabel": "Total",
+    "paymentNote": "Pay securely with Visa or Mastercard via PAYable. Island-wide delivery.",
+    "beingPaid": "This cart is being paid for.",
+    "backToCheckout": "Back to checkout",
+    "removeLabel": "Remove",
+    "decreaseLabel": "Decrease quantity",
+    "increaseLabel": "Increase quantity"
   },
   "order-copy": {
     "statusAwaitingPayment": "Waiting for payment",
@@ -89,7 +232,13 @@
     "courierFallback": "Courier",
     "trackingNumber": "tracking number",
     "partPaid": "Part paid. {amount} still to pay.",
-    "toPay": "{amount} to pay."
+    "toPay": "{amount} to pay.",
+    "thanksHeading": "Thank you for your order.",
+    "thanksSent": "Your order is placed. Updates about it go to {email}.",
+    "thanksNextHeading": "What happens next",
+    "thanksStep1": "We're preparing your order now.",
+    "thanksStep2": "We'll send your tracking details when the courier collects it.",
+    "thanksStep3": "It arrives at your address in about {days} working days."
   },
   "pages": [
     {
@@ -107,48 +256,464 @@
           "description": "The Two Tone Cami layered over The Boyfriend Pants. Tap a number on the photo to find each piece.",
           "imageUrl": "/img/1000693342.jpg",
           "hotspots": [
-            { "pinNumber": 1, "xPercent": 49, "yPercent": 31, "productHandle": "two-tone-cami", "label": "Two Tone Boolos Cami" },
-            { "pinNumber": 2, "xPercent": 51, "yPercent": 62, "productHandle": "boyfriend-pants", "label": "The Boyfriend Pants" }
+            {
+              "pinNumber": 1,
+              "xPercent": 49,
+              "yPercent": 31,
+              "productHandle": "two-tone-cami",
+              "label": "Two Tone Boolos Cami"
+            },
+            {
+              "pinNumber": 2,
+              "xPercent": 51,
+              "yPercent": 62,
+              "productHandle": "boyfriend-pants",
+              "label": "The Boyfriend Pants"
+            }
           ]
         }
       ]
     },
     {
-      "title": "About Boolos",
+      "title": "Wear it your way. Made for the everyday.",
       "slug": "about",
       "seo": {
-        "metaTitle": "About Us · BOOloS",
-        "metaDescription": "Online clothing and active lifestyle brand based in Sri Lanka."
+        "metaTitle": "About us",
+        "metaDescription": "Everyday clothing and active lifestyle pieces for young Sri Lanka."
       },
       "blocks": [
         {
+          "__component": "blocks.wide-image",
+          "image": {
+            "seedFile": "about-boolos.jpg"
+          },
+          "alt": "Model wearing Boolos Drop 01"
+        },
+        {
+          "__component": "blocks.intro",
+          "eyebrow": "About Boolos",
+          "heading": "Wear it your way. Made for the everyday.",
+          "body": "Boolos is an online clothing and active lifestyle brand based in Sri Lanka.\n\nOur pieces are designed for effortless daily wear: oversized tees in heavyweight cotton, double-strap camis in soft stretch rib, and relaxed wide-leg pants that move from training sessions to weekend downtime.\n\nEvery piece in Drop 01 is designed to mix and match. Delivered island-wide to all 25 districts.",
+          "buttons": [
+            {
+              "label": "Shop Drop 01",
+              "href": "/collections/all"
+            },
+            {
+              "label": "T-Shirts & Tops",
+              "href": "/collections/tops"
+            },
+            {
+              "label": "Contact us",
+              "href": "/pages/contact"
+            }
+          ]
+        },
+        {
+          "__component": "blocks.small-print",
+          "text": "Boolos Apparel (Pvt) Ltd. All rights reserved."
+        }
+      ]
+    },
+    {
+      "title": "Frequently Asked Questions",
+      "slug": "faq",
+      "seo": {
+        "metaTitle": "FAQ",
+        "metaDescription": "Answers about delivery, orders, card payments and sizing."
+      },
+      "blocks": [
+        {
+          "__component": "blocks.page-header",
+          "intro": "Quick answers about delivery, payment, sizing and exchanges.",
+          "breadcrumb": true
+        },
+        {
+          "__component": "blocks.faq",
+          "heading": "Delivery & Shipping",
+          "items": [
+            {
+              "question": "Where do you deliver?",
+              "answer": "We deliver island-wide to all 25 districts in Sri Lanka via registered couriers."
+            },
+            {
+              "question": "How much does delivery cost?",
+              "answer": "Orders over Rs 10,000 get free delivery. For orders under Rs 10,000, we charge a flat fee of Rs 450."
+            },
+            {
+              "question": "How long does delivery take?",
+              "answer": "Delivery takes 2 to 4 working days after dispatch."
+            },
+            {
+              "question": "How do I track my order?",
+              "answer": "Use our [Track your order](/pages/track-order) page with your order number and mobile phone number."
+            }
+          ]
+        },
+        {
+          "__component": "blocks.faq",
+          "heading": "Payments",
+          "items": [
+            {
+              "question": "Which payment methods do you accept?",
+              "answer": "We accept Visa and Mastercard credit and debit cards processed through PAYable."
+            },
+            {
+              "question": "Is card payment secure?",
+              "answer": "Yes. All payments are processed on PAYable’s secure checkout. Boolos does not store your card details."
+            }
+          ]
+        },
+        {
+          "__component": "blocks.faq",
+          "heading": "Sizing & Exchanges",
+          "items": [
+            {
+              "question": "How do sizes run?",
+              "answer": "The Loyalty T and Boyfriend Pants have an oversized, relaxed fit. The camis and tanks have a fitted, true-to-size cut. Check the fit notes on each product page or WhatsApp us for advice."
+            },
+            {
+              "question": "Can I exchange an item?",
+              "answer": "Yes. We offer 7-day exchanges on unworn clothing with original tags attached. Fitness accessories cannot be exchanged once opened."
+            }
+          ]
+        },
+        {
+          "__component": "blocks.help-card",
+          "beside": true
+        }
+      ]
+    },
+    {
+      "title": "Size guide",
+      "slug": "size-guide",
+      "seo": {
+        "metaTitle": "Size guide",
+        "metaDescription": "Get help finding your fit with Boolos."
+      },
+      "blocks": [
+        {
+          "__component": "blocks.page-header",
+          "intro": "Check the fit notes on each product page.",
+          "breadcrumb": true
+        },
+        {
           "__component": "blocks.rich-text",
-          "heading": "Wear it your way",
-          "body": "Boolos is an online clothing and active lifestyle brand based in Sri Lanka, created for a young generation that values relaxed silhouettes, quality cotton, and versatile layering.\n\nFrom our signature Loyalty T to custom rib camis and wide-leg boyfriend pants, every piece is made for everyday wear."
+          "heading": "Find your fit",
+          "body": "The Loyalty T and Boyfriend Pants have an oversized, relaxed fit. The camis and tanks have a fitted, true-to-size cut. Check the fit notes on each product page or WhatsApp us for advice."
+        },
+        {
+          "__component": "blocks.help-card",
+          "beside": true
+        }
+      ]
+    },
+    {
+      "title": "Contact us",
+      "slug": "contact",
+      "seo": {
+        "metaTitle": "Contact us",
+        "metaDescription": "Questions about sizing, your order or an exchange? Reach Boolos on WhatsApp or online."
+      },
+      "blocks": [
+        {
+          "__component": "blocks.page-header",
+          "intro": "The fastest way to reach us is WhatsApp. You can also send us a message below.",
+          "breadcrumb": true
+        },
+        {
+          "__component": "blocks.contact-cards",
+          "cards": [
+            {
+              "kind": "whatsapp",
+              "label": "WhatsApp or call",
+              "lines": "{whatsapp}",
+              "linkLabel": "Chat on WhatsApp",
+              "linkHref": "whatsapp"
+            },
+            {
+              "kind": "email",
+              "label": "Email",
+              "lines": "hello@boolos.lk",
+              "linkLabel": "Email us",
+              "linkHref": "mailto:hello@boolos.lk"
+            },
+            {
+              "kind": "hours",
+              "label": "Operating hours",
+              "lines": "Monday to Saturday, 9 am to 6 pm"
+            }
+          ]
+        },
+        {
+          "__component": "blocks.contact-form",
+          "heading": "Send us a message",
+          "intro": "Questions about sizing, an order or stock? Leave a message and we will get back to you. For an existing order, include your order number.",
+          "sideLinkLabel": "Track an order instead",
+          "sideLinkHref": "/pages/track-order",
+          "nameLabel": "Name",
+          "mobileLabel": "Mobile number",
+          "mobilePlaceholder": "077 123 4567",
+          "emailLabel": "Email (optional)",
+          "messageLabel": "Message",
+          "submitLabel": "Send message",
+          "thanks": "Thank you. We've received your message and will get back to you soon."
+        }
+      ]
+    },
+    {
+      "title": "Track your order",
+      "slug": "track-order",
+      "seo": {
+        "metaTitle": "Track your order",
+        "metaDescription": "Check your Boolos order status with your order number and mobile."
+      },
+      "blocks": [
+        {
+          "__component": "blocks.page-header",
+          "intro": "Enter the order number from your confirmation and the mobile number you used at checkout. No account needed.",
+          "breadcrumb": true
+        },
+        {
+          "__component": "blocks.track-order-form",
+          "numberLabel": "Order number",
+          "numberPlaceholder": "BLS-10001",
+          "mobileLabel": "Mobile used at checkout",
+          "mobilePlaceholder": "077 123 4567",
+          "submitLabel": "Track",
+          "notFound": "We couldn't find that order yet. Check the order number and mobile number, or WhatsApp us and we'll help.",
+          "whatsappLabel": "WhatsApp us",
+          "whatsappMessage": "Hi Boolos, I have a question about my order."
+        }
+      ]
+    },
+    {
+      "title": "Deals",
+      "slug": "innerwear-deals",
+      "seo": {
+        "metaTitle": "Deals",
+        "metaDescription": "Shop current Boolos offers."
+      },
+      "blocks": [
+        {
+          "__component": "blocks.page-header",
+          "intro": "See current Boolos offers. Eligible deals apply automatically in your cart.",
+          "showDealCount": true
+        },
+        {
+          "__component": "blocks.deal-sections",
+          "sortLabel": "Sort",
+          "sortNote": "Sorts the products in each deal",
+          "endsLabel": "Until",
+          "packNote": null,
+          "emptyText": "No products in this deal right now.",
+          "shopAllLinks": []
         }
       ]
     }
   ],
   "policies": [
     {
-      "title": "Shipping and Delivery",
-      "slug": "shipping-policy",
-      "body": "### Island-Wide Delivery\n\nWe deliver island-wide across all 25 districts in Sri Lanka.\n\n- **Colombo**: Next working day delivery (Rs 350).\n- **Greater Colombo and Outstation**: Delivered in 2 to 3 working days (Rs 450 flat rate).\n- **Free Delivery**: All orders over Rs 10,000 qualify for free delivery automatically at checkout.\n\nOrders placed on weekends or public holidays are dispatched on the next business day."
-    },
-    {
       "title": "Returns and Exchanges",
       "slug": "refund-policy",
-      "body": "### Easy 7-Day Exchanges\n\nWe want you to love your fit. If you need a different size or colour:\n\n- Exchanges are accepted within **7 days** of delivery.\n- Items must be unwashed, unworn, and have all original tags attached.\n- To start an exchange, message us on WhatsApp with your order number and the size you need.\n\nNote: For hygiene reasons, socks and accessories cannot be exchanged once opened unless defective."
+      "intro": "You can exchange unworn items with tags within 7 days of delivery.",
+      "draftNote": "Boolos policy guidelines.",
+      "helpCard": true,
+      "seo": {
+        "metaTitle": "Returns & Exchanges",
+        "metaDescription": "Our 7-day exchange policy for unworn items with tags."
+      },
+      "sections": [
+        {
+          "heading": "7-day exchange policy",
+          "body": "We accept exchanges within 7 days of delivery for items that are unworn, unwashed, and have all original tags attached. Items must be in their original condition."
+        },
+        {
+          "heading": "Non-exchangeable items",
+          "body": "For hygiene reasons, fitness accessories (such as socks and towels) cannot be returned or exchanged once opened, unless there is a manufacturing defect."
+        },
+        {
+          "heading": "Wrong or damaged items",
+          "body": "If your order arrives with a damaged or incorrect piece:\n\n1. [WhatsApp us](https://wa.me/94771234567?text=Hi%2C%20my%20order%20arrived%20wrong%20or%20damaged.%20My%20order%20number%20is%20) within 24 hours of delivery.\n2. Include your order number and photos of the item.\n3. We will arrange a swift replacement or resolution."
+        }
+      ]
+    },
+    {
+      "title": "Delivery",
+      "slug": "shipping-policy",
+      "intro": "Island-wide courier delivery to all 25 districts.",
+      "draftNote": "Boolos delivery guidelines.",
+      "helpCard": true,
+      "seo": {
+        "metaTitle": "Delivery Policy",
+        "metaDescription": "Island-wide delivery to all 25 districts in Sri Lanka."
+      },
+      "sections": [
+        {
+          "heading": "Delivery times and rates",
+          "body": "We deliver to all 25 districts in Sri Lanka via registered couriers.\n\n- Orders over Rs 10,000 qualify for free island-wide delivery.\n- Orders under Rs 10,000 have a flat delivery fee of Rs 450.\n- Standard delivery takes 2 to 4 working days."
+        },
+        {
+          "heading": "Order tracking",
+          "body": "Once your order is dispatched, you will receive tracking updates via SMS and email. You can also track your order directly on our website using your order number and phone number."
+        }
+      ]
     },
     {
       "title": "Privacy Policy",
       "slug": "privacy-policy",
-      "body": "### Your Privacy Matters\n\nBoolos collects your name, delivery address, phone number, and email solely to process, deliver, and communicate about your order.\n\n- We do not store credit card or payment credentials. All transactions are securely handled by PAYable.\n- We do not share or sell your personal details to third parties.\n- You may contact us anytime to review or remove your account details."
+      "intro": "How we collect, use and protect your personal information.",
+      "draftNote": "Boolos privacy guidelines.",
+      "helpCard": false,
+      "seo": {
+        "metaTitle": "Privacy Policy",
+        "metaDescription": "How Boolos collects, uses and protects your personal information."
+      },
+      "sections": [
+        {
+          "heading": "Information we collect",
+          "body": "When you place an order or create an account, we collect your name, email, phone number, and delivery address to fulfill your order.\n\nPayment details are processed securely by our certified payment partner PAYable. Boolos never sees or stores your full card information."
+        },
+        {
+          "heading": "How we use your details",
+          "body": "Your information is used strictly to process orders, send delivery updates, and provide customer support."
+        }
+      ]
     },
     {
-      "title": "Terms and Conditions",
+      "title": "Terms of Service",
       "slug": "terms-of-service",
-      "body": "### Store Terms\n\nBy placing an order on boolos.lk, you agree to these terms:\n\n- All prices are quoted in Sri Lankan Rupees (LKR / Rs).\n- Product colours may vary slightly depending on your screen calibration.\n- Orders are subject to stock availability. In the rare event an item is unavailable, you will receive a full immediate refund."
+      "intro": "The terms that apply when you shop with Boolos.",
+      "draftNote": "Boolos terms of service.",
+      "helpCard": false,
+      "seo": {
+        "metaTitle": "Terms & Conditions",
+        "metaDescription": "The terms that apply when you shop with Boolos."
+      },
+      "sections": [
+        {
+          "heading": "General terms",
+          "body": "By placing an order on boolos.lk, you agree to these terms and conditions. All prices are in Sri Lankan Rupees (LKR)."
+        },
+        {
+          "heading": "Orders and payments",
+          "body": "Orders are subject to product availability and payment verification through PAYable."
+        }
+      ]
+    }
+  ],
+  "collection-settings": [
+    {
+      "collection": "all",
+      "title": "Shop",
+      "intro": "Every piece from Drop 01.",
+      "seo": {
+        "metaDescription": "Every piece from Drop 01."
+      },
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "women",
+      "title": "Women",
+      "intro": "Layers, rib and wide legs.",
+      "seo": {
+        "metaDescription": "Women collection."
+      },
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "men",
+      "title": "Men",
+      "intro": "Oversized tees and relaxed fits.",
+      "seo": {
+        "metaDescription": "Men collection."
+      },
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "tops",
+      "title": "Tops",
+      "intro": "Camis and tanks in stretch rib.",
+      "seo": {},
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "t-shirts",
+      "title": "T-shirts",
+      "intro": "Heavyweight cotton, oversized cut.",
+      "seo": {},
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "bottoms",
+      "title": "Bottoms",
+      "intro": "Wide-leg pants for every day.",
+      "seo": {},
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "accessories",
+      "title": "Accessories",
+      "intro": "Bottles, wraps, mats and slides for training days.",
+      "seo": {},
+      "defaultSort": "newest",
+      "extraFilters": false
+    },
+    {
+      "collection": "sale",
+      "title": "Sale",
+      "intro": "Launch prices on selected styles in Drop 01.",
+      "seo": {
+        "metaTitle": "Sale · Launch Offers",
+        "metaDescription": "Launch prices on selected styles. While stock lasts."
+      },
+      "defaultSort": "biggest-discount",
+      "extraFilters": true,
+      "barLabel": "About the sale",
+      "barText": "Launch prices on selected styles in Drop 01.",
+      "barFacts": "Up to 15% off · {count} styles on sale",
+      "categoryTabs": [
+        {
+          "category": "t-shirts",
+          "label": "T-shirts"
+        },
+        {
+          "category": "tops",
+          "label": "Tops"
+        },
+        {
+          "category": "bottoms",
+          "label": "Bottoms"
+        },
+        {
+          "category": "accessories",
+          "label": "Accessories"
+        }
+      ]
+    }
+  ],
+  "category-settings": [
+    {
+      "category": "t-shirts",
+      "name": "T-shirts"
+    },
+    {
+      "category": "tops",
+      "name": "Tops"
+    },
+    {
+      "category": "bottoms",
+      "name": "Bottoms"
+    },
+    {
+      "category": "accessories",
+      "name": "Accessories"
     }
   ]
 }

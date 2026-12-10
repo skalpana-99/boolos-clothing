@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_shared_product_pick",
+  "info": {
+    "displayName": "Product",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "product": {
+      "type": "customField",
+      "customField": "global::product",
+      "required": true
+    }
+  }
+}

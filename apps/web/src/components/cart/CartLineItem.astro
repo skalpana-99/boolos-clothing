@@ -12,7 +12,8 @@ import { gaCartItem, gaId } from '../../lib/ga.ts';
 import type { CartLine } from '@surge/ports';
 import Icon from '../Icon.astro';
 import { money } from '../../lib/site.ts';
-import { MAX_LINE_QTY, lineControls, lineMeta } from '../../content/cart.ts';
+import { MAX_LINE_QTY, lineMeta } from '../../content/cart.ts';
+import type { BasketWords } from '../../lib/shared-content.ts';
 
 interface Props {
   line: CartLine;
@@ -21,8 +22,10 @@ interface Props {
   editable?: boolean;
   back: string;
   size?: 'drawer' | 'page';
+  /** The basket words (remove, decrease, increase). */
+  words: Pick<BasketWords, 'removeLabel' | 'decreaseLabel' | 'increaseLabel'>;
 }
-const { line: l, name, tag = () => undefined, editable = true, back, size = 'drawer' } = Astro.props;
+const { line: l, name, tag = () => undefined, editable = true, back, size = 'drawer', words } = Astro.props;
 const meta = lineMeta(l);
 const atMax = l.qty >= MAX_LINE_QTY;
 const ga = gaId() ? JSON.stringify(gaCartItem(l)) : undefined;
@@ -57,7 +60,7 @@ const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
           type="submit"
           name="qty"
           value={l.qty - 1}
-          aria-label={l.qty <= 1 ? `${lineControls.remove} ${l.title}` : lineControls.decrease}
+          aria-label={l.qty <= 1 ? `${words.removeLabel} ${l.title}` : words.decreaseLabel}
           disabled={!editable}
           data-sc-id={tag(`${name}__decrease`)}
         >
@@ -68,7 +71,7 @@ const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
           type="submit"
           name="qty"
           value={Math.min(l.qty + 1, MAX_LINE_QTY)}
-          aria-label={lineControls.increase}
+          aria-label={words.increaseLabel}
           disabled={!editable || atMax}
           data-sc-id={tag(`${name}__increase`)}
         >
@@ -80,7 +83,7 @@ const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
         <input type="hidden" name="lineId" value={l.lineId} />
         <input type="hidden" name="back" value={back} />
         <button class="line-rm" type="submit" disabled={!editable} data-sc-id={tag(`${name}__remove`)}>
-          {lineControls.remove}<span class="sr-only"> {l.title}</span>
+          {words.removeLabel}<span class="sr-only"> {l.title}</span>
         </button>
       </form>
     </div>

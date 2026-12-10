@@ -13,7 +13,7 @@ import Price from '../Price.astro';
 import DealBox from './DealBox.astro';
 import StockLine from './StockLine.astro';
 import OptionPicker, { type PickerItem } from './OptionPicker.astro';
-import { available, matching, resolve, sellable, stockView, type PageVariant, type Selection } from './selection.ts';
+import { available, matching, resolve, selectionFor, sellable, stockView, type PageVariant, type Selection } from './selection.ts';
 import { money } from '../../lib/site.ts';
 import { gaId, gaItem, gaValue } from '../../lib/ga.ts';
 
@@ -22,9 +22,11 @@ interface Props {
   deal: Deal | null;
   notice?: { kind: 'error' | 'success'; text: string; sizeMissing?: boolean } | null;
   tag?: (part: string) => string | undefined;
+  /** The SKU from a ?variant= link: that variant starts chosen. An unknown one is ignored. */
+  variantSku?: string | null;
 }
 
-const { product: p, deal, notice = null, tag = () => undefined } = Astro.props;
+const { product: p, deal, notice = null, tag = () => undefined, variantSku } = Astro.props;
 
 const ga = gaId()
   ? JSON.stringify({ currency: p.currency, item: gaItem(p, { dealId: deal?.id }), variants: Object.fromEntries((p.variants ?? []).map((v) => [v.uid, { price: gaValue(v.priceMinor), variant: Object.values(v.options).join(' / ') }])) })
@@ -37,11 +39,12 @@ const SIZE = options.find((o) => o.name.toLowerCase() === 'size')?.name ?? null;
 const COLOUR = options.find((o) => o.name.toLowerCase() === 'colour' || o.name.toLowerCase() === 'color')?.name ?? null;
 const PACK = options.find((o) => o.name.toLowerCase() === 'pack')?.name ?? null;
 
-const vs: PageVariant[] = variants.map((v) => ({ u: v.uid, o: v.options, m: money(v.priceMinor), k: `${v.priceMinor}_${v.compareAtMinor ?? 0}`, a: v.availability, b: v.purchasable }));
+const vs: PageVariant[] = variants.map((v) => ({ u: v.uid, o: v.options, m: money(v.priceMinor), k: `${v.priceMinor}_${v.compareAtMinor ?? 0}`, a: v.availability, b: v.purchasable, s: v.sku }));
 
-const sel: Selection = {};
-for (const o of options) sel[o.name] = o.name === COLOUR || o.name === PACK || o.values.length === 1 ? o.values[0]!.value : '';
+const defaults: Selection = {};
+for (const o of options) defaults[o.name] = o.name === COLOUR || o.name === PACK || o.values.length === 1 ? o.values[0]!.value : '';
 
+const sel = selectionFor(vs, variantSku, defaults);
 const resolved = resolve(vs, sel, names);
 const first = matching(vs, sel)[0];
 const slots = new Map<string, { minor: number; compare: number | null }>();
@@ -99,6 +102,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
   </div>
 
   {deal && <DealBox deal={deal} tag={tag} />}
+  {!deal && p.dealLabel && <p class="deal-label label" data-sc-id={tag('deal-label')}>{p.dealLabel.text}</p>}
 
   <form class="form" method="post" action="/api/cart/lines" data-form novalidate>
     <input type="hidden" name="handle" value={p.handle} />
@@ -149,6 +153,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
 
   <script type="application/json" data-variants set:html={JSON.stringify(vs).replace(/</g, '\\u003c')} />
 
+  <a class="btn btn-line" href="/cart" data-view-cart hidden={notice?.kind !== 'success'}>View cart</a>
   <div class="sticky-buy" id="sticky-buy" data-sticky inert aria-hidden="true" data-sc-id={tag('sticky-add-bar')}>
     <div class="info">
       <b>{p.title}</b>
@@ -161,9 +166,11 @@ const sizeMissing = notice?.sizeMissing ?? false;
 </div>
 
 <style>
+  [data-view-cart][hidden] { display: none; }
   .buybox { display: grid; gap: 18px; }
   .prices { display: flex; flex-direction: column; }
   .price-slot[hidden] { display: none; }
+  .deal-label { align-self: flex-start; margin: 0; padding: 0.375rem 0.75rem; background: var(--sc-color-text); color: var(--sc-color-on-dark); font-weight: 600; text-transform: uppercase; }
   .form { display: grid; gap: 18px; }
 
   .buy-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
@@ -195,7 +202,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
 </style>
 
 <script>
-  import { available, matching, resolve, sellable, stockView, type PageVariant, type Selection } from './selection.ts';
+  import { available, matching, resolve, sellable, stockView, urlFor, type PageVariant, type Selection } from './selection.ts';
 
   for (const box of document.querySelectorAll<HTMLElement>('[data-buybox]')) init(box);
 
@@ -216,6 +223,16 @@ const sizeMissing = notice?.sizeMissing ?? false;
     const status = box.querySelector<HTMLElement>('[data-status]')!;
     const wishBtn = box.querySelector<HTMLButtonElement>('.wish-btn');
     let busy = false;
+    // After an add the drawer stays shut (opening it every time gets in the way): "View cart" opens it instead, and
+    // the sticky phone button turns into "View cart" for a few seconds.
+    let justAdded = false;
+    let addedTimer: ReturnType<typeof setTimeout> | undefined;
+    const openCart = (event?: Event) => {
+      event?.preventDefault();
+      document.dispatchEvent(new CustomEvent('cart:open'));
+    };
+    const viewCart = box.querySelector<HTMLAnchorElement>('[data-view-cart]')!;
+    viewCart.addEventListener('click', openCart);
 
     // Wishlist sync
     if (wishBtn) {
@@ -248,6 +265,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
       status.className = `status ${kind}`;
       status.textContent = text;
       status.hidden = !text;
+      viewCart.hidden = kind !== 'success';
     };
     const hideSizeError = () => { sizeError && (sizeError.hidden = true); sizeSet?.classList.remove('invalid'); };
     const showSizeError = () => {
@@ -298,16 +316,21 @@ const sizeMissing = notice?.sizeMissing ?? false;
       // Variant and buttons
       const one = resolve(vs, sel, names);
       variantInput.value = one?.u ?? '';
+      // The address follows the choice (?variant=<sku>), replacing the entry: no reload, no extra Back steps.
+      if (vs.length) {
+        const next = urlFor(location.href, one);
+        if (next !== location.href) history.replaceState(history.state, '', next);
+      }
       const out = vs.length > 0 && !matching(vs, sel).some(sellable);
       const needsSize = !!sizeName && !sel[sizeName];
       add.disabled = out || busy;
       add.textContent = out ? 'Sold out' : busy ? 'Adding…' : `Add to cart · ${(hit?.m ?? 'Rs ...')}`;
       stickyAdd.disabled = out || busy;
-      stickyAdd.textContent = out ? 'Sold out' : busy ? 'Adding…' : needsSize ? 'Choose size' : 'Add to cart';
+      stickyAdd.textContent = out ? 'Sold out' : busy ? 'Adding…' : justAdded ? 'View cart' : needsSize ? 'Choose size' : 'Add to cart';
       if (!needsSize) hideSizeError();
     }
 
-    form.addEventListener('change', () => { say('', ''); update(); });
+    form.addEventListener('change', () => { justAdded = false; say('', ''); update(); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -328,7 +351,13 @@ const sizeMissing = notice?.sizeMissing ?? false;
           const itemCount = Number(data.itemCount ?? data.item_count ?? 0);
           for (const el of document.querySelectorAll('[data-cart-count]')) el.textContent = String(itemCount);
           document.dispatchEvent(new CustomEvent('cart:changed', { detail: { itemCount } }));
-          document.dispatchEvent(new CustomEvent('cart:open'));
+          // A small pop on the header count, so the add is noticed without opening the drawer.
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            for (const el of document.querySelectorAll<HTMLElement>('[data-cart-count]')) { el.style.display = 'inline-block'; el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' }); }
+          }
+          justAdded = true;
+          clearTimeout(addedTimer);
+          addedTimer = setTimeout(() => { justAdded = false; update(); }, 6000);
           if (box.dataset.ga) {
             const g = JSON.parse(box.dataset.ga);
             const v = one ? g.variants[one.u] : null;
@@ -355,6 +384,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
     observer.observe(add);
 
     stickyAdd.addEventListener('click', () => {
+      if (justAdded) return openCart();
       const sel = read();
       if (sizeName && !sel[sizeName]) {
         showSizeError();

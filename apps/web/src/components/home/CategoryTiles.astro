@@ -1,8 +1,8 @@
 ---
 /* "Shop the sale by category": colour-block tiles (a photo of the biggest saving in each), five across on desktop, two across on phones, three from 640px. */
 import SectionHeader from './SectionHeader.astro';
-import type { Tile } from '../../content/home.ts';
-interface Props { id: string; heading: string; viewAll: { label: string; href: string }; tiles: Tile[]; tag?: (part: string) => string | undefined }
+import type { Tile } from '../../lib/blocks.ts';
+interface Props { id: string; heading: string; viewAll?: { label: string; href: string } | null; tiles: Tile[]; tag?: (part: string) => string | undefined }
 const { id, heading, viewAll, tiles, tag = () => undefined } = Astro.props;
 ---
 <section class="page-container wrap" aria-labelledby={id} data-sc-id={tag('category-tiles')}>
@@ -11,7 +11,7 @@ const { id, heading, viewAll, tiles, tag = () => undefined } = Astro.props;
     {tiles.map((t, i) => (
       <li>
         <a class="tile" href={t.href} data-sc-id={tag(`category-tiles__tile-${i + 1}`)}>
-          <span class={`block ${t.tone}`}>{t.image && <img src={t.image.url} alt={t.image.alt} width="600" height="750" loading="lazy" decoding="async" />}<span class="badge">{t.badge}</span></span>
+          <span class={`block ${t.tone}`}>{t.image && <img src={t.image.url} alt={t.image.alt} width="600" height="750" loading="lazy" decoding="async" />}{t.badge && <span class="badge">{t.badge}</span>}</span>
           <span class="meta"><span class="name">{t.name}</span><span class="count tabular">{t.count}</span></span>
         </a>
       </li>

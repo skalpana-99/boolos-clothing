@@ -5,6 +5,10 @@ h1, h2, h3, h4 { text-wrap: balance; font-weight: 500; }
 :focus-visible { outline: 2px solid var(--sc-color-focus); outline-offset: 3px; }
 ::selection { background: var(--sc-color-steel-soft); color: var(--sc-color-text); }
 button { font: inherit; color: inherit; }
+/* Shared buttons in this shop's style (prototype: uppercase label, charcoal on hover, ghost fills on hover). */
+.sc-button { font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; }
+.sc-button:hover { filter: none; background: var(--sc-color-ink-soft); }
+.sc-button--ghost:hover { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
 ul { list-style: none; margin: 0; padding: 0; }
 
 .page-container { width: 100%; max-width: var(--sc-max-width); margin-inline: auto; padding-inline: var(--sc-gutter); }

@@ -1,0 +1,17 @@
+{
+  "name": "shop-products",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shop's product list for the Product story's product picker, for signed-in admins only.",
+  "license": "UNLICENSED",
+  "strapi": {
+    "kind": "plugin",
+    "name": "shop-products",
+    "displayName": "Shop products",
+    "description": "The shop's product list for the product picker."
+  },
+  "exports": {
+    "./strapi-server": { "require": "./strapi-server.js" },
+    "./package.json": "./package.json"
+  }
+}

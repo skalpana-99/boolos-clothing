@@ -3,18 +3,21 @@ import Shop from '../../layouts/Shop.astro';
 import { shop } from '../../lib/shop.ts';
 import { shopper } from '../../lib/session.ts';
 import { money } from '../../lib/site.ts';
+import { orderMissing } from '../../lib/checkout.ts';
 
 // Where the gateway sends the shopper back. The address proves nothing: we ask the ports for the truth.
 const orderId = Astro.url.searchParams.get('order') ?? '';
 let order = null;
+// Only "no such order" says so; any other failure (the shop system or the database not answering) keeps checking.
+let missing = false;
 try {
   order = await shop().getOrderStatus(orderId, { ctx: shopper(Astro.cookies) });
-} catch {
-  order = null;
+} catch (err) {
+  missing = orderMissing(err);
 }
 // Settled: the order page (same browser, so its session rule lets the shopper in) shows the order and what happens next.
-if (order && (order.status === 'confirmed' || order.status === 'needs_review')) return Astro.redirect(`/orders/${encodeURIComponent(order.orderId)}`, 303);
-const waiting = order?.status === 'awaiting_payment' || order?.status === 'paid';
+if (order && (order.status === 'confirmed' || order.status === 'needs_review')) return Astro.redirect(`/orders/${encodeURIComponent(order.orderId)}?placed=1`, 303);
+const waiting = (!order && !missing) || order?.status === 'awaiting_payment' || order?.status === 'paid';
 const tries = Number(Astro.url.searchParams.get('n') ?? 0);
 const again = `/checkout/return?order=${encodeURIComponent(orderId)}&n=${tries + 1}`;
 ---
@@ -22,7 +25,7 @@ const again = `/checkout/return?order=${encodeURIComponent(orderId)}&n=${tries +
   {waiting && tries < 30 && <meta slot="head" http-equiv="refresh" content={`2;url=${again}`} />}
   <section class="sc-section">
     <div class="sc-container" style="max-width:40rem" data-testid="order-result" data-status={order?.status ?? 'unknown'}>
-      {!order && (<><h1>We could not find that order</h1><p><a href="/cart">Back to your basket</a></p></>)}
+      {missing && (<><h1>We could not find that order</h1><p><a href="/cart">Back to your basket</a></p></>)}
       {order?.status === 'confirmed' && (
         <>
           <h1>Thank you! Your order is confirmed.</h1>
@@ -35,7 +38,7 @@ const again = `/checkout/return?order=${encodeURIComponent(orderId)}&n=${tries +
         <>
           <h1>Checking your payment…</h1>
           <p class="sc-muted">This page refreshes by itself. Please don't pay again.</p>
-          {tries >= 30 && <p>This is taking longer than usual. We will email {order!.email} as soon as the payment is confirmed.</p>}
+          {tries >= 30 && <p>This is taking longer than usual. We will email {order?.email ?? 'you'} as soon as the payment is confirmed.</p>}
         </>
       )}
       {order?.status === 'declined' && (

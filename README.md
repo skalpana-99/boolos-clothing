@@ -1,17 +1,15 @@
-# Comfort Outlet online shop
+# Boolos online shop
 
-The Comfort Outlet store (innerwear deals and sale) built with Astro, Strapi and a typed commerce layer.
-It is a 1:1 rebuild of the approved design; the scraped reference lives outside this repo in
-`../demo-export/` (content, design tokens, behaviour notes, screenshots).
+Boolos storefront built with Astro, Strapi and the shared commerce layer. Its storefront, demo catalogue and merchant configuration are specific to Boolos.
 
 | Folder or file | What it is |
 |---|---|
 | `apps/web` | The shop website (Astro, server rendered). |
-| `apps/cms` | The CMS (Strapi 5). Not wired yet: shop text lives in `apps/web/src/content/*.ts` until the CMS step. |
+| `apps/cms` | Strapi 5 CMS for pages, shop copy and product content. |
 | `packages/ports` | The only code that talks to the ERP (products, prices, stock, deals, carts, orders). Has a mock adapter. |
-| `packages/ui` | Shared components and the brand kit `brands/comfort-outlet/tokens.css`. |
+| `packages/ui` | Shared components and the brand kit `brands/boolos/tokens.css`. |
 | `packages/site-config` | Reads and checks `site.config.json`. |
-| `sample-data/` | The approved design's catalogue (37 products, 372 variants, 4 deals) for the mock adapter. |
+| `sample-data/` | The Boolos catalogue and product content for the mock adapter. |
 | `docs/` | Decisions, contract changes, the dev tag map. |
 | `scripts/` | QA and helper scripts (see below). |
 
@@ -20,15 +18,17 @@ It is a 1:1 rebuild of the approved design; the scraped reference lives outside 
 - **ERP side** (products, variants, prices, compare-at prices, stock bands, deals, delivery fee, orders): set up in the
   ERP, synced by the connector into the shop's Postgres, read by the site through `packages/ports`. Locally the
   mock adapter reads `sample-data/catalogue.json` instead.
-- **CMS side** (page copy, menus, footer, banners, size guide, fabric/fit text): Strapi, later. For now
-  `apps/web/src/content/*.ts` and `sample-data/product-content.json`.
+- **CMS side** (page copy, menus, footer, banners, size guide, fabric/fit text): Strapi. The Boolos sample content is in
+  `apps/cms/seed/test-shop.json`. Built-in storefront copy supports the mock shop when the CMS is offline.
+- **Split services**: use `apps/web/Dockerfile.commerce` with `COMMERCE_ROLE=api` or `sync`. The storefront connects to
+  the private API through `COMMERCE_URL`. See `.env.example` for service settings and the optional image proxy.
 
 ## Run it on this PC
 
-You need Node (version in `.nvmrc`) and pnpm. Packages install from the local pnpm store, no download:
+You need Node (version in `.nvmrc`) and pnpm. Install dependencies from the lockfile:
 
 ```
-pnpm install --offline --frozen-lockfile
+pnpm install --frozen-lockfile
 ```
 
 `.env` holds local secrets (git-ignored; make one with `node scripts/make-env.mjs`). For the mock shop it also needs:

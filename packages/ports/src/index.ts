@@ -32,6 +32,8 @@ export interface PortsConfig {
   siteOrigin: string;
   currency: string;
   country: string;
+  /** IANA time zone of the shop (site.config locale.timeZone). Default Asia/Colombo. */
+  timeZone?: string;
   orderPrefix: string;
   signIn: 'none' | 'email-code' | 'password';
   fulfilmentKinds: ('delivery' | 'pickup')[];
@@ -51,6 +53,8 @@ export interface PortsConfig {
   feedSync?: { enabled: boolean; intervalSeconds: number; store?: FeedStore; log?: (line: Record<string, unknown>) => void };
   /** Where "order needs review" alerts go. */
   staffEmail?: string | null;
+  /** The names shoppers know products by (by product uid), where they differ from the ERP's: see CommerceOptions. */
+  displayNames?: () => Promise<Map<string, string>>;
   /** Mock adapter only: the site's sample catalogue (from MOCK_CATALOGUE) instead of the built-in test shop. */
   mockCatalogue?: { products: CatalogueItem[]; collections: Collection[]; delivery?: DeliveryOption[]; deals?: Deal[] };
 }
@@ -91,12 +95,14 @@ export function createPorts(cfg: PortsConfig): Ports & { mock?: MockTools; feedS
       mailer: cfg.mailer ?? memoryMailer(outbox),
       currency: cfg.currency,
       country: cfg.country,
+      ...(cfg.timeZone ? { timeZone: cfg.timeZone } : {}),
       orderPrefix: cfg.orderPrefix,
       shopName: cfg.shopName,
       siteOrigin: cfg.siteOrigin,
       signIn: cfg.signIn,
       fulfilmentKinds: cfg.fulfilmentKinds,
       secret: cfg.secret,
+      displayNames: cfg.displayNames,
       exposeDevCodes: true,
     });
     return Object.assign(ports, { mock: { gateway: mock.gateway, outbox, faults: mock.faults, customerUpserts: mock.customerUpserts, progress: mock.progress } });
@@ -119,7 +125,9 @@ export function createPorts(cfg: PortsConfig): Ports & { mock?: MockTools; feedS
     backend = sf;
     if (sync) {
       const intervalMs = sync.intervalSeconds * 1000;
-      feedSync = createFeedSync({ store: sf.feedStore, pull: (signal) => sf.pull(signal), intervalMs, timeoutMs: Math.min(intervalMs, 5 * 60_000), ...(sync.log ? { log: sync.log } : {}) });
+      // A run's time limit is not the interval: a 15 s interval must not cut off a 20 s run (runs never overlap anyway).
+      const timeoutMs = Math.max(2 * 60_000, Math.min(intervalMs, 5 * 60_000));
+      feedSync = createFeedSync({ store: sf.feedStore, pull: (signal) => sf.pull(signal), intervalMs, timeoutMs, ...(sync.log ? { log: sync.log } : {}) });
     }
   } else {
     backend = createConnectorBackend(cfg.erp!);
@@ -133,6 +141,7 @@ export function createPorts(cfg: PortsConfig): Ports & { mock?: MockTools; feedS
     mailer: cfg.mailer ?? memoryMailer(outbox),
     currency: cfg.currency,
     country: cfg.country,
+    ...(cfg.timeZone ? { timeZone: cfg.timeZone } : {}),
     orderPrefix: cfg.orderPrefix,
     shopName: cfg.shopName,
     siteOrigin: cfg.siteOrigin,
@@ -140,6 +149,7 @@ export function createPorts(cfg: PortsConfig): Ports & { mock?: MockTools; feedS
     fulfilmentKinds: cfg.fulfilmentKinds,
     secret: cfg.secret,
     staffEmail: cfg.staffEmail ?? null,
+    displayNames: cfg.displayNames,
     exposeDevCodes: false,
   });
   return feedSync ? Object.assign(ports, { feedSync }) : ports;

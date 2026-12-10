@@ -1,7 +1,8 @@
 ---
-import type { ShopTheLookBlock } from '../../lib/cms.ts';
+import type { ShopTheLookBlock } from '../../lib/blocks.ts';
 import { shop } from '../../lib/shop.ts';
 import { money } from '../../lib/site.ts';
+import { mediaUrl } from '../../lib/cms.ts';
 import type { Product } from '@surge/ports';
 
 interface Props {
@@ -15,7 +16,7 @@ const { block, tag = () => undefined } = Astro.props;
 const eyebrow = block?.eyebrow ?? 'Get the full fit';
 const heading = block?.heading ?? 'Shop the look';
 const description = block?.description ?? 'The Two Tone Cami layered over The Boyfriend Pants. Tap a number on the photo to find each piece.';
-const imageUrl = block?.imageUrl ?? '/img/1000693342.jpg';
+const imageUrl = mediaUrl(block?.image?.file) ?? block?.imageUrl ?? '/img/1000693342.jpg';
 const hotspots = block?.hotspots && block.hotspots.length > 0 ? block.hotspots : [
   { pinNumber: 1, xPercent: 49, yPercent: 31, productHandle: 'two-tone-cami', label: 'Two Tone Boolos Cami' },
   { pinNumber: 2, xPercent: 51, yPercent: 62, productHandle: 'boyfriend-pants', label: 'The Boyfriend Pants' },
@@ -30,7 +31,7 @@ const total = items.reduce((acc, p) => acc + p.priceMinor, 0);
 <section class="look-full" aria-labelledby="look-h" data-sc-id={tag('shop-the-look')}>
   <div class="look-stage">
       <div class="look-media">
-        <img src={imageUrl} alt="Model wearing the look" loading="lazy" />
+        <img src={imageUrl} alt={block?.image?.alt ?? "Model wearing the look"} loading="lazy" />
         {hotspots.map((h, i) => (
           <button
             class="hotspot"
@@ -49,7 +50,7 @@ const total = items.reduce((acc, p) => acc + p.priceMinor, 0);
 
     <div class="look-panel">
       <span class="eyebrow muted">{eyebrow}</span>
-      <h2 id="look-h" set:html={heading.replace(/ /g, '<br />')} />
+      <h2 id="look-h" >{heading.split(/\s+/).map((word, index) => <>{index > 0 && <br />}{word}</>)}</h2>
       <p class="muted">{description}</p>
 
       <div class="look-list" data-sc-id={tag('look-list')}>

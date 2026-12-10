@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_blocks_quick_links",
+  "info": {
+    "displayName": "Quick links",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "links": {
+      "type": "component",
+      "component": "shared.quick-link",
+      "repeatable": true,
+      "max": 8
+    }
+  }
+}

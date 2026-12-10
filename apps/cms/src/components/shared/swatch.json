@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_swatch",
+  "info": {
+    "displayName": "Colour swatch",
+    "description": "The dot shown for one product colour. The name must match the colour's name in the ERP, for example Navy."
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "hex": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "required": true
+    }
+  }
+}

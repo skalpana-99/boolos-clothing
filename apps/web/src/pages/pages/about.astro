@@ -13,12 +13,20 @@
 import Shop from '../../layouts/Shop.astro';
 import { tagger } from '../../lib/dev-tags.ts';
 
+import CmsPageView from '../../components/blocks/CmsPageView.astro';
+import { cms } from '../../lib/cms.ts';
+import { isPreview } from '../../lib/preview.ts';
+
+const preview = isPreview(Astro.url);
+const page = await cms.page('about', preview);
+const cmsPage = page && (preview || page.blocks.some((block) => block.__component === 'blocks.intro')) ? page : null;
+
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
 const title = 'About us · BOOloS';
 const description = 'Boolos is everyday clothing for a young crowd in Sri Lanka. High quality, relaxed cuts, delivered island-wide.';
 ---
-<Shop title={title} description={description}>
+{cmsPage ? <CmsPageView page={cmsPage} /> : <Shop title={title} description={description}>
   <section class="ab-hero" aria-label="About Boolos" data-sc-id={tag('about__hero')}>
     <picture>
       <source media="(max-width: 700px)" srcset="/img/1000443547.jpg" />
@@ -112,7 +120,7 @@ const description = 'Boolos is everyday clothing for a young crowd in Sri Lanka.
       <img src="/img/1000693342.jpg" alt="" loading="lazy" />
     </div>
   </section>
-</Shop>
+</Shop>}
 
 <style>
   .wrap { max-width: 1440px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 40px); }

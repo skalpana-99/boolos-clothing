@@ -140,7 +140,7 @@ const dateOf = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric
         {customer ? (
           <div class="sc-card">
             <p>Signed in as <strong data-testid="signed-in-email">{customer.email}</strong>.</p>
-            <form method="post"><input type="hidden" name="action" value="sign-out" /><button class="sc-button sc-button--ghost">Sign out</button></form>
+            <form method="post"><input type="hidden" name="action" value="sign-out" /><button class="link-line sign-out">Sign out</button></form>
           </div>
         ) : sentTo ? (
           <form method="post" class="sc-card">
@@ -169,7 +169,8 @@ const dateOf = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric
   .empty p { margin: 0; max-width: 46ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
   .orders { border-top: 1px solid var(--sc-color-border); }
   .orders a { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; padding-block: 1rem; border-bottom: 1px solid var(--sc-color-border); text-decoration: none; }
-  .orders a:hover .num { text-decoration: underline; text-underline-offset: 4px; }
+  .orders a:hover { background: var(--sc-color-sand); }
+  .sign-out { padding: 0; border: 0; background: none; cursor: pointer; }
   .num { font-weight: 500; }
   .total { text-align: right; }
   .muted { font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }

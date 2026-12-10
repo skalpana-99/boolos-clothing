@@ -1,9 +1,12 @@
 ---
+import { fillIn, shopHref, type Footer, type ShopDetails } from '../lib/shared-content.ts';
 interface Props {
+  footer: Footer | null;
+  settings: ShopDetails | null;
   tag?: (part: string) => string | undefined;
 }
 
-const { tag = () => undefined } = Astro.props;
+const { footer, settings, tag = () => undefined } = Astro.props;
 
 const stripPhotos = [
   { img: '/img/1000443543.jpg', href: '/products/loyalty-t', alt: 'Boolos everyday wear' },
@@ -14,7 +17,7 @@ const stripPhotos = [
   { img: '/img/1000443551.jpg', href: '/products/loyalty-t', alt: 'Boolos style' },
 ];
 
-const shopLinks = [
+const shopLinks = footer?.columns?.[0]?.links ?? [
   { label: 'Shop all', href: '/collections/all' },
   { label: 'Women', href: '/collections/women' },
   { label: 'Men', href: '/collections/men' },
@@ -23,7 +26,7 @@ const shopLinks = [
   { label: 'About us', href: '/pages/about' },
 ];
 
-const helpLinks = [
+const helpLinks = footer?.columns?.[1]?.links ?? [
   { label: 'Track an order', href: '/pages/track-order' },
   { label: 'Delivery', href: '/policies/shipping-policy' },
   { label: 'Returns & exchanges', href: '/policies/refund-policy' },
@@ -47,7 +50,7 @@ const helpLinks = [
     <div class="fc-grid">
       <div class="fc-col">
         <a href="/" class="logo" aria-label="Boolos home">BOOloS</a>
-        <p>Everyday clothing for a young crowd. Online only, delivered island-wide.</p>
+        <p>{fillIn(footer?.blurb ?? footer?.text, settings) || 'Everyday clothing for a young crowd. Online only, delivered island-wide.'}</p>
         <div class="ft-social" data-sc-id={tag('footer__social')}>
           <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Boolos on Instagram">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -62,7 +65,7 @@ const helpLinks = [
               <path d="M9.2 9.3c.2 2.4 3 5.2 5.5 5.5l1-1.2-1.8-1-1 .7c-.9-.4-1.8-1.3-2.2-2.2l.7-1-1-1.8z" fill="currentColor" stroke="none" />
             </svg>
           </a>
-          <a href="/pages/contact" aria-label="Email us">
+          <a href={footer?.email ? shopHref(`mailto:${footer.email}`, settings) : "/pages/contact"} aria-label="Email us">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="5.5" width="18" height="13" rx="1" />
               <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
@@ -72,19 +75,19 @@ const helpLinks = [
       </div>
 
       <div class="fc-col">
-        <h4>Shop</h4>
+        <h4>{footer?.columns?.[0]?.title ?? 'Shop'}</h4>
         <ul>
           {shopLinks.map((l) => (
-            <li><a href={l.href}>{l.label}</a></li>
+            shopHref(l.href, settings) && <li><a href={shopHref(l.href, settings)}>{l.label}</a></li>
           ))}
         </ul>
       </div>
 
       <div class="fc-col">
-        <h4>Help</h4>
+        <h4>{footer?.columns?.[1]?.title ?? 'Help'}</h4>
         <ul>
           {helpLinks.map((l) => (
-            <li><a href={l.href}>{l.label}</a></li>
+            shopHref(l.href, settings) && <li><a href={shopHref(l.href, settings)}>{l.label}</a></li>
           ))}
         </ul>
       </div>
@@ -107,7 +110,7 @@ const helpLinks = [
 
     <div class="fc-bottom">
       <div class="fc-legal">
-        <span>© 2026 Boolos</span>
+        <span>{fillIn(footer?.legal, settings) || "© 2026 Boolos"}</span>
         <a href="/policies/privacy-policy">Privacy</a>
         <a href="/policies/terms-of-service">Terms</a>
       </div>

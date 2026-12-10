@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_blocks_contact_cards",
+  "info": {
+    "displayName": "Contact cards",
+    "description": "Ways to reach the shop, side by side on wide screens."
+  },
+  "options": {},
+  "attributes": {
+    "cards": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.contact-card",
+      "max": 4
+    }
+  }
+}

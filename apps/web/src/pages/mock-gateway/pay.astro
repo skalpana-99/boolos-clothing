@@ -6,24 +6,22 @@ import { shop } from '../../lib/shop.ts';
  * sends a signed notice to the mock gateway, as PAYable does to the ERP, and returns the shopper to
  * the shop. No card details are asked for.
  */
-const mock = shop().mock;
-if (!mock) return new Response('Not found', { status: 404 });
+const dev = shop().dev;
+if (!dev) return new Response('Not found', { status: 404 });
 
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const ref = String(f.get('ref') ?? '');
   const cv = String(f.get('cv') ?? '');
   const outcome = f.get('outcome') === 'paid' ? 'paid' : 'declined';
-  const info = mock.gateway.describe(ref, cv);
-  if (!info) return new Response('Unknown or altered payment', { status: 400 });
-  const notice = mock.gateway.makeNotice(ref, outcome);
-  if (notice) mock.gateway.receive(notice);
-  return Astro.redirect(info.returnUrl, 303);
+  const returnUrl = await dev.settle(ref, cv, outcome);
+  if (!returnUrl) return new Response('Unknown or altered payment', { status: 400 });
+  return Astro.redirect(returnUrl, 303);
 }
 
 const ref = Astro.url.searchParams.get('ref') ?? '';
 const cv = Astro.url.searchParams.get('cv') ?? '';
-const info = mock.gateway.describe(ref, cv);
+const info = await dev.describe(ref, cv);
 ---
 <!doctype html>
 <html lang="en">

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Smoke test: a shopper adds two vests (deal applies) and completes a MOCK checkout, end to end, over HTTP.
+ * Smoke test: a shopper adds two Boolos tees and completes a MOCK checkout, end to end, over HTTP.
  * With GA_MEASUREMENT_ID set on the site it also checks the GA4 ecommerce events are on the pages.
  * Uses only Node built-ins (no browser). Run it against a site that uses the mock adapter:
  *
@@ -64,7 +64,7 @@ const add = await http('POST', '/api/cart/lines', { handle: 'loyalty-t', qty: '2
 ok(add.status === 303 && add.location?.includes('added=1'), 'adding two tees (Olive Green / M) works', `${add.status} ${add.location}`);
 
 const cart = await http('GET', '/cart');
-ok(cart.text.includes('Loyalty T') && cart.text.includes('3,400'), 'cart shows 2 tees: LKR 3,400');
+ok(cart.text.includes('Loyalty T') && cart.text.includes('3,400'), 'cart shows 2 tees: Rs 3,400');
 if (ga) ok(cart.text.includes('"view_cart"'), 'GA: cart page sends view_cart');
 
 const form = await http('GET', '/checkout');
@@ -73,7 +73,7 @@ const handoff = await http('POST', '/checkout', {
   name: 'Asha Perera', mobile: '077 123 4567', email: 'asha@example.com',
   // Everyone gives a billing address (DC, 4 Nov); "same as billing" (ticked by default) uses it for delivery too.
   billLine1: '1 Galle Road', billLine2: '', billCity: 'Colombo', billDistrict: 'Colombo', sameAsBilling: '1',
-  line1: '1 Galle Road', line2: '', city: 'Colombo', district: 'Colombo', payment: 'card', notes: '',
+  line1: '1 Galle Road', line2: '', city: 'Colombo', district: 'Colombo', payment: 'payable', notes: '',
 });
 const quoteId = handoff.text.match(/name="quoteId" value="([^"]+)"/)?.[1];
 ok(handoff.status === 200 && !!quoteId, 'the one-step checkout is accepted and hands over to payment', String(handoff.status));

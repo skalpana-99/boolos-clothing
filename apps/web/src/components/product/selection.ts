@@ -12,9 +12,25 @@ export interface PageVariant {
   k: string;
   a: Band;
   b: boolean;
+  /** The SKU: the variant's own link is /products/<handle>?variant=<s>. */
+  s: string;
 }
 
 export type Selection = Record<string, string>;
+
+/** The choices a ?variant=<sku> link asks for: the defaults with that variant's options on top; an unknown sku keeps the defaults. */
+export function selectionFor(vs: PageVariant[], sku: string | null | undefined, defaults: Selection): Selection {
+  const v = sku ? vs.find((x) => x.s === sku) : undefined;
+  return v ? { ...defaults, ...v.o } : defaults;
+}
+
+/** The page address for the current choice: ?variant=<sku> when one variant is chosen, without it otherwise. */
+export function urlFor(href: string, one: PageVariant | null): string {
+  const url = new URL(href);
+  if (one) url.searchParams.set('variant', one.s);
+  else url.searchParams.delete('variant');
+  return url.toString();
+}
 
 export const sellable = (v: PageVariant) => v.b && v.a !== 'out';
 

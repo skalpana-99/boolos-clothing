@@ -9,10 +9,10 @@ import type { CatalogueItem } from './backend.ts';
 const words = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 /** Whole-word search on name, brand and product type. Every query word must match. */
-export function matchesSearch(p: CatalogueItem, q: string): boolean {
+export function matchesSearch(p: CatalogueItem, q: string, alsoName?: string): boolean {
   const wanted = words(q);
   if (!wanted.length) return true;
-  const have = new Set([...words(p.title), ...words(p.vendor ?? ''), ...words(p.productType ?? '')]);
+  const have = new Set([...words(p.title), ...words(alsoName ?? ''), ...words(p.vendor ?? ''), ...words(p.productType ?? '')]);
   return wanted.every((w) => have.has(w) || have.has(w.replace(/s$/, '')) || have.has(`${w}s`));
 }
 

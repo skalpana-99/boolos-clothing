@@ -1,0 +1,86 @@
+{
+  "kind": "collectionType",
+  "collectionName": "collection_settings",
+  "info": {
+    "singularName": "collection-setting",
+    "pluralName": "collection-settings",
+    "displayName": "04. Collections",
+    "description": "The words around one ERP collection page (/collections/<handle>). The products, counts and prices come from the shop. A collection without settings shows its ERP name and description."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "collection": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "collection"
+      },
+      "required": true,
+      "unique": true
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "intro": {
+      "type": "text"
+    },
+    "trail": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true,
+      "max": 3
+    },
+    "deal": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "deal"
+      }
+    },
+    "defaultSort": {
+      "type": "enumeration",
+      "enum": [
+        "newest",
+        "price-low-high",
+        "price-high-low",
+        "biggest-discount"
+      ],
+      "default": "newest"
+    },
+    "extraFilters": {
+      "type": "boolean",
+      "default": false
+    },
+    "barLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "barText": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "barFacts": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "tabsLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "categoryTabs": {
+      "type": "component",
+      "component": "shared.category-tab",
+      "repeatable": true,
+      "max": 12
+    },
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false
+    }
+  }
+}

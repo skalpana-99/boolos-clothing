@@ -1,9 +1,11 @@
 ---
 interface Props {
+  label?: string;
+  items?: { title: string; body: string }[];
   tag?: (part: string) => string | undefined;
 }
 
-const { tag = () => undefined } = Astro.props;
+const { tag = () => undefined, label = "Why shop with us", items } = Astro.props;
 
 const trustItems = [
   { title: 'Island-wide', sub: 'Delivery to all 25 districts' },
@@ -12,9 +14,9 @@ const trustItems = [
   { title: '7-day exchange', sub: 'Unworn, with tags' },
 ];
 ---
-<section class="trust" aria-label="Why shop with us" data-sc-id={tag('trust-strip')}>
+<section class="trust" aria-label={label} data-sc-id={tag('trust-strip')}>
   <div class="wrap">
-    {trustItems.map((item, i) => (
+    {(items?.map(({title, body}) => ({title, sub: body})) ?? trustItems).map((item, i) => (
       <div class="trust-item" data-sc-id={tag(`trust-item-${i + 1}`)}>
         <b>{item.title}</b>
         <span>{item.sub}</span>

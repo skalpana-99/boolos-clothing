@@ -27,7 +27,7 @@ export class PgFeedStore implements FeedStore {
     if (!SCHEMA_NAME.test(schema)) throw new Error('PgFeedStore: schema must be a plain lower-case name');
     this.s = schema;
     this.lockKey = `surge-feed-sync:${schema}:${opts.lockName}`;
-    this.pool = new pg.Pool({ connectionString: opts.connectionString, max: opts.max ?? 3, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined });
+    this.pool = new pg.Pool({ connectionString: opts.connectionString, max: opts.max ?? 3, connectionTimeoutMillis: 10_000, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined });
   }
 
   private q(sql: string, params: unknown[] = []) {
@@ -44,7 +44,10 @@ export class PgFeedStore implements FeedStore {
         CREATE TABLE IF NOT EXISTS ${s}.erp_items (kind text NOT NULL, key text NOT NULL, payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (kind, key));
         CREATE TABLE IF NOT EXISTS ${s}.erp_sweeps (id int PRIMARY KEY CHECK (id = 1), payload jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
       `);
-    })();
+    })().catch((e) => {
+      this.ready = null; // retried on the next call instead of failing forever
+      throw e;
+    });
     return this.ready;
   }
 

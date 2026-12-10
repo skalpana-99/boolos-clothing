@@ -1,0 +1,40 @@
+{
+  "kind": "collectionType",
+  "collectionName": "category_settings",
+  "info": {
+    "singularName": "category-setting",
+    "pluralName": "category-settings",
+    "displayName": "05. Categories",
+    "description": "How one ERP category is shown: its name and its photo on category tiles. The category itself, and which products are in it, come from the ERP. A category without settings shows its ERP name and the photo of its biggest saving."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "category": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "category"
+      },
+      "required": true,
+      "unique": true
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "tileImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "tileImageAlt": {
+      "type": "string",
+      "maxLength": 250
+    }
+  }
+}

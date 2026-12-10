@@ -1,0 +1,39 @@
+{
+  "collectionName": "components_shared_menu_item",
+  "info": {
+    "displayName": "Menu item",
+    "description": "One item in the header menu (the phone menu shows the same items). With sub-links it opens a list; the phone menu then shows the item's own link, then the other sub-links."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "labelColour": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.colour"
+    },
+    "badge": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "badgeColour": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.colour"
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "maxLength": 300
+    },
+    "links": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.link"
+    }
+  }
+}

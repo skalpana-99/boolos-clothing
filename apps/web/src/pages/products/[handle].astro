@@ -21,11 +21,12 @@ import { breadcrumbLd, ld, productLd } from '../../lib/schema.ts';
 import { shopper } from '../../lib/session.ts';
 import Gallery from '../../components/product/Gallery.astro';
 import BuyBox from '../../components/product/BuyBox.astro';
+import SizeGuideDialog from '../../components/product/SizeGuideDialog.astro';
+import { sizeTables } from '../../lib/blocks.ts';
 import { shop } from '../../lib/shop.ts';
 import { messageFor } from '../../lib/messages.ts';
 import { tagger } from '../../lib/dev-tags.ts';
 import { dealFor, percentOff } from '../../lib/listing.ts';
-import { collectionCopy } from '../../content/collections.ts';
 import { contentFor } from '../../content/products.ts';
 import { blocksToHtml } from '../../lib/product-story.ts';
 import { cms } from '../../lib/cms.ts';
@@ -35,8 +36,8 @@ const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 const product = await shop().getProduct(Astro.params.handle ?? '');
 if (!product) return Astro.rewrite('/404');
 
-const [deals, pool] = await Promise.all([
-  shop().getDeals(),
+const [deals, collectionSettings, categorySettings, guide, pool] = await Promise.all([
+  shop().getDeals(), cms.collectionSettings(), cms.categorySettings(), cms.page('size-guide'),
   (async () => {
     const sale = product.collections.includes('sale');
     const collection = sale ? 'sale' : product.productType ?? 'all';
@@ -48,9 +49,12 @@ const related = pool.filter((r) => r.uid !== product.uid).slice(0, 4);
 
 const isSale = product.collections.includes('sale');
 const type = product.productType ?? '';
+const tables = sizeTables(guide);
+const sizeCategory = tables.some((table) => table.key === type) ? type : undefined;
+// The crumb names the collection as Collection settings titles it (Sale, or the product type's own collection).
 const category = isSale
-  ? { label: 'Sale', href: '/collections/sale' }
-  : { label: collectionCopy[type]?.title ?? (type ? type[0]!.toUpperCase() + type.slice(1) : 'Shop'), href: `/collections/${type || 'all'}` };
+  ? { label: collectionSettings.get('sale')?.title || 'Sale', href: '/collections/sale' }
+  : { label: collectionSettings.get(type)?.title || categorySettings.get(type)?.name || (type ? type[0]!.toUpperCase() + type.slice(1) : 'Shop'), href: `/collections/${type || 'all'}` };
 const moreLabel = isSale ? 'More Sale' : `More ${category.label}`;
 
 // The CMS's Product story
@@ -128,7 +132,7 @@ const savingsAmount = product.compareAtMinor && product.compareAtMinor > product
           )}
         </div>
 
-        <BuyBox product={product} deal={deal} notice={sizeOnly} tag={tag} />
+        <BuyBox product={product} deal={deal} notice={sizeOnly} tag={tag} variantSku={q.get('variant')} />
 
         {preOrderHtml && <div class="rich pre-order" data-sc-id={tag('pre-order-note')} set:html={preOrderHtml} />}
 
@@ -161,6 +165,7 @@ const savingsAmount = product.compareAtMinor && product.compareAtMinor > product
                 </dl>
               ) : (
                 <p>{sample?.fit || 'Relaxed, true to size cut. Pick your usual size for an effortless drape.'}</p>
+                <p><a class="link-line" href="/pages/size-guide" data-size-guide-open={tables.length ? '' : undefined}>Size guide</a></p>
               )}
             </div>
           </details>
@@ -196,6 +201,7 @@ const savingsAmount = product.compareAtMinor && product.compareAtMinor > product
   </div>
 
   <script type="application/ld+json" set:html={ld(structured)} />
+  {tables.length > 0 && <SizeGuideDialog tables={tables} category={sizeCategory} tag={tag} />}
 </Shop>
 
 <script>

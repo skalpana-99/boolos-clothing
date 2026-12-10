@@ -62,10 +62,17 @@ export interface CommerceOptions {
   fulfilmentKinds: ('delivery' | 'pickup')[];
   /** At least 32 characters. Signs guest order links and sign-in codes. */
   secret: string;
+  /** The shop's time zone (IANA, site.config locale.timeZone): its calendar for payment days and deal days. Default Asia/Colombo. */
+  timeZone?: string;
   /** How long the catalogue is cached, in ms. */
   catalogueTtlMs?: number;
   /** Where alerts about orders that need a person go (paid but refused by the ERP, late payments). Optional. */
   staffEmail?: string | null;
+  /**
+   * The names shoppers know products by, by product uid (for example a CMS title), where they differ from the ERP's.
+   * Used wherever the shop names a product to a shopper: order lines (stored with the order) and stock messages.
+   */
+  displayNames?: () => Promise<Map<string, string>>;
   /** Return the sign-in code and the password reset link to the caller (mock only, never for real shoppers). */
   exposeDevCodes?: boolean;
   /**
@@ -81,6 +88,10 @@ export interface CommerceOptions {
 const minutes = (n: number) => n * 60_000;
 /** How long after a decline or time-out we still look for a late payment. */
 const LATE_PAYMENT_WINDOW_MS = 48 * 60 * 60_000;
+/** A basket marked "being paid" with no order after this long was left by a crash mid-way (startPayment takes seconds). */
+const STUCK_CHECKOUT_MS = 2 * 60_000;
+/** How many orders one settlePending run looks at. */
+const SETTLE_BATCH = 200;
 const SIGN_IN_CODES_PER_HOUR = 5;
 /** Per session, per hour. */
 const REGISTERS_PER_HOUR = 5;
@@ -122,6 +133,11 @@ const PERMANENT_REFUSALS = new Set(['erp_refused', 'out_of_stock', 'not_purchasa
  * The commerce core: the rules every adapter shares. It keeps shopper state in `store` and asks
  * `backend` (mock or the ERP connector) only for catalogue, prices, payments and placing orders.
  */
+/** The calendar day (YYYY-MM-DD) of a moment in a time zone. */
+export function shopDay(at: string | Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(at));
+}
+
 export function createCommerce(opts: CommerceOptions): Ports {
   if (!opts.secret || opts.secret.length < 32) throw new Error('ports: secret must be at least 32 characters');
   const siteOrigin = new URL(opts.siteOrigin).origin;
@@ -150,8 +166,11 @@ export function createCommerce(opts: CommerceOptions): Ports {
     return new PortsError('erp_unreachable', 'The shop system is not answering right now. Please try again in a minute.', 503);
   }
 
-  const publicProduct = ({ sellableQty: _hidden, variants, ...p }: CatalogueItem): Product =>
-    variants ? { ...p, variants: variants.map(({ sellableQty: _v, ...v }) => v) } : p;
+  const publicProduct = ({ sellableQty: _hidden, variants, ...item }: CatalogueItem): Product => {
+    // An ERP promotion's badge ends after its last day (the catalogue is cached, so it is checked here, on the shop's day).
+    const p = item.dealLabel?.validTo && item.dealLabel.validTo < today() ? { ...item, dealLabel: null } : item;
+    return variants ? { ...p, variants: variants.map(({ sellableQty: _v, ...v }) => v) } : p;
+  };
 
   async function session(ctx: ShopperContext): Promise<SessionRecord> {
     if (!ctx?.sessionId || ctx.sessionId.length < 16) throw new PortsError('forbidden', 'No shopper session.', 401);
@@ -166,7 +185,19 @@ export function createCommerce(opts: CommerceOptions): Ports {
   async function openCart(s: SessionRecord): Promise<CartRecord> {
     if (s.cartId) {
       const c = await store.getCart(s.cartId);
-      if (c && c.status !== 'ordered') return c;
+      if (c && c.status === 'checking_out' && !c.pendingOrderId && now().getTime() - new Date(c.updatedAt).getTime() > STUCK_CHECKOUT_MS) {
+        // Flipped to "being paid" but no order was ever made (the server stopped mid-way): the basket is open again.
+        const reopened = await store.withLock(`cart:${c.id}`, async () => {
+          const fresh = await store.getCart(c.id);
+          if (fresh && fresh.status === 'checking_out' && !fresh.pendingOrderId) {
+            fresh.status = 'open';
+            fresh.updatedAt = now().toISOString();
+            await store.saveCart(fresh);
+          }
+          return fresh;
+        });
+        if (reopened && reopened.status !== 'ordered') return reopened;
+      } else if (c && c.status !== 'ordered') return c;
     }
     const c: CartRecord = { id: randomUUID(), status: 'open', lines: [], revision: 0, updatedAt: now().toISOString() };
     await store.saveCart(c);
@@ -175,7 +206,8 @@ export function createCommerce(opts: CommerceOptions): Ports {
     return c;
   }
 
-  const today = () => now().toISOString().slice(0, 10);
+  const tz = opts.timeZone ?? 'Asia/Colombo';
+  const today = () => shopDay(now(), tz);
 
   async function viewCart(c: CartRecord): Promise<Cart> {
     const cat = await catalogue();
@@ -292,9 +324,12 @@ export function createCommerce(opts: CommerceOptions): Ports {
         orderId: o.orderId,
         number: o.number,
         cartId: o.cartId,
-        lines: o.lines.map((l) => ({ uid: l.uid, qty: l.qty })),
+        lines: o.lines.map((l) => ({ uid: l.uid, qty: l.qty, ...(l.displayTitle ? { displayTitle: l.displayTitle } : {}) })),
         quote: { quoteId: o.quoteId, totalMinor: o.totalMinor, currency: o.currency },
-        payment: { reference: o.paymentReference, transactionId: o.transactionId ?? '', amountMinor: o.totalMinor, paidOn: o.paidAt ?? o.createdAt },
+        // The day in the shop's calendar, never a UTC time cut to its date (a payment between 00:00 and 05:30 in Sri
+        // Lanka is the day before in UTC). Connector PR #135 refuses anything but YYYY-MM-DD.
+        payment: { reference: o.paymentReference, transactionId: o.transactionId ?? '', amountMinor: o.totalMinor, paidOn: shopDay(o.paidAt ?? o.createdAt, tz) },
+        today: shopDay(o.createdAt, tz),
         shopper: { email: o.contact.email, phone: o.contact.phone, firstName: o.contact.firstName, lastName: o.contact.lastName },
         fulfilment: { optionId: o.fulfilment.id, kind: o.fulfilment.kind },
         shipTo: o.fulfilment.kind === 'delivery' ? o.contact.address ?? null : null,
@@ -326,6 +361,9 @@ export function createCommerce(opts: CommerceOptions): Ports {
     }
   }
 
+  /** When an unpaid order gives its basket back: one hold window after the quote's hold ran out (ms). */
+  const orderExpiry = (holdExpiresAt: string) => new Date(holdExpiresAt).getTime() + minutes(LIMITS.HOLD_MINUTES);
+
   /** Bring an order up to date with the gateway/ERP. Call with the order's lock held. */
   async function settle(o: OrderRecord): Promise<OrderRecord> {
     if (o.status === 'awaiting_payment') {
@@ -355,7 +393,7 @@ export function createCommerce(opts: CommerceOptions): Ports {
       } else {
         const q = await store.getQuote(o.quoteId);
         // No answer long after the hold ran out: give the basket back. A late "paid" notice is caught below.
-        if (q && now().getTime() > new Date(q.holdExpiresAt).getTime() + minutes(LIMITS.HOLD_MINUTES)) {
+        if (q && now().getTime() > orderExpiry(q.holdExpiresAt)) {
           o.status = 'expired';
           o.updatedAt = now().toISOString();
           await store.saveOrder(o);
@@ -852,6 +890,8 @@ export function createCommerce(opts: CommerceOptions): Ports {
 
   const syncWaitMs = opts.syncWaitMs ?? 1500;
   let flushing: Promise<unknown> | null = null;
+  /** The settlePending run in progress (a second call while one runs gets the same run). */
+  let settling: Promise<{ checked: number }> | null = null;
 
   const blankSync = (customerId: string): CustomerSyncRecord => ({ customerId, revision: 0, sentRevision: 0, dueAt: null, attempts: 0, lastError: null, lastSentAt: null });
 
@@ -932,7 +972,8 @@ export function createCommerce(opts: CommerceOptions): Ports {
   /** On an account action: send a few due changes in the background (one run at a time). Never throws. */
   function kickCustomerSync() {
     if (!backend.upsertCustomer || flushing) return;
-    flushing = flushDue(5)
+    // Started outside any lock we are in: the lock's database connection is given back while this still runs.
+    flushing = store.runOutsideLock(() => flushDue(5))
       .catch(() => {})
       .finally(() => {
         flushing = null;
@@ -990,7 +1031,7 @@ export function createCommerce(opts: CommerceOptions): Ports {
       const cat = await catalogue();
       let base = cat.products;
       if (query.collection) base = base.filter((p) => p.collections.includes(query.collection!));
-      if (query.q?.trim()) base = base.filter((p) => matchesSearch(p, query.q!));
+      if (query.q?.trim()) base = base.filter((p) => matchesSearch(p, query.q!, query.alsoNames?.[p.uid]));
       const found = sortProducts(applyFilters(base, query), query.sort);
       const products = (query.limit ? found.slice(0, query.limit) : found).map(publicProduct);
       return { products, total: found.length, facets: facetsOf(base) };
@@ -1010,17 +1051,19 @@ export function createCommerce(opts: CommerceOptions): Ports {
       const { c } = await editableCart(ctx);
       const p = (await catalogue()).products.find((x) => x.handle === handle);
       if (!p) throw new PortsError('not_found', 'That product is not in the shop.', 404);
+      // Messages name the product as shoppers know it (a CMS title when there is one), never only the ERP's name.
+      const name = (await opts.displayNames?.().catch(() => null))?.get(p.uid) ?? p.title;
       let uid = p.uid;
       if (p.variants?.length) {
-        if (!variant) throw new PortsError('invalid_input', `Please choose the options for ${p.title}.`, 422);
+        if (!variant) throw new PortsError('invalid_input', `Please choose the options for ${name}.`, 422);
         const v = p.variants.find((x) => x.uid === variant);
         if (!v) throw new PortsError('not_found', 'That option is not sold any more.', 404);
-        if (!v.purchasable || v.availability === 'out') throw new PortsError('not_purchasable', `That option of ${p.title} is sold out.`, 409);
+        if (!v.purchasable || v.availability === 'out') throw new PortsError('not_purchasable', `That option of ${name} is sold out.`, 409);
         uid = v.uid;
       } else if (variant) {
-        throw new PortsError('invalid_input', `${p.title} has no options to choose.`, 422);
+        throw new PortsError('invalid_input', `${name} has no options to choose.`, 422);
       }
-      if (!p.purchasable || p.availability === 'out') throw new PortsError('not_purchasable', `${p.title} can't be bought right now.`, 409);
+      if (!p.purchasable || p.availability === 'out') throw new PortsError('not_purchasable', `${name} can't be bought right now.`, 409);
       const line = c.lines.find((l) => l.uid === uid);
       if (line) {
         line.qty = Math.min(line.qty + qty, LIMITS.MAX_QTY_PER_LINE);
@@ -1076,6 +1119,14 @@ export function createCommerce(opts: CommerceOptions): Ports {
 
     async quoteCheckout(ctx) {
       const { s, c } = await editableCart(ctx);
+      // A product the ERP no longer lists is already hidden from the basket (viewCart): take it out for good, so the
+      // quote is what the shopper sees instead of a refusal they cannot fix.
+      const listed = sellables((await catalogue()).products);
+      const kept = c.lines.filter((l) => listed.has(l.uid));
+      if (kept.length !== c.lines.length) {
+        c.lines = kept;
+        await saveCart(c);
+      }
       if (!c.lines.length) throw new PortsError('cart_empty', 'The basket is empty.', 409);
       if (!s.contact) throw new PortsError('contact_missing', 'Please fill in your contact details.', 409);
       const fulfilment = (await deliveryOptions()).find((o) => o.id === s.fulfilmentId);
@@ -1087,9 +1138,10 @@ export function createCommerce(opts: CommerceOptions): Ports {
       // Stock: what is sellable minus what other baskets are holding right now. Checked and held under one lock,
       // so two baskets (even on two servers) can never both get the last items.
       const byUid = sellables((await catalogue()).products);
+      const shown = (await opts.displayNames?.().catch(() => null)) ?? new Map<string, string>();
       const nameOf = (uid: string) => {
         const s = byUid.get(uid);
-        return s ? [s.product.title, optionsLabel(s)].filter(Boolean).join(', ') : uid;
+        return s ? [shown.get(s.product.uid) ?? s.product.title, optionsLabel(s)].filter(Boolean).join(', ') : uid;
       };
       const t = now();
       const holdExpiresAt = new Date(t.getTime() + minutes(LIMITS.HOLD_MINUTES)).toISOString();
@@ -1125,7 +1177,10 @@ export function createCommerce(opts: CommerceOptions): Ports {
       const quote: Quote = {
         quoteId: randomUUID(),
         cartId: c.id,
-        lines: priced.lines.map((l) => ({ uid: l.uid, qty: l.qty, lineMinor: l.lineMinor, title: nameOf(l.uid) })),
+        lines: priced.lines.map((l) => {
+          const displayTitle = shown.get(byUid.get(l.uid)?.product.uid ?? '');
+          return { uid: l.uid, qty: l.qty, lineMinor: l.lineMinor, title: nameOf(l.uid), ...(displayTitle ? { displayTitle } : {}) };
+        }),
         subtotalMinor: priced.subtotalMinor,
         deliveryMinor: priced.deliveryMinor,
         discountMinor: priced.discountMinor,
@@ -1162,10 +1217,14 @@ export function createCommerce(opts: CommerceOptions): Ports {
         if (!fresh || fresh.status !== 'open' || fresh.revision !== c.revision) return null;
         fresh.status = 'checking_out';
         fresh.pendingOrderId = null;
+        fresh.updatedAt = now().toISOString(); // openCart reopens it if no order follows (STUCK_CHECKOUT_MS)
         await store.saveCart(fresh);
         return fresh;
       });
       if (!flipped) throw new PortsError('cart_closed', 'This basket is already being paid for.', 409);
+      // The stock stays held until the order would expire (settle), not only until the quote's hold runs out.
+      const hold = { cartId: c.id, lines: c.lines.map((l) => ({ uid: l.uid, qty: l.qty })) };
+      await store.saveHold({ ...hold, expiresAt: new Date(orderExpiry(q.holdExpiresAt)).toISOString() });
 
       const order: OrderRecord = {
         orderId: uuidv7(),
@@ -1207,6 +1266,7 @@ export function createCommerce(opts: CommerceOptions): Ports {
       } catch (err) {
         flipped.status = 'open'; // the gateway did not start: give the basket back
         await store.saveCart(flipped);
+        await store.saveHold({ ...hold, expiresAt: q.holdExpiresAt });
         throw unreachable(err);
       }
 
@@ -1300,7 +1360,8 @@ export function createCommerce(opts: CommerceOptions): Ports {
 
     async signOut(ctx) {
       const s = await session(ctx);
-      s.customerId = null;
+      // The checkout details go too, so the next person on this browser never sees them.
+      Object.assign(s, { customerId: null, contact: null, fulfilmentId: null });
       await store.saveSession(s);
     },
 
@@ -1484,6 +1545,8 @@ export function createCommerce(opts: CommerceOptions): Ports {
         const c = await store.getCustomer(r.customerId);
         // A link made before the last password change no longer works (so an older, unused link dies with a reset).
         if (!c || (c.passwordChangedAt && new Date(r.createdAt) < new Date(c.passwordChangedAt))) throw invalid();
+        // A link sent to an email the account no longer has is dead (the old inbox must not get the account back).
+        if (r.email && r.email !== c.email) throw invalid();
         await store.savePasswordReset({ ...r, usedAt: t.toISOString() });
         c.password = newHash;
         c.passwordChangedAt = t.toISOString();
@@ -1697,6 +1760,27 @@ export function createCommerce(opts: CommerceOptions): Ports {
       if (!backend.upsertCustomer) return { attempted: 0, delivered: 0, failed: 0 };
       if (flushing) await flushing; // let a background run finish first, so one change is not sent twice at once
       return flushDue(Math.min(Math.max(q.limit ?? 50, 1), 500));
+    },
+
+    settlePending() {
+      settling ??= (async () => {
+        let checked = 0;
+        for (const o of await store.ordersToSettle(new Date(now().getTime() - LATE_PAYMENT_WINDOW_MS), SETTLE_BATCH)) {
+          try {
+            await store.withLock(`order:${o.orderId}`, async () => {
+              const fresh = await store.getOrder(o.orderId);
+              if (fresh) await settle(fresh);
+            });
+            checked++;
+          } catch (err) {
+            console.warn(`[orders] ${o.number}: background check failed (${errCode(err)}); tried again on the next run`);
+          }
+        }
+        return { checked };
+      })().finally(() => {
+        settling = null;
+      });
+      return settling;
     },
   };
 

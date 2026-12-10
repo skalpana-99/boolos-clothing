@@ -1,0 +1,17 @@
+---
+/* Any page made in Strapi, at /pages/<its address> (FAQ, size guide, contact, track order, about, ...). A page with its
+   own file here wins. The home page lives at / only. A form on the page (contact, track order) posts
+   back here: lib/page-forms.ts checks it, and a track order match opens the order page. */
+import CmsPageView from '../../components/blocks/CmsPageView.astro';
+import { cms } from '../../lib/cms.ts';
+import { isPreview } from '../../lib/preview.ts';
+import { submitPageForm } from '../../lib/cms-page-form.ts';
+
+const slug = Astro.params.slug ?? '';
+const page = slug && slug !== 'home' ? await cms.page(slug, isPreview(Astro.url)) : null;
+if (!page) return Astro.rewrite('/404');
+
+const { form, location } = await submitPageForm(page, Astro.request, Astro.cookies);
+if (location) return Astro.redirect(location, 303);
+---
+<CmsPageView page={page} form={form} />

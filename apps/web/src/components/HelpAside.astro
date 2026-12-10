@@ -1,14 +1,22 @@
 ---
-/* "Need help?" card. */
-import { help } from '../content/info-pages.ts';
+/*
+ * "Need help?" card: one shared entry in Strapi ("Help card"), so changing it once changes every page that shows it.
+ * {whatsapp} and {phone} in its text are the shop's numbers (Site settings). Not shown before Strapi has ever answered.
+ */
+import { cms } from '../lib/cms.ts';
+import { fillIn, shopHref } from '../lib/shared-content.ts';
 interface Props { tag?: (part: string) => string | undefined }
 const { tag = () => undefined } = Astro.props;
+const [help, settings] = await Promise.all([cms.helpCard(), cms.siteSetting()]);
+const href = shopHref(help?.linkHref, settings);
 ---
-<aside class="help" data-sc-id={tag('help-aside')}>
-  <p class="label">{help.heading}</p>
-  <p class="body">{help.body}</p>
-  <a class="link-line" href={help.link.href} data-sc-id={tag('help-aside__link')}>{help.link.label}</a>
-</aside>
+{help && (
+  <aside class="help" data-sc-id={tag('help-aside')}>
+    <p class="label">{fillIn(help.heading, settings)}</p>
+    {help.body && <p class="body">{fillIn(help.body, settings)}</p>}
+    {href && help.linkLabel && <a class="link-line" href={href} data-sc-id={tag('help-aside__link')}>{help.linkLabel}</a>}
+  </aside>
+)}
 <style>
   .help { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--sc-color-border); padding: 1.25rem; font-size: var(--sc-font-size-sm); }
   p { margin: 0; }

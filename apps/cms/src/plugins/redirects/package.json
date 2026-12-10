@@ -1,0 +1,19 @@
+{
+  "name": "redirects",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Editor-managed redirects with hit counts, followed by the website.",
+  "license": "UNLICENSED",
+  "strapi": {
+    "kind": "plugin",
+    "name": "redirects",
+    "displayName": "Redirects",
+    "description": "Editor-managed redirects with hit counts, followed by the website."
+  },
+  "exports": {
+    "./strapi-server": {
+      "require": "./strapi-server.js"
+    },
+    "./package.json": "./package.json"
+  }
+}

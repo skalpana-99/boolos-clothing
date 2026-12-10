@@ -39,6 +39,13 @@ export const ORDER_COPY = {
   trackingNumber: 'tracking number',
   partPaid: 'Part paid. {amount} still to pay.',
   toPay: '{amount} to pay.',
+  // The thank-you part, shown once when the shopper arrives from checkout. {email} and {days} are filled in.
+  thanksHeading: "Thank you for your order.",
+  thanksSent: "Your order is placed. Updates about it go to {email}.",
+  thanksNextHeading: "What happens next",
+  thanksStep1: "We're preparing your order now.",
+  thanksStep2: "We'll send your tracking details when the courier collects it.",
+  thanksStep3: "It arrives at your address in about {days} working days.",
 };
 
 export type OrderCopy = typeof ORDER_COPY;

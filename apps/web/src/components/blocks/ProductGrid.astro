@@ -1,0 +1,26 @@
+---
+/* Product grid block: products picked by hand (by uid, or by handle in sample content) or chosen by the block's rules.
+   Prices, stock and deal labels always come from the shop. */
+import type { Deal, Product } from '@surge/ports';
+import ProductRow from '../home/ProductRow.astro';
+import { gridQuery, type ProductGridBlock } from '../../lib/blocks.ts';
+import { erpCatalogue } from '../../lib/content-images.ts';
+import { shop } from '../../lib/shop.ts';
+
+interface Props { block: ProductGridBlock; deals: Deal[]; eager?: boolean; id: string; name: string; tag?: (part: string) => string | undefined }
+const { block: b, deals, eager = false, id, name, tag } = Astro.props;
+
+let products: Product[];
+let shuffle: number | undefined;
+if (b.choose === 'by-hand') {
+  const catalogue = await erpCatalogue();
+  const handles = (b.products ?? []).map(({ product }) => catalogue.find((p) => p.uid === product || p.handle === product)?.handle);
+  products = (await Promise.all(handles.map((h) => (h ? shop().getProduct(h) : null)))).filter((p): p is Product => !!p);
+} else {
+  const query = gridQuery(b);
+  products = (await shop().browse(query)).products;
+  if (b.sort === 'random') shuffle = Math.min(Math.max(b.limit ?? 8, 1), 24);
+}
+const viewAll = b.viewAllLabel && b.viewAllHref ? { label: b.viewAllLabel, href: b.viewAllHref } : null;
+---
+{products.length > 0 && <ProductRow id={id} heading={b.heading} viewAll={viewAll} products={products} deals={deals} shuffle={shuffle} eager={eager} name={name} tag={tag} />}

@@ -1,7 +1,7 @@
 ---
 /* Two offer tiles side by side (two-up even on mobile for the first pair; stacked on mobile for the lower pairs). */
 import Banner from './Banner.astro';
-import type { BannerCopy } from '../../content/home.ts';
+import type { BannerCopy } from '../../lib/blocks.ts';
 interface Props { first?: boolean; label: string; banners: BannerCopy[]; stackOnMobile?: boolean; name: string; tag?: (part: string) => string | undefined }
 const { first = false, label, banners, stackOnMobile = false, name, tag = () => undefined } = Astro.props;
 ---

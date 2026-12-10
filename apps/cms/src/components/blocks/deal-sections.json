@@ -1,0 +1,39 @@
+{
+  "collectionName": "components_blocks_deal_sections",
+  "info": {
+    "displayName": "Deal sections",
+    "description": "Every deal running now, one numbered section each, with a sort control. Deal names, prices, end dates and products come from the shop; the words around them are here."
+  },
+  "options": {},
+  "attributes": {
+    "sortLabel": {
+      "type": "string",
+      "maxLength": 30,
+      "required": true
+    },
+    "sortNote": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "endsLabel": {
+      "type": "string",
+      "maxLength": 30,
+      "required": true
+    },
+    "packNote": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "emptyText": {
+      "type": "string",
+      "maxLength": 200,
+      "required": true
+    },
+    "shopAllLinks": {
+      "type": "component",
+      "component": "shared.deal-link",
+      "repeatable": true,
+      "max": 20
+    }
+  }
+}

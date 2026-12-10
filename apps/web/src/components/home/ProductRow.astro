@@ -1,17 +1,28 @@
 ---
-/* A product row: section header, then cards. Two across on phones, four across from tablet width. */
+/* A product row: section header, then cards. Two across on phones, four across from tablet width.
+   With `shuffle` (a random grid), the browser puts the cards in this tab's random order and shows that many. */
 import type { Deal, Product } from '@surge/ports';
 import ProductCard from '../ProductCard.astro';
 import SectionHeader from './SectionHeader.astro';
-interface Props { id: string; heading: string; viewAll: { label: string; href: string }; products: Product[]; deals: Deal[]; name: string; tag?: (part: string) => string | undefined }
-const { id, heading, viewAll, products, deals, name, tag = () => undefined } = Astro.props;
+interface Props { id: string; heading: string; viewAll?: { label: string; href: string } | null; products: Product[]; deals: Deal[]; name: string; shuffle?: number; eager?: boolean; tag?: (part: string) => string | undefined }
+const { id, heading, viewAll, products, deals, name, shuffle, eager = false, tag = () => undefined } = Astro.props;
 ---
 <section class="page-container wrap" aria-labelledby={id} data-sc-id={tag(name)}>
   <SectionHeader id={id} heading={heading} viewAll={viewAll} tag={tag(`${name}__header`)} />
-  <ul class="row">
-    {products.map((p, i) => <li><ProductCard product={p} deals={deals} tag={tag(`${name}__card-${i + 1}`)} listName={heading} index={i} /></li>)}
+  <ul class="row" data-shuffle={shuffle}>
+    {products.map((p, i) => <li hidden={shuffle !== undefined && i >= shuffle}><ProductCard product={p} deals={deals} eager={eager && i < 4} tag={tag(`${name}__card-${i + 1}`)} listName={heading} index={i} /></li>)}
   </ul>
 </section>
+<script>
+  import { shuffled, tabSeed } from '../../lib/shuffle.ts';
+  let storage: Storage | null = null;
+  try { storage = window.sessionStorage; } catch { /* blocked */ }
+  const seed = tabSeed(storage);
+  document.querySelectorAll<HTMLUListElement>('ul[data-shuffle]').forEach((ul, n) => {
+    const show = Number(ul.dataset.shuffle);
+    shuffled([...ul.children] as HTMLElement[], seed + n).forEach((li, i) => { li.hidden = i >= show; ul.append(li); });
+  });
+</script>
 <style>
   .wrap { padding-top: 3rem; }
   .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 0.75rem; }

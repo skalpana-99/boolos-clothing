@@ -61,3 +61,18 @@ test('wrong mobiles sent all at once still lock the order number (the count is t
   assert.ok(results.every((r) => r instanceof PortsError && r.reason === 'not_found'));
   await assert.rejects(ports.trackOrder(ctx(200), { number: order.number, mobile: CONTACT.phone }), reason('not_found'));
 });
+
+test('shoppers only see the names the shop gives products: order lines and messages, never the ERP name', async () => {
+  let ports!: import('../src/index.ts').Ports;
+  const shown = async () => new Map((await ports.browse({})).products.map((p) => [p.uid, `Shown ${p.title}`] as [string, string]));
+  ports = setup({ displayNames: shown }).ports;
+  const q = await readyToPay(ports);
+  const { order } = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
+  assert.ok(order.lines.length > 0);
+  for (const l of order.lines) assert.match(l.title, /^Shown /, l.title);
+  for (const l of order.lines) assert.match(l.displayTitle ?? '', /^Shown /, 'the bare display name is kept for the ERP');
+  const withOptions = (await ports.browse({})).products.find((p) => p.variants?.length);
+  if (withOptions) {
+    await assert.rejects(ports.addToCart(ctx(9), { handle: withOptions.handle, qty: 1 }), (err: unknown) => err instanceof PortsError && err.message.includes(`Shown ${withOptions.title}`));
+  }
+});

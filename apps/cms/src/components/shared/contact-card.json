@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_shared_contact_card",
+  "info": {
+    "displayName": "Contact card",
+    "description": "Kind: WhatsApp shows the shop's WhatsApp number and a chat link (the link fields are not used). Email shows the lines and a mailto link. Address shows the lines, one per line, and the link. Hours shows one row per line, written as days | times."
+  },
+  "options": {},
+  "attributes": {
+    "kind": {
+      "type": "enumeration",
+      "enum": [
+        "whatsapp",
+        "email",
+        "address",
+        "hours"
+      ],
+      "default": "address"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "lines": {
+      "type": "text"
+    },
+    "linkLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "linkHref": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

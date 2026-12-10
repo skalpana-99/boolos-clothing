@@ -1,0 +1,30 @@
+---
+/* Size table block: heading, intro and shop link beside the table. Its product type is its place on the page (#vests). */
+import SizeGuide from '../SizeGuide.astro';
+import { sizeTable, type SizeTableBlock } from '../../lib/blocks.ts';
+interface Props { block: SizeTableBlock; name: string; tag?: (part: string) => string | undefined }
+const { block: b, name, tag = () => undefined } = Astro.props;
+---
+<section id={b.productType} class="chart" data-sc-id={tag(name)}>
+  <div class="page-container row">
+    <div class="side">
+      <h2>{b.heading}</h2>
+      {b.intro && <p>{b.intro}</p>}
+      {b.shopLinkLabel && b.shopLinkHref && <a class="link-line" href={b.shopLinkHref} data-sc-id={tag(`${name}__shop`)}>{b.shopLinkLabel}</a>}
+    </div>
+    <SizeGuide tables={[sizeTable(b)]} tag={tag} />
+  </div>
+</section>
+<style>
+  .chart { scroll-margin-top: 9rem; padding-block: 2.5rem; border-bottom: 1px solid var(--sc-color-border); }
+  .row { display: grid; gap: 1.5rem; }
+  .side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  h2 { margin: 0; font-size: var(--sc-text-h2); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
+  .side .link-line { margin-top: 0.5rem; }
+  .side p { margin: 0; max-width: 34ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  @media (min-width: 768px) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .chart { padding-block: 3.5rem; scroll-margin-top: 10rem; }
+  }
+  @media (min-width: 1024px) { .chart { scroll-margin-top: 7rem; } }
+</style>

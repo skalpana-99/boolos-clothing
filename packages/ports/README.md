@@ -257,6 +257,18 @@ What it calls on the connector, and with which key (each request is signed with 
 - **Catalogue.** The change feed is kept in a feed store and read on from the saved sequence number (the cursor). Prices are ERPNext's own (`price_projection`), stock is a band (`stock_sweep`), sizes and
   colours come from `variant_sweep`. Pictures come from the CMS, never the ERP. Packs are not shown (Comfort Outlet
   uses deals).
+- **Deal labels** (connector `deal_labels`, DL-498). A `price_projection` row may carry `deal: {label, rule,
+  promotional_scheme?, valid_upto?}`, the name of a Pricing Rule or Promotional Scheme running for every shopper today.
+  With `erp.dealLabels: true` in `site.config.json` (default off) it becomes the product's `dealLabel` (`{text,
+  validTo}`): a badge on the product card and page, unless a shop deal already has one, hidden after `validTo` on the
+  shop's calendar. Product-level only (the connector puts no deal on size prices). A connector without it, or whose read
+  failed (`deal_labels_failed`), sends no `deal`, so no badge; each sweep replaces the last, so a badge never outlives
+  its promotion.
+- **The All products order** (connector `all_products_order`, DL-502). The ERP's reserved Web Collection `all` arrives
+  as `{all_order: {channel, members}}` on a collection feed row, kept as one `allOrder` row. With it, the catalogue has
+  an `all` collection of every product: the ERP's order first, the rest after in their own order, and that product order
+  is every listing's tie-break. An `all` collection sent the old way is then left out. Without it (connector 0.3.0, or
+  the record deleted, unlisted or empty) the catalogue is as before.
 - **The feed sync job** (`storefront/sync.ts`, DC 3 Nov 2026: inside the shop server, no separate worker). It runs
   every `erp.feedSync.intervalSeconds` (default 60; `enabled: false` turns it off and pages pull on read). The feed is
   kept in the shop's Postgres (`storefront/pg-feed-store.ts`: `shop.erp_feed`, `erp_items`, `erp_sweeps`), so pages

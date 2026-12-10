@@ -31,7 +31,11 @@
   },
   "erp": {
     "merchant": "boolos",
-    "channel": "boolos-web"
+    "channel": "boolos-web",
+    "feedSync": {
+      "enabled": true,
+      "intervalSeconds": 15
+    }
   },
   "environments": {
     "demo": {

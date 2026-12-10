@@ -1,4 +1,4 @@
-import type { Address, Contact, Customer } from '@surge/ports';
+import { PortsError, type Address, type Contact, type Customer } from '@surge/ports';
 import { checkout, districts, paymentMethods, type PaymentMethod } from '../content/cart.ts';
 
 /*
@@ -32,7 +32,7 @@ export const LIMITS = { name: 200, mobile: 20, email: 254, line1: 200, line2: 20
 
 export const blankValues = (): CheckoutValues => ({
   name: '', mobile: '', email: '', line1: '', line2: '', city: '', district: '',
-  billLine1: '', billLine2: '', billCity: '', billDistrict: '', sameAsBilling: true, payment: 'card', notes: '',
+  billLine1: '', billLine2: '', billCity: '', billDistrict: '', sameAsBilling: true, payment: 'payable', notes: '',
 });
 
 export function readForm(f: FormData): CheckoutValues {
@@ -100,8 +100,6 @@ export function validate(v: CheckoutValues, opts: { billing?: boolean } = {}): C
   if (!v.city || v.city.length > LIMITS.city) e.city = e2.city;
   if (!districts.includes(v.district)) e.district = e2.district;
   if (!v.payment) e.payment = e2.payment;
-  // TODO(DC): cash on delivery waits for the ERP side; site.config's commerce.payLater is fixed to false until then.
-  else if (v.payment === 'cod') e.payment = e2.cod;
   if (v.notes.length > LIMITS.notes) e.notes = `Keep the note under ${LIMITS.notes} characters.`;
   return e;
 }
@@ -135,7 +133,7 @@ export function fromContact(c: Contact): CheckoutValues {
     billDistrict: c.billingAddress && districts.includes(c.billingAddress.area) ? c.billingAddress.area : '',
     sameAsBilling: !c.billingAddress || (!!c.address && same(c.billingAddress.line1, ship.line1) && same(c.billingAddress.line2, ship.line2)
       && same(c.billingAddress.city, ship.city) && c.billingAddress.area === ship.area),
-    payment: 'card',
+    payment: 'payable',
     notes: c.note,
   };
 }
@@ -190,3 +188,6 @@ export const toSavedAddress = (v: CheckoutValues) => ({ name: v.name, phone: v.m
 
 /** The ports' address input for the billing address. */
 export const toSavedBilling = (v: CheckoutValues) => ({ name: v.name, phone: v.mobile, line1: v.billLine1, line2: v.billLine2, city: v.billCity, district: v.billDistrict });
+
+/** The payment return page: only the ports' "not found" means there is no such order; any other error is checked again. */
+export const orderMissing = (err: unknown) => err instanceof PortsError && err.reason === 'not_found';

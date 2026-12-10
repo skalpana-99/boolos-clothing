@@ -14,8 +14,12 @@
 
 export type Wire = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** `order`: the ERP's progress for one of the shop's orders, keyed by its orderId (the connector's storefront_uid). */
-export type ItemKind = 'listing' | 'collection' | 'zone' | 'pickup' | 'settings' | 'order';
+/**
+ * `order`: the ERP's progress for one of the shop's orders, keyed by its orderId (the connector's storefront_uid).
+ * `pack`: a Pack Offer of this channel (multi-buy deal), keyed by its pack_uid.
+ * `allOrder`: the order of the All products page (connector `all_products_order`, DL-502), one row keyed `all`.
+ */
+export type ItemKind = 'listing' | 'collection' | 'zone' | 'pickup' | 'settings' | 'order' | 'pack' | 'allOrder';
 
 /** One change to the kept rows: put a value, delete a key, or empty a kind (a complete collection list replaces all). */
 export type Op = { kind: ItemKind; key: string; value: Wire | null } | { kind: ItemKind; clear: true };
@@ -71,6 +75,12 @@ export function opsFor(c: Wire, channel: string): Op[] {
     return p.handle ? [{ kind: 'listing', key: String(uid), value: p }] : [];
   }
   if (c.kind === 'collection') {
+    // DL-502: the reserved Web Collection `all` is an ORDER, never a collection; it comes without a handle.
+    if (p.all_order) {
+      const a = p.all_order as Wire;
+      if (a.channel && a.channel !== channel) return []; // another channel's order
+      return [{ kind: 'allOrder', key: 'all', value: a.deleted || !Array.isArray(a.members) ? null : a }];
+    }
     if (Array.isArray(p.collections) && p.complete) {
       return [{ kind: 'collection', clear: true }, ...(p.collections as Wire[]).filter((x) => x?.handle && !x.deleted).map((x) => ({ kind: 'collection' as const, key: String(x.handle), value: x }))];
     }
@@ -83,11 +93,16 @@ export function opsFor(c: Wire, channel: string): Op[] {
     return ops;
   }
   if (c.kind === 'delivery_zone' && p.zone) return [{ kind: 'zone', key: String(p.zone), value: p.deleted || p.channel !== channel ? null : p }];
+  if (c.kind === 'pack') {
+    const uid = p.pack_uid ?? c.storefront_uid;
+    if (!uid) return [];
+    return [{ kind: 'pack', key: String(uid), value: p.deleted || p.channel !== channel ? null : p }];
+  }
   if (c.kind === 'pickup_location' && p.location) return [{ kind: 'pickup', key: String(p.location), value: p.deleted || p.channel !== channel ? null : p }];
   return [];
 }
 
-export const emptyItems = (): FeedSnapshot['items'] => ({ listing: new Map(), collection: new Map(), zone: new Map(), pickup: new Map(), settings: new Map(), order: new Map() });
+export const emptyItems = (): FeedSnapshot['items'] => ({ listing: new Map(), collection: new Map(), zone: new Map(), pickup: new Map(), settings: new Map(), order: new Map(), pack: new Map(), allOrder: new Map() });
 
 function applyOps(items: FeedSnapshot['items'], ops: Op[]): void {
   for (const op of ops) {

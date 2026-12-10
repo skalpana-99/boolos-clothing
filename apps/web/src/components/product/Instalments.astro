@@ -1,9 +1,9 @@
 ---
-/* "or with 3 instalments of LKR x" (price / count, 2 decimals) with the providers' logos (from content). */
+/* "or with 3 instalments of LKR x" (price / count, whole rupees) with the providers' logos (from content). */
 import { instalments as I } from '../../content/products.ts';
 interface Props { minor: number; currency: string; tag?: (part: string) => string | undefined }
 const { minor, currency, tag = () => undefined } = Astro.props;
-const amount = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(minor / 100 / I.count);
+const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(minor / 100 / I.count));
 ---
 <div class="inst" data-sc-id={tag('instalments')}>
   <p class="line">{I.lead.replace('{count}', String(I.count))} <strong class="tabular">{currency} {amount}</strong></p>

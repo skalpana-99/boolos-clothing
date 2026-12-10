@@ -4,8 +4,8 @@
   "info": {
     "singularName": "page",
     "pluralName": "pages",
-    "displayName": "Page",
-    "description": "Pages built from blocks. The page with slug \"home\" is the home page."
+    "displayName": "02. Pages",
+    "description": "Pages built from blocks. Drag blocks to change their order. The page with address \"home\" is the home page; the address cannot change once the page is saved."
   },
   "options": {
     "draftAndPublish": true
@@ -22,14 +22,31 @@
       "targetField": "title",
       "required": true
     },
+    "heading": {
+      "type": "string",
+      "maxLength": 160
+    },
     "blocks": {
       "type": "dynamiczone",
       "components": [
-        "blocks.hero",
-        "blocks.rich-text",
+        "blocks.banners",
+        "blocks.quick-links",
         "blocks.product-grid",
-        "blocks.cta-band",
+        "blocks.category-tiles",
+        "blocks.trust-strip",
+        "blocks.wide-image",
+        "blocks.intro",
+        "blocks.rich-text",
         "blocks.faq",
+        "blocks.small-print",
+        "blocks.page-header",
+        "blocks.size-table",
+        "blocks.contact-cards",
+        "blocks.contact-form",
+        "blocks.track-order-form",
+        "blocks.help-card",
+        "blocks.note",
+        "blocks.deal-sections",
         "blocks.shop-the-look"
       ]
     },

@@ -58,3 +58,40 @@ export function vitalGroups(row) {
     },
   ];
 }
+
+const SCORES = ['performance', 'accessibility', 'best_practices', 'seo'];
+const average = (rows, key) => {
+  const v = rows.map((r) => r[key]).filter((n) => typeof n === 'number');
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+};
+
+/**
+ * The runs grouped by day (UTC), newest first: per day the pages checked (each page's last run that day on mobile
+ * and on desktop), the average scores per device, and how many checks failed.
+ */
+export function groupByDay(rows) {
+  const days = new Map();
+  for (const r of rows) {
+    const key = new Date(r.fetched_at).toISOString().slice(0, 10);
+    if (!days.has(key)) days.set(key, []);
+    days.get(key).push(r);
+  }
+  return [...days.entries()]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([day, list]) => {
+      const pages = new Map();
+      for (const r of [...list].sort((a, b) => new Date(b.fetched_at) - new Date(a.fetched_at))) {
+        const p = pages.get(r.url) ?? { url: r.url, mobile: null, desktop: null };
+        if (!p[r.strategy]) p[r.strategy] = r;
+        pages.set(r.url, p);
+      }
+      const ok = (s) => [...pages.values()].map((p) => p[s]).filter((r) => r && !r.error);
+      const avg = (s) => Object.fromEntries(SCORES.map((k) => [k, average(ok(s), k)]));
+      return {
+        day,
+        pages: [...pages.values()].sort((a, b) => (a.url < b.url ? -1 : 1)),
+        average: { mobile: avg('mobile'), desktop: avg('desktop') },
+        failed: [...pages.values()].flatMap((p) => [p.mobile, p.desktop]).filter((r) => r?.error).length,
+      };
+    });
+}

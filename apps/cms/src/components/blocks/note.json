@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_blocks_note",
+  "info": {
+    "displayName": "Note",
+    "description": "One short paragraph in grey, for example a closing note."
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

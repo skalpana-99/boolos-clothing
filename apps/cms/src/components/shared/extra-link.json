@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_shared_extra_link",
+  "info": {
+    "displayName": "Extra link",
+    "description": "A label and where it goes. Write whatsapp to open a chat with the shop's WhatsApp number (Site settings)."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "maxLength": 300
+    },
+    "external": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

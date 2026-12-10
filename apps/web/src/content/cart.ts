@@ -1,52 +1,26 @@
 /*
- * Words for the cart drawer, cart page, checkout and order page, from the approved design (demo-export content/
- * global.json cart_drawer, cart.json, checkout.json). This shop has no pickup, so pickup wording is left out.
- * Moves to the CMS in the CMS step.
+ * Words for checkout and the order page, from the approved design (demo-export content/checkout.json). This shop has
+ * no pickup, so pickup wording is left out. The basket panel's and basket page's words are in Strapi ("Basket words").
  */
 import type { CartLine, DealNudge } from '@surge/ports';
 
 /** Most of one line the cart accepts from the stepper (the ports contract allows more; the shop keeps 12). */
 export const MAX_LINE_QTY = 12;
 
+// The empty-checkout buttons (the basket's own are in Strapi).
 export const emptyLinks = [
-  { label: 'Shop Drop 01', href: '/collections/all' },
+  { label: 'Shop the sale', href: '/collections/sale' },
   { label: 'Shop the sale', href: '/collections/sale' },
 ];
 
-export const drawer = {
-  title: 'Your cart',
-  close: 'Close',
-  empty: { heading: 'Your cart is empty', body: "Explore Drop 01 or check out what's on sale." },
-  items: 'Items',
-  subtotal: 'Subtotal',
-  note: 'Delivery chosen at checkout.',
-  checkout: 'Checkout',
-  viewCart: 'View cart',
-};
-
-export const cartPage = {
-  title: 'Your cart',
-  empty: { heading: 'Nothing here yet.', body: "Explore Drop 01 or check out what's on sale." },
-  continueShopping: { label: 'Continue shopping', href: '/collections/all' },
-  summary: 'Summary',
-  items: 'Items',
-  delivery: 'Delivery',
-  deliveryValue: 'Chosen at checkout',
-  total: 'Total',
-  checkout: 'Checkout',
-  paymentNote: 'Pay securely with Visa or Mastercard via PAYable. Island-wide delivery.',
-  beingPaid: 'This cart is being paid for.',
-  backToCheckout: 'Back to checkout',
-};
-
-export const lineControls = { decrease: 'Decrease quantity', increase: 'Increase quantity', remove: 'Remove' };
-
-/** "Add 1 more to unlock Vests · 2 for LKR 2,290". */
+/** "Add 1 more to unlock Underwear · Buy 2, LKR 1,999 each". */
 export const nudgeText = (n: DealNudge, money: (minor: number) => string) => ({
   lead: `Add ${n.missing} more to unlock`,
-  deal: `${n.title} · ${n.quantity} for ${money(n.priceMinor)}`,
+  deal: n.unitPriceMinor !== undefined
+    ? `${n.title} · Buy ${n.quantity}, ${money(n.unitPriceMinor)} each`
+    : `${n.title} · ${n.quantity} for ${money(n.priceMinor)}`,
 });
-export const nudgeHref = (_n: DealNudge) => `/collections/all`;
+export const nudgeHref = (n: DealNudge) => `/pages/innerwear-deals#${encodeURIComponent(n.dealId)}`;
 
 /** "BRAND · Colour · Size" (+ " · 3-pack"); a single item's "Single" pack is not shown. */
 export const lineMeta = (l: Pick<CartLine, 'vendor' | 'options'>) =>
@@ -54,11 +28,13 @@ export const lineMeta = (l: Pick<CartLine, 'vendor' | 'options'>) =>
 
 export const checkout = {
   title: 'Checkout',
+  paymentLogos: 'Ways to pay with Payable',
   guestIntro: 'Checking out as a guest.',
   signInPrompt: { before: 'Have an account?', link: 'Sign in', after: 'to use saved addresses.' },
   signedIn: (name: string) => `Signed in as ${name}.`,
   empty: { heading: 'Your cart is empty', body: 'Add something to your cart to check out.' },
   banner: 'Please check the highlighted fields.',
+  requiredNote: 'Fields marked * are required.',
   sections: { contact: 'Contact', delivery: 'Delivery', payment: 'Payment', notes: 'Order notes' },
   fields: {
     name: 'Full name',
@@ -81,14 +57,13 @@ export const checkout = {
     city: 'Enter the town or city.',
     district: 'Choose a district.',
     payment: "Choose how you'd like to pay.",
-    cod: 'Cash on delivery is being set up. Please choose card, Koko or Mintpay for now.',
   },
   summary: (n: number) => `Order summary · ${n} ${n === 1 ? 'item' : 'items'}`,
   items: 'Items',
   total: 'Total',
   placeOrder: (total: string) => `Place order · ${total}`,
   reassurance: 'Prices and stock are checked again when you place your order.',
-  returnsNote: 'No returns or exchanges. If an item arrives wrong or damaged, WhatsApp us within 24 hours of delivery.',
+  returnsNote: 'You can exchange unworn items with tags within 7 days. If an item arrives wrong or damaged, WhatsApp us within 24 hours of delivery.',
   returnsLink: { label: 'Returns policy', href: '/policies/refund-policy' },
   toPayment: 'Opening the secure payment page…',
   toPaymentButton: 'Continue to payment',
@@ -100,15 +75,30 @@ export const districts = [
   'Ratnapura', 'Trincomalee', 'Vavuniya',
 ];
 
+export interface PaymentMethodOption {
+  value: 'payable';
+  label: string;
+  description: string;
+  logo?: { src: string; width: number; height: number };
+  logos?: readonly { name: string; src: string; width: number; height: number }[];
+}
+
 /** Card, Koko and Mintpay all go through the PAYable payment page. Card is chosen to start with. */
-export const paymentMethods = [
-  { value: 'card', label: 'Card', description: 'Visa, Mastercard or Amex, processed securely by Payable.' },
-  { value: 'koko', label: 'Koko', description: 'Split your payment into instalments with Koko.' },
-  { value: 'mintpay', label: 'Mintpay', description: 'Split your payment into instalments with Mintpay.' },
-  // Shown only when site.config commerce.payLater is on (off: DC, 4 Nov, "leave it off" until the client confirms).
-  { value: 'cod', label: 'Cash on delivery', description: 'Pay the courier in cash when your order arrives.' },
-] as const;
-export type PaymentMethod = (typeof paymentMethods)[number]['value'];
+export const paymentMethods: readonly PaymentMethodOption[] = [
+  // One method (DC, 5 Nov): Payable's payment page offers card, Koko and Mintpay, so the shopper picks there.
+  {
+    value: 'payable', label: 'Payable', logo: { src: '/images/payments/payable-logo.svg', width: 125, height: 29 }, description: "Pay by card, or in instalments with Koko or Mintpay, on Payable's secure payment page.",
+    // Card images from payable.lk (they carry their own padding, hence the larger box); sizes are the shown size.
+    logos: [
+      { name: 'Visa', src: '/images/payments/visa.webp', width: 50, height: 34 },
+      { name: 'Mastercard', src: '/images/payments/master.webp', width: 50, height: 34 },
+      { name: 'American Express', src: '/images/payments/amex.webp', width: 50, height: 34 },
+      { name: 'Koko', src: '/images/payments/koko.png', width: 66, height: 24 },
+      { name: 'Mintpay', src: '/images/payments/mintpay.webp', width: 90, height: 24 },
+    ],
+  },
+];
+export type PaymentMethod = PaymentMethodOption['value'];
 
 // The status, tracking and next-step words are in lib/order-copy.ts (edited in Strapi, "Order page words").
 export const orderPage = {

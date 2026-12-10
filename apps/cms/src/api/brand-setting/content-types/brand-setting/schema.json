@@ -1,0 +1,87 @@
+{
+  "kind": "singleType",
+  "collectionName": "brand_settings",
+  "info": {
+    "singularName": "brand-setting",
+    "pluralName": "brand-settings",
+    "displayName": "06. Brand colours",
+    "description": "The shop's colours. Leave a colour empty to use the brand kit's own. Values are hex, like #667981."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "text": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "background": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "muted": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "border": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "accent": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "accentText": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "sale": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "sand": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "steel": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "inkSoft": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "onDark": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    },
+    "swatches": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.swatch"
+    }
+  }
+}

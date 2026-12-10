@@ -3,7 +3,8 @@ import type { Media } from './cms.ts';
 
 /*
  * Product stories from the CMS ("Product story", matched by the product's storefront uid): the marketing half of a
- * product. Name, price, stock and sizes always come from the ERP. A product without a story shows its ERP text and
+ * product. Price, stock and sizes always come from the ERP; the name too, unless the story gives a title of its own.
+ * A product without a story shows its ERP text and
  * ERP photos. Only pure functions here (tested in test/product-story.test.ts); cms.productStories() reads them.
  */
 
@@ -13,6 +14,8 @@ export interface FeatureTile { title: string; lucide: string | null; image: { fi
 export interface ProductStory {
   storefrontUid: string;
   handle: string | null;
+  /** The name shown on the website instead of the ERP's (empty keeps the ERP's name). */
+  title: string | null;
   tagline: string | null;
   /** A new name, not "description": the older text field of that name can't turn into rich text in place. */
   longDescription: Block[] | null;
@@ -100,3 +103,6 @@ export function blocksToHtml(blocks: Block[] | null | undefined): string {
     return ''; // images and code blocks aren't used on product pages
   }).join('');
 }
+
+/** The product's name on the website: the story's own title when one is set, else the ERP's. Orders keep the ERP's. */
+export const storyTitle = (story: Pick<ProductStory, 'title'> | null | undefined, erpTitle: string) => story?.title?.trim() || erpTitle;

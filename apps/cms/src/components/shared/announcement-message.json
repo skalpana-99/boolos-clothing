@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_announcement_message",
+  "info": {
+    "displayName": "Announcement message",
+    "description": "One message in the scrolling bar. The link is optional."
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string",
+      "required": true,
+      "maxLength": 160
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

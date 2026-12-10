@@ -11,8 +11,21 @@ import Notice from '../../components/Notice.astro';
 import { policyByHandle } from '../../content/policies.ts';
 import { inline } from '../../lib/inline-md.ts';
 import { tagger } from '../../lib/dev-tags.ts';
+import { cms } from '../../lib/cms.ts';
+import { isPreview } from '../../lib/preview.ts';
+import { textBlocks } from '../../lib/blocks.ts';
 
-const policy = policyByHandle(Astro.params.slug ?? '');
+const slug = Astro.params.slug ?? '';
+const page = slug ? await cms.policy(slug, isPreview(Astro.url)) : null;
+const fallback = policyByHandle(slug);
+const policy = page ? {
+  title: page.title,
+  intro: page.intro,
+  seo: { description: page.seo?.metaDescription ?? undefined },
+  draft: page.draftNote,
+  sections: page.sections?.length ? page.sections.map((section) => ({ heading: section.heading ?? undefined, blocks: textBlocks(section.body) }))
+    : page.body ? [{ blocks: textBlocks(page.body) }] : fallback?.sections ?? [],
+} : fallback;
 if (!policy) return Astro.rewrite('/404');
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 ---

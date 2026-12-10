@@ -4,8 +4,8 @@
   "info": {
     "singularName": "site-setting",
     "pluralName": "site-settings",
-    "displayName": "Site settings",
-    "description": "The shop name and logo."
+    "displayName": "01. Site settings",
+    "description": "The shop name, logo, and the WhatsApp and phone numbers as shown (for example +94 77 287 2626). Wording elsewhere uses {whatsapp} and {phone} for them; a link written as whatsapp opens a chat with the WhatsApp number."
   },
   "options": {
     "draftAndPublish": false
@@ -20,6 +20,16 @@
     "tagline": {
       "type": "string",
       "maxLength": 160
+    },
+    "whatsapp": {
+      "type": "string",
+      "maxLength": 30,
+      "regex": "^\\+?[0-9 ]{8,20}$"
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 30,
+      "regex": "^\\+?[0-9 ]{8,20}$"
     },
     "logo": {
       "type": "media",

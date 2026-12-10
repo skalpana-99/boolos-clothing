@@ -1,0 +1,132 @@
+{
+  "kind": "singleType",
+  "collectionName": "basket_wordings",
+  "info": {
+    "singularName": "basket-wording",
+    "pluralName": "basket-wordings",
+    "displayName": "08. Cart text",
+    "description": "The fixed words of the basket panel and the basket page. Amounts, savings and deal messages come from the shop. The empty-basket buttons show on both; the first is the filled one."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "drawerTitle": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "closeLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "drawerEmptyHeading": {
+      "type": "string",
+      "required": true,
+      "maxLength": 80
+    },
+    "drawerEmptyBody": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "pageTitle": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "pageEmptyHeading": {
+      "type": "string",
+      "required": true,
+      "maxLength": 80
+    },
+    "pageEmptyBody": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "emptyButtons": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.link"
+    },
+    "itemsLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "subtotalLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "deliveryNote": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "checkoutLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "continueLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "continueHref": {
+      "type": "string",
+      "required": true,
+      "maxLength": 300
+    },
+    "summaryLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "deliveryLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "deliveryValue": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "totalLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "paymentNote": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "beingPaid": {
+      "type": "string",
+      "required": true,
+      "maxLength": 120
+    },
+    "backToCheckout": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "removeLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 30
+    },
+    "decreaseLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "increaseLabel": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    }
+  }
+}

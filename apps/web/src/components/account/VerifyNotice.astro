@@ -22,7 +22,7 @@ interface Props {
 const { email, back, status, note, tag = () => undefined } = Astro.props;
 const copy = account.verify;
 const said = status === 'sent' ? copy.resent : status === 'limit' ? copy.limit : status === 'failed' ? messageFor('unknown') : null;
-const devLink = devVerifyLink(email);
+const devLink = await devVerifyLink(email);
 ---
 <section class="verify" aria-labelledby="verify-h" data-sc-id={tag('verify-email')} data-testid="verify-email">
   <h2 id="verify-h" class="label">{copy.pendingTitle}</h2>

@@ -1,0 +1,70 @@
+---
+/* Intro block: eyebrow, heading, paragraphs (an empty line between each) and up to three buttons, the first one filled.
+   The first intro on a page carries the page's main heading (h1).
+   With `image` (a Wide image block placed just before it) it is the prototype's About layout: photo on the left, the
+   words on the right with text links and the small print under them; stacked on phones. */
+import { mediaUrl, type Media } from '../../lib/cms.ts';
+import type { Link } from '../../lib/blocks.ts';
+interface Props {
+  eyebrow: string | null; heading: string; body: string | null; buttons: Link[]; main: boolean; tag?: string; buttonTag?: (i: number) => string | undefined;
+  image?: { image: Media | null; alt: string | null; tag?: string }; smallPrint?: { text: string; tag?: string };
+}
+const { eyebrow, heading, body, buttons, main, tag, buttonTag = () => undefined, image, smallPrint } = Astro.props;
+const paragraphs = (body ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const H = main ? 'h1' : 'h2';
+const src = image && mediaUrl(image.image);
+---
+{src ? (
+  <section class="page-container split" data-sc-id={tag}>
+    <div class="photo" data-sc-id={image.tag}>
+      <img src={src} alt={image.alt ?? image.image?.alternativeText ?? ''} width={image.image?.width ?? undefined} height={image.image?.height ?? undefined} loading="eager" decoding="async" fetchpriority="high" />
+    </div>
+    <div class="words">
+      {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
+      <H class="title narrow">{heading}</H>
+      {paragraphs.length > 0 && <div class="copy prose">{paragraphs.map((p) => <p>{p}</p>)}</div>}
+      {buttons.length > 0 && (
+        <div class="links">
+          {buttons.map((b, i) => <a class="link-line" href={b.href} data-sc-id={buttonTag(i)}>{b.label}</a>)}
+        </div>
+      )}
+      {smallPrint && <p class="small" data-sc-id={smallPrint.tag}>{smallPrint.text}</p>}
+    </div>
+  </section>
+) : (
+  <section class="page-container intro" data-sc-id={tag}>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <H class="title">{heading}</H>
+    {paragraphs.length > 0 && <div class="copy">{paragraphs.map((p) => <p>{p}</p>)}</div>}
+    {buttons.length > 0 && (
+      <div class="buttons">
+        {buttons.map((b, i) => <a class="btn" href={b.href} data-sc-id={buttonTag(i)}>{b.label}</a>)}
+      </div>
+    )}
+  </section>
+)}
+<style>
+  .intro { display: flex; flex-direction: column; gap: 1.25rem; padding-block: 3rem 2rem; }
+  .title { margin: 0; max-width: 18ch; font-size: var(--sc-text-h1); font-weight: 500; letter-spacing: var(--sc-tracking-heading); line-height: 1.05; }
+  .copy { display: flex; flex-direction: column; gap: 1rem; max-width: 60ch; color: var(--sc-color-muted); line-height: var(--sc-line-height-relaxed); }
+  .copy p { margin: 0; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .btn { display: inline-flex; align-items: center; min-height: 3rem; padding-inline: 1.5rem; border: 1px solid var(--sc-color-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; transition: background 0.2s, color 0.2s; }
+  .btn:first-child { background: var(--sc-color-accent); color: var(--sc-color-accent-text); }
+  .btn:hover { background: var(--sc-color-ink-soft); color: var(--sc-color-on-dark); }
+
+  /* About layout, as the prototype's /about: 4:5 photo on phones, a 640px-tall half on wider screens. */
+  .split { display: grid; padding-block: 1rem 6rem; }
+  .photo { position: relative; aspect-ratio: 4 / 5; background: var(--sc-color-sand); }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .words { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding-block: 3.5rem; }
+  .eyebrow.label { margin: 0; color: var(--sc-color-muted); }
+  .narrow { max-width: 14ch; line-height: 1; }
+  .prose { gap: 1.1em; max-width: 68ch; font-size: 0.9375rem; line-height: 1.75; color: var(--sc-color-ink-soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 1.75rem; }
+  .small { margin: 0; font-size: var(--sc-font-size-xs); color: var(--sc-color-faint); }
+  @media (min-width: 768px) {
+    .split { grid-template-columns: 1fr 1fr; gap: 3.5rem; padding-top: 1.5rem; }
+    .photo { aspect-ratio: auto; min-height: 640px; }
+  }
+</style>

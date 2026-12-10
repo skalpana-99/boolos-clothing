@@ -38,11 +38,10 @@ const { tight = false, count, title, intro, crumbs, eyebrow, rule = false, tag =
   .crumbs [aria-current] { color: var(--sc-color-text); }
   h1 { margin: 0; font: 700 clamp(36px, 5vw, 64px)/.95 var(--f-display, Oswald, sans-serif); text-transform: uppercase; color: var(--ink, #121014); }
   .count { margin-left: 0.15em; vertical-align: super; font-size: 0.32em; font-weight: 500; letter-spacing: 0; }
-  .intro { margin: 0; max-width: 52ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
+  .intro { margin: 0; max-width: 56ch; font-size: var(--sc-font-size-base); /* the prototype's size on phones too */ line-height: var(--sc-line-height-relaxed); color: var(--sc-color-muted); }
   @media (min-width: 768px) {
     .page-header { padding-block: 3rem; }
     .page-header.tight { padding-bottom: 0; }
     .page-header.no-crumbs { padding-top: 4.125rem; }
-    .intro { font-size: var(--sc-font-size-base); }
   }
 </style>

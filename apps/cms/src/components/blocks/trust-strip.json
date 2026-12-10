@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_blocks_trust_strip",
+  "info": {
+    "displayName": "Trust strip",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "items": {
+      "type": "component",
+      "component": "shared.trust-item",
+      "repeatable": true,
+      "max": 6
+    }
+  }
+}

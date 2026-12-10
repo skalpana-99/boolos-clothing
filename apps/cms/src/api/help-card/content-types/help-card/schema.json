@@ -1,0 +1,33 @@
+{
+  "kind": "singleType",
+  "collectionName": "help-cards",
+  "info": {
+    "singularName": "help-card",
+    "pluralName": "help-cards",
+    "displayName": "07. Help card",
+    "description": "The \"Need help?\" card. One entry: changing it here changes every page that shows it. {whatsapp} and {phone} show the shop's numbers (Site settings)."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "body": {
+      "type": "text",
+      "maxLength": 300
+    },
+    "linkLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "linkHref": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

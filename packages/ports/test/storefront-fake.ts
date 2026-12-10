@@ -70,6 +70,16 @@ export interface FakeOptions {
   prices?: { prices: any[]; variant_prices: any[] };
   /** stock_sweep sends no row for a listing with variants (only its variants carry stock), as the live ERP does. */
   noTemplateStock?: boolean;
+  /** What health_readiness lists (default: connector 0.3.0's four, without `customer_addresses`). */
+  capabilities?: string[];
+  /** Every call answers this HTTP status with an unsigned body (a login wall, a rate limit, a proxy timeout). */
+  failStatus?: number;
+  /** This method answers a signed ok:false refusal. */
+  refuse?: string;
+  /** A method's answer body instead of the default one. */
+  answers?: Record<string, any>;
+  /** Only these methods wait `delayMs` (default: every method). */
+  delayOnly?: string[];
 }
 
 export function fakeConnector(o: FakeOptions = {}) {
@@ -78,7 +88,8 @@ export function fakeConnector(o: FakeOptions = {}) {
   const fetchFn = (async (url: string, init: any) => handle(url, init)) as unknown as typeof fetch;
   const handle = async (url: string, init: any) => {
     const method = String(url).split('storefront_connector.api.')[1];
-    if (o.delayMs) await new Promise((r, j) => { const t = setTimeout(r, o.delayMs); init.signal?.addEventListener('abort', () => { clearTimeout(t); j(init.signal.reason); }); });
+    if (o.failStatus) return new Response(JSON.stringify({ exc_type: 'PermissionError' }), { status: o.failStatus });
+    if (o.delayMs && (!o.delayOnly || o.delayOnly.includes(method))) await new Promise((r, j) => { const t = setTimeout(r, o.delayMs); init.signal?.addEventListener('abort', () => { clearTimeout(t); j(init.signal.reason); }); });
     const auth = init.headers.authorization;
     assert.equal(auth, 'token k:s');
     const { envelope } = JSON.parse(init.body);
@@ -90,15 +101,18 @@ export function fakeConnector(o: FakeOptions = {}) {
       return new Response('', { status: 502 });
     }
     if (method === 'order_lifecycle' && o.failLifecycle) return new Response('', { status: 502 });
-    const body = method === 'order_lifecycle'
+    const body = o.answers?.[method] ? o.answers[method]
+      : method === 'order_lifecycle'
       ? { ok: true, as_of: '2026-11-04T09:00:00Z', orders: ((v.payload.body as any).documents as any[]).map((d) => o.lifecycle?.[d.name]).filter(Boolean) }
       : method === 'price_projection' && o.prices ? { ok: true, ...o.prices }
+      : method === 'health_readiness' ? { ok: true, capabilities: o.capabilities ?? ['catalog_facts', 'listing_title_optional', 'stock_alert_report', 'stock_alert_sync'] }
       : answer(method, v.payload.body as any, o.pageSize, o.feed, o.noTemplateStock);
     if (o.tamper === 'unsigned') return new Response(JSON.stringify({ message: body }), { status: 200 });
     const key = o.tamper === 'wrong_key'
       ? { kid: 'dose.connector.t1', merchant: MERCHANT, scope: 'connector' as const, privateJwk: other.privateJwk as never }
       : await siteKeys.signingKey(MERCHANT, 'connector');
-    const { envelope: reply } = await signResponse({ site: SITE, merchant: MERCHANT, ok: true, body, nonce: o.tamper === 'nonce' ? 'not-yours' : v.payload.nonce, siteEpoch: 'e', connectorBuild: 'test' }, key);
+    const refused = o.refuse === method;
+    const { envelope: reply } = await signResponse({ site: SITE, merchant: MERCHANT, ok: !refused, body: refused ? { ok: false, error: 'price_changed' } : body, nonce: o.tamper === 'nonce' ? 'not-yours' : v.payload.nonce, siteEpoch: 'e', connectorBuild: 'test' }, key);
     return new Response(JSON.stringify({ message: { signed: true, envelope: reply } }), { status: 200 });
   };
   return { calls, fetchFn };
@@ -118,7 +132,7 @@ function answer(method: string, body: any, pageSize?: number, feed: any[] = FEED
     case 'variant_sweep':
       return { ok: true, options: { [SHIRT]: [{ name: 'Size', values: ['S', 'M'] }, { name: 'Fit', values: ['Slim'] }] }, variants: [{ storefront_uid: SHIRT, item_code: 'TST-OXFORD-S-SLIM', values: ['S', 'Slim'], band: 'out', sellable_qty: 0 }, { storefront_uid: SHIRT, item_code: 'TST-OXFORD-M-SLIM', values: ['M', 'Slim'], band: 'in_stock', sellable_qty: 4 }], page: { has_more: false } };
     case 'quote_cart':
-      return { ok: true, currency: 'LKR', lines: body.lines.map((l: any) => ({ storefront_uid: l.storefront_uid, qty: l.qty, amount_minor: 40000 * l.qty })), grand_total_minor: 40000 * body.lines[0].qty + 35000, tax_total_minor: 1234, fulfilment: { fee_minor: 35000 } };
+      return { ok: true, currency: 'LKR', lines: body.lines.map((l: any) => ({ line_id: l.pack_instance_id ? null : l.line_id, storefront_uid: l.storefront_uid, ...(l.variant ? { variant: l.variant } : {}), qty: l.qty, amount_minor: 40000 * l.qty, pack_instance_id: l.pack_instance_id })), grand_total_minor: 40000 * body.lines[0].qty + 35000, tax_total_minor: 1234, fulfilment: { fee_minor: 35000 } };
     case 'place_order':
       return placed.has(body.storefront_uid) ? { ok: true, idempotent_replay: true, sales_order: 'SAL-ORD-1' } : (placed.add(body.storefront_uid), { ok: true, sales_order: 'SAL-ORD-1', storefront_uid: body.storefront_uid });
     case 'customer_apply':

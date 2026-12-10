@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_blocks_intro",
+  "info": {
+    "displayName": "Intro",
+    "description": "A heading with text and buttons. The first intro on a page is its main heading. Leave an empty line between paragraphs."
+  },
+  "options": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "heading": {
+      "type": "string",
+      "maxLength": 160,
+      "required": true
+    },
+    "body": {
+      "type": "text"
+    },
+    "buttons": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": true,
+      "max": 3
+    }
+  }
+}

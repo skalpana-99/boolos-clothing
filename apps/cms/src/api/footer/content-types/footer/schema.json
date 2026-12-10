@@ -4,21 +4,47 @@
   "info": {
     "singularName": "footer",
     "pluralName": "footers",
-    "displayName": "Footer",
-    "description": "Footer text and link columns."
+    "displayName": "04. Footer",
+    "description": "Service links, text, link columns, address and opening hours, legal lines. Address and legal lines: one line each."
   },
   "options": {
     "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
-    "text": {
+    "serviceLinks": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.service-link"
+    },
+    "blurb": {
       "type": "text"
     },
     "columns": {
       "type": "component",
       "repeatable": true,
       "component": "shared.link-column"
+    },
+    "visitTitle": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "address": {
+      "type": "text"
+    },
+    "email": {
+      "type": "email"
+    },
+    "hours": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.opening-hours"
+    },
+    "legal": {
+      "type": "text"
+    },
+    "text": {
+      "type": "text"
     }
   }
 }

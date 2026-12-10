@@ -8,21 +8,30 @@ function read(name: string, fallback?: string): string {
   return v;
 }
 
+/** Set on the commerce and sync-worker services (api | sync): they run the ports, so the web-only secrets are not needed. */
+const commerceRole = process.env.COMMERCE_ROLE ?? '';
+/** Set on the web server when the shop is split: the private commerce service's address. */
+const commerceUrl = (process.env.COMMERCE_URL ?? '').replace(/\/+$/, '');
+
 export const env = {
+  commerceRole,
+  commerceUrl,
+  /** Shared secret between the web server and the commerce service. Required on both when the shop is split. */
+  commerceSecret: commerceUrl || commerceRole === 'api' ? read('COMMERCE_SECRET') : '',
   /** demo | staging | live | local | test */
   appEnv: read('APP_ENV', 'local') as 'demo' | 'staging' | 'live' | 'local' | 'test',
   /** mock | storefront (the ERP team's storefront_connector) | connector (our own, until it is retired) */
   portsAdapter: read('PORTS_ADAPTER', 'mock') as 'mock' | 'connector' | 'storefront',
   /** Signs the shopper's session cookie. 32+ characters. */
-  sessionSecret: read('SESSION_SECRET'),
+  sessionSecret: commerceRole ? '' : read('SESSION_SECRET'),
   /** Signs order links and sign-in codes inside the ports. 32+ characters. */
-  portsSecret: read('PORTS_SECRET'),
+  portsSecret: commerceUrl ? '' : read('PORTS_SECRET'),
   /** Where the server reads the CMS (inside Docker: http://cms:1337). */
   cmsUrl: read('CMS_URL', 'http://127.0.0.1:4337').replace(/\/+$/, ''),
   /** Optional read-only Strapi API token. Content is public-read, so this can be empty. */
   cmsToken: process.env.CMS_TOKEN ?? '',
   /** Shared with the CMS: lets Strapi tell the website to clear its content cache on publish. */
-  cmsRefreshSecret: read('CMS_REFRESH_SECRET'),
+  cmsRefreshSecret: commerceRole ? '' : read('CMS_REFRESH_SECRET'),
   /** Seconds the website keeps content before asking Strapi again. */
   cmsCacheSeconds: Number(process.env.CMS_CACHE_SECONDS ?? 60),
   /** Public address of the site, used for absolute links (return URLs, sitemap). */

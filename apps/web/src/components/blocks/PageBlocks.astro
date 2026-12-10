@@ -1,0 +1,140 @@
+---
+/* Draws a Strapi page's blocks in the editor's order. A block type the shop doesn't know is skipped (and logged), so a
+   new block in the CMS never breaks a page before the shop can draw it. */
+import BannerPair from '../home/BannerPair.astro';
+import Banner from '../home/Banner.astro';
+import QuickLinks from '../home/QuickLinks.astro';
+import ShopTheLook from '../home/ShopTheLook.astro';
+import TrustStrip from '../home/TrustStrip.astro';
+import PageHeader from '../PageHeader.astro';
+import HelpAside from '../HelpAside.astro';
+import ProductGrid from './ProductGrid.astro';
+import CategoryTilesBlock from './CategoryTilesBlock.astro';
+import Intro from './Intro.astro';
+import WideImage from './WideImage.astro';
+import SmallPrint from './SmallPrint.astro';
+import DealSections from './DealSections.astro';
+import ColumnBlock from './ColumnBlock.astro';
+import SizeTableBlock from './SizeTableBlock.astro';
+import ContactCards from './ContactCards.astro';
+import ContactForm from './ContactForm.astro';
+import TrackOrderForm from './TrackOrderForm.astro';
+import { bannerCopy, layoutBlocks, type Block } from '../../lib/blocks.ts';
+import type { FormState } from '../../lib/page-forms.ts';
+import { homeCrumb } from '../../content/info-pages.ts';
+import { shop } from '../../lib/shop.ts';
+
+/* title: the page title, for the Page header block. form: what a form posted on this page came back with. */
+interface Props { blocks: Block[]; title?: string; form?: FormState; tag?: (part: string) => string | undefined }
+const { blocks, title = '', form, tag = () => undefined } = Astro.props;
+
+// Deals feed product cards' deal labels and a page header's deal count.
+const needsDeals = blocks.some((b) => b.__component === 'blocks.product-grid' || (b.__component === 'blocks.page-header' && b.showDealCount));
+const deals = needsDeals ? await shop().getDeals() : [];
+// A Page header block is the page's main heading; without one, the first Intro is.
+const mainIntro = blocks.some((b) => b.__component === 'blocks.page-header') ? -1 : blocks.findIndex((b) => b.__component === 'blocks.intro');
+const tables = blocks.flatMap((b) => (b.__component === 'blocks.size-table' ? [b] : []));
+// Dev tag names come with the rows: the block's kind and its number among blocks of that kind (banner-pair-1, faq-2).
+const rows = layoutBlocks(blocks);
+// A Wide image right before an Intro sits beside it (the About layout), with a Small print right after it inside.
+const beside = (i: number) => blocks[i]?.__component === 'blocks.wide-image' && blocks[i + 1]?.__component === 'blocks.intro';
+const under = (i: number) => blocks[i]?.__component === 'blocks.small-print' && beside(i - 2);
+const nameOf = (i: number) => rows.flatMap((r) => ('block' in r ? [r] : r.column)).find((r) => r.index === i)?.name ?? '';
+// The first product grid near the top of the page loads its first photos at once: it holds the largest paint.
+const firstGrid = blocks.findIndex((b) => b.__component === 'blocks.product-grid');
+const eagerGrid = firstGrid >= 0 && firstGrid < 3 ? firstGrid : -1;
+---
+{rows.map((row) => {
+  if ('column' in row) {
+    return (
+      <div class:list={['page-container', 'layout', { faq: row.column.some((c) => c.block.__component === 'blocks.faq') }]}>
+        <div class="main">{row.column.map((c) => <ColumnBlock block={c.block as never} name={c.name} inColumn tag={tag} />)}</div>
+        <div class="aside" data-sc-id={tag(row.help.name)}><HelpAside tag={tag} /></div>
+      </div>
+    );
+  }
+  const { block: b, index: i, name } = row;
+  switch (b.__component) {
+    case 'blocks.shop-the-look':
+      return <ShopTheLook block={b} tag={tag} />;
+    case 'blocks.banners':
+      return b.banners.length > 1
+        ? <BannerPair first={i === 0} label={b.label ?? ''} banners={b.banners.map(bannerCopy)} stackOnMobile={!!b.stackOnPhones} name={name} tag={tag} />
+        : b.banners[0] && (
+          <section class:list={['page-container', 'solo', { first: i === 0 }]} aria-label={b.label ?? undefined} data-sc-id={tag(name)}>
+            <Banner banner={bannerCopy(b.banners[0])} wide tag={tag(`${name}__banner-1`)} />
+          </section>
+        );
+    case 'blocks.quick-links':
+      return <QuickLinks label={b.label ?? ''} items={b.links.map((l) => ({ label: l.label, sublabel: l.sublabel ?? undefined, href: l.href, primary: !!l.highlighted }))} tag={tag} />;
+    case 'blocks.product-grid':
+      return <ProductGrid block={b} deals={deals} eager={i === eagerGrid} id={`${name}-h`} name={name} tag={tag} />;
+    case 'blocks.category-tiles':
+      return <CategoryTilesBlock block={b} id={`${name}-h`} tag={tag} />;
+    case 'blocks.trust-strip':
+      return <TrustStrip label={b.label ?? ''} items={b.items.map((it, n) => ({ number: String(n + 1).padStart(2, '0'), title: it.title, body: it.body ?? '', icon: it.icon }))} tag={tag} />;
+    case 'blocks.wide-image':
+      if (beside(i)) return null;
+      return <WideImage image={b.image} alt={b.alt} eager={i === 0} tag={tag(name)} />;
+    case 'blocks.intro': {
+      const img = beside(i - 1) ? (blocks[i - 1] as Extract<Block, { __component: 'blocks.wide-image' }>) : null;
+      const small = img && under(i + 1) ? (blocks[i + 1] as Extract<Block, { __component: 'blocks.small-print' }>) : null;
+      return <Intro eyebrow={b.eyebrow} heading={b.heading} body={b.body} buttons={b.buttons ?? []} main={i === mainIntro} tag={tag(name)} buttonTag={(n) => tag(`${name}__button-${n + 1}`)}
+        image={img ? { image: img.image, alt: img.alt, tag: tag(nameOf(i - 1)) } : undefined} smallPrint={small ? { text: small.text, tag: tag(nameOf(i + 1)) } : undefined} />;
+    }
+    case 'blocks.rich-text':
+    case 'blocks.faq':
+    case 'blocks.note':
+      return <ColumnBlock block={b} name={name} tag={tag} />;
+    case 'blocks.small-print':
+      if (under(i)) return null;
+      return <SmallPrint text={b.text} tag={tag(name)} />;
+    case 'blocks.page-header':
+      return (
+        <PageHeader title={title} count={b.showDealCount ? deals.length : undefined} intro={b.intro ?? undefined} crumbs={b.breadcrumb === false ? undefined : [homeCrumb, { label: b.breadcrumbLabel || title }]} rule={!!b.rule} tight={!!b.sizeTableLinks} tag={tag}>
+          {b.sizeTableLinks && tables.length > 0 && (
+            <nav class="anchors" aria-label={b.linksLabel || undefined} data-sc-id={tag(`${name}__links`)}>
+              {tables.map((t) => <a href={`#${t.productType}`} data-sc-id={tag(`${name}__link-${t.productType}`)}>{t.heading}</a>)}
+            </nav>
+          )}
+        </PageHeader>
+      );
+    case 'blocks.deal-sections':
+      return <DealSections block={b} name={name} tag={tag} />;
+    case 'blocks.size-table':
+      return <SizeTableBlock block={b} name={name} tag={tag} />;
+    case 'blocks.contact-cards':
+      return <ContactCards block={b} name={name} tag={tag} />;
+    case 'blocks.contact-form':
+      return <ContactForm block={b} name={name} form={form} tag={tag} />;
+    case 'blocks.track-order-form':
+      return <TrackOrderForm block={b} name={name} form={form} tag={tag} />;
+    case 'blocks.help-card':
+      return <div class="page-container help" data-sc-id={tag(name)}><HelpAside tag={tag} /></div>;
+    default:
+      console.warn(`[page] block ${(b as { __component: string }).__component} is not drawn by the shop yet; skipped`);
+      return null;
+  }
+})}
+<style>
+  .solo { padding-top: 3rem; }
+  .solo.first { padding-top: 1.5rem; }
+  .help { padding-block: 2rem 5rem; }
+  .help > :global(*) { max-width: 16rem; }
+  .anchors { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .anchors a { text-decoration: none; display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: 1rem; border: 1px solid var(--sc-color-border-strong); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; transition: border-color var(--sc-duration) var(--sc-ease); }
+  .anchors a:hover { border-color: var(--sc-color-text); }
+  /* Text blocks with the help card beside them: the FAQ page's spacing when it holds FAQ blocks, else the policies'. */
+  .layout { display: grid; gap: 2.5rem; padding-block: 1rem 5rem; }
+  .main { display: flex; flex-direction: column; gap: 2rem; max-width: 68ch; }
+  .layout.faq { padding-block: 2.5rem 5rem; }
+  .layout.faq .main { gap: 3rem; max-width: 40rem; }
+  @media (min-width: 768px) {
+    .solo { padding-top: 4rem; }
+    .solo.first { padding-top: 1.5rem; }
+    .layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; padding-block: 1.5rem 6rem; }
+    .layout.faq { padding-block: 0.75rem 6rem; }
+    .layout.faq .main { padding-top: 3.375rem; }
+    .aside { align-self: start; }
+  }
+</style>

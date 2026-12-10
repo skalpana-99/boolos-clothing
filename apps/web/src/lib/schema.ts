@@ -3,6 +3,7 @@ import { env } from './env.ts';
 import { site } from './site.ts';
 import { footer } from '../content/shell.ts';
 import { returnPolicy } from '../content/products.ts';
+import { namedProperty, variantFacts, variantPath } from './variant-ld.ts';
 
 /*
  * Structured data (schema.org JSON-LD) for search engines' rich results. Every value comes from the shop's data:
@@ -108,9 +109,9 @@ export function productLd(p: Product, delivery: DeliveryOption | null): Json {
   const brand = p.vendor ? { brand: { '@type': 'Brand', name: p.vendor } } : {};
   const images = p.images.map((i) => abs(i.url));
   const extras = offerExtras(delivery, p.currency);
-  const offer = (minor: number, a: Product['availability'], purchasable: boolean, sku?: string) => ({
+  const offer = (minor: number, a: Product['availability'], purchasable: boolean, sku?: string, link = url) => ({
     '@type': 'Offer',
-    url,
+    url: link,
     priceCurrency: p.currency,
     price: price(minor),
     availability: availability(a, purchasable),
@@ -122,7 +123,6 @@ export function productLd(p: Product, delivery: DeliveryOption | null): Json {
     return { '@context': 'https://schema.org', '@type': 'Product', '@id': url, name: p.title, description: p.summary, image: images, sku: p.handle, ...brand, offers: offer(p.priceMinor, p.availability, p.purchasable) };
   }
   const varies = (p.options ?? []).map((o) => o.name);
-  const property: Record<string, string> = { Colour: 'color', Size: 'size' };
   return {
     '@context': 'https://schema.org',
     '@type': 'ProductGroup',
@@ -133,15 +133,19 @@ export function productLd(p: Product, delivery: DeliveryOption | null): Json {
     productGroupID: p.handle,
     image: images,
     ...brand,
-    variesBy: varies.map((n) => (property[n] ? `https://schema.org/${property[n]}` : n)),
-    hasVariant: p.variants.map((v) => ({
-      '@type': 'Product',
-      sku: v.sku,
-      name: [p.title, ...Object.values(v.options)].join(' – '),
-      image: images[0],
-      ...(v.options.Colour ? { color: v.options.Colour } : {}),
-      ...(v.options.Size ? { size: v.options.Size } : {}),
-      offers: offer(v.priceMinor, v.availability, v.purchasable, v.sku),
-    })),
+    variesBy: varies.map((n) => (namedProperty(n) ? `https://schema.org/${namedProperty(n)}` : n)),
+    hasVariant: p.variants.map((v) => {
+      // Each variant has its own link (?variant=<sku>, which the product page preselects), as Google's variant guidance asks.
+      const link = abs(variantPath(p.handle, v.sku));
+      return {
+        '@type': 'Product',
+        sku: v.sku,
+        name: [p.title, ...Object.values(v.options)].join(' – '),
+        url: link,
+        image: images[0],
+        ...variantFacts(v.options),
+        offers: offer(v.priceMinor, v.availability, v.purchasable, v.sku, link),
+      };
+    }),
   };
 }

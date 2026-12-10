@@ -1,9 +1,29 @@
 ---
+import { colourStyle, menuTag, shopHref, type Header, type MenuItem, type ShopDetails } from '../lib/shared-content.ts';
 interface Props {
   cartCount: number;
+  header: Header | null;
+  settings: ShopDetails | null;
   tag?: (part: string) => string | undefined;
 }
-const { cartCount, tag = () => undefined } = Astro.props;
+const { cartCount, header, settings, tag = () => undefined } = Astro.props;
+const menu: (Pick<MenuItem, 'label' | 'href'> & Partial<Omit<MenuItem, 'label' | 'href'>>)[] = header?.menu?.length ? header.menu : header?.header?.length ? header.header : [
+  { label: 'Shop', href: '/collections/all' },
+  { label: 'Women', href: '/collections/women' },
+  { label: 'Men', href: '/collections/men' },
+  { label: 'Accessories', href: '/collections/accessories' },
+  { label: 'Offers', href: '/collections/sale' },
+  { label: 'About', href: '/pages/about' },
+];
+const phoneLinks = header?.phoneLinks?.length ? header.phoneLinks : [
+  { label: 'About BOOloS', href: '/pages/about' },
+  { label: 'My account', href: '/account' },
+  { label: 'Wishlist', href: '/wishlist' },
+  { label: 'Track order', href: '/pages/track-order' },
+  { label: 'Contact us', href: '/pages/contact' },
+  { label: 'FAQ', href: '/pages/faq' },
+];
+
 ---
 <a class="skip-link" href="#main" data-sc-id={tag('skip-link')}>Skip to content</a>
 
@@ -21,22 +41,20 @@ const { cartCount, tag = () => undefined } = Astro.props;
     <a href="/" class="logo hleft-m" aria-label="Boolos home">BOOloS</a>
 
     <nav class="nav" aria-label="Main">
-      <a href="/collections/all" data-sc-id={tag('header__nav-shop')}>Shop</a>
-      <a href="/collections/women" data-sc-id={tag('header__nav-women')}>Women</a>
-      <a href="/collections/men" data-sc-id={tag('header__nav-men')}>Men</a>
-      <a href="/collections/accessories" data-sc-id={tag('header__nav-accessories')}>Accessories</a>
-      <a href="/collections/sale" data-sc-id={tag('header__nav-offers')}>Offers</a>
-      <a href="/pages/about" data-sc-id={tag('header__nav-about')}>About</a>
+      {menu.map((item) => {
+        const href = shopHref(item.href, settings);
+        return href && <a href={href} style={colourStyle(item.labelColour)} data-sc-id={tag(menuTag({ label: item.label, links: item.links ?? [] }))}>{item.label}</a>;
+      })}
     </nav>
 
     <div class="hright">
-      <a href="/search" class="icon-btn" aria-label="Search" data-sc-id={tag('header__search')}>
+      <a href="/search" class="icon-btn" aria-label={header?.searchLabel ?? 'Search'} data-sc-id={tag('header__search')}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="11" cy="11" r="6.5" />
           <path d="m20 20-4.2-4.2" stroke-linecap="round" />
         </svg>
       </a>
-      <a href="/account" class="icon-btn hide-sm" aria-label="Account" data-sc-id={tag('header__account')}>
+      <a href="/account" class="icon-btn hide-sm" aria-label={header?.accountLabel ?? 'Account'} data-sc-id={tag('header__account')}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round" />
@@ -48,7 +66,7 @@ const { cartCount, tag = () => undefined } = Astro.props;
         </svg>
         <span class="count" id="wish-count" data-wishlist-count hidden>0</span>
       </a>
-      <a href="/cart" class="icon-btn" id="cart-btn" aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-cart-open data-sc-id={tag('header__cart')}>
+      <a href="/cart" class="icon-btn" id="cart-btn" aria-label={`${header?.cartLabel ?? "Cart"}, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-cart-open data-cart-label={header?.cartLabel ?? "Cart"} data-sc-id={tag('header__cart')}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M5 8h14l-1.2 12H6.2z" />
           <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
@@ -60,7 +78,7 @@ const { cartCount, tag = () => undefined } = Astro.props;
 </header>
 
 <div class="drawer-backdrop" data-menu-backdrop hidden></div>
-<aside id="mobile-menu" class="mobile-menu" aria-label="Menu" aria-hidden="true" inert data-menu data-sc-id={tag('mobile-menu')}>
+<aside id="mobile-menu" class="mobile-menu" aria-label={header?.phoneMenuTitle ?? "Menu"} aria-hidden="true" inert data-menu data-sc-id={tag('mobile-menu')}>
   <div class="drawer-head">
     <span class="logo">BOOloS</span>
     <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
@@ -70,18 +88,19 @@ const { cartCount, tag = () => undefined } = Astro.props;
     </button>
   </div>
   <nav class="drawer-nav" aria-label="Mobile">
-    <a class="nav-item" href="/collections/all">Shop all</a>
-    <a class="nav-item" href="/collections/women">Women</a>
-    <a class="nav-item" href="/collections/men">Men</a>
-    <a class="nav-item" href="/collections/accessories">Accessories</a>
-    <a class="nav-item text-brand" href="/collections/sale">Offers</a>
+    {menu.filter((item) => item.href !== '/pages/about').map((item) => {
+      const href = shopHref(item.href, settings);
+      return href && <><a class="nav-item" href={href} style={colourStyle(item.labelColour)}>{item.label}</a>
+        {item.links?.map((link) => {
+          const childHref = shopHref(link.href, settings);
+          return childHref && <a class="nav-sub" href={childHref}>{link.label}</a>;
+        })}</>;
+    })}
     <hr class="drawer-div" />
-    <a class="nav-sub" href="/pages/about">About BOOloS</a>
-    <a class="nav-sub" href="/account">My account</a>
-    <a class="nav-sub" href="/wishlist">Wishlist</a>
-    <a class="nav-sub" href="/pages/track-order">Track order</a>
-    <a class="nav-sub" href="/pages/contact">Contact us</a>
-    <a class="nav-sub" href="/pages/faq">FAQ</a>
+    {phoneLinks.map((item) => {
+      const href = shopHref(item.href, settings);
+      return href && <a class="nav-sub" href={href} target={'external' in item && item.external ? '_blank' : undefined} rel={'external' in item && item.external ? 'noopener' : undefined}>{item.label}</a>;
+    })}
   </nav>
 </aside>
 

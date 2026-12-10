@@ -58,3 +58,7 @@ brand/surge-cloud/extra - from surge cloud erp system/
 
 # Dashboard redesign handoff (DC, 29 Oct): design reference, kept on this PC, not in git
 dashboard/design/
+
+# Local working notes, PDF specs, and raw replacement product photos (kept on this PC, not in git)
+/TODO/
+/product images to be replaced/

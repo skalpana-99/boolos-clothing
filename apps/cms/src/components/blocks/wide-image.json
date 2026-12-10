@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_blocks_wide_image",
+  "info": {
+    "displayName": "Wide image",
+    "description": "A full-width photo."
+  },
+  "options": {},
+  "attributes": {
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "required": true
+    },
+    "alt": {
+      "type": "string",
+      "maxLength": 250
+    }
+  }
+}

@@ -11,14 +11,16 @@ import ListingPage from '../components/ListingPage.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { activeCount, readListing, toQuery } from '../lib/listing.ts';
 import { shop } from '../lib/shop.ts';
+import { cms } from '../lib/cms.ts';
 import { tagger } from '../lib/dev-tags.ts';
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
 const state = readListing(Astro.url);
-const [deals, allProducts, result] = await Promise.all([
+const [deals, allProducts, result, header] = await Promise.all([
   shop().getDeals(),
   shop().browse({ limit: 12 }),
   q ? shop().browse(toQuery(state, { q })) : Promise.resolve(null),
+  cms.header(),
 ]);
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
@@ -51,7 +53,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Search' }];
           name="q"
           type="search"
           value={q}
-          placeholder="Tees, pants, tops…"
+          placeholder={header?.searchPlaceholder ?? "Tees, pants, tops…"}
           autocomplete="off"
         />
         <button class="btn btn-ink" type="submit">Search</button>

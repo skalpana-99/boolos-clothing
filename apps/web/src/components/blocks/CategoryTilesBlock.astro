@@ -1,0 +1,29 @@
+---
+/* Category tiles block: names, colours, links and own photos from Strapi (the tile's own, else the category's Category
+   settings); the "up to X% off" badge, the number of styles and the fallback photo (the biggest saving) from the shop. */
+import CategoryTiles from '../home/CategoryTiles.astro';
+import { stylesLabel, tileHref, type CategoryTileBlock, type Tile } from '../../lib/blocks.ts';
+import { cms, mediaUrl } from '../../lib/cms.ts';
+import { percentOff } from '../../lib/listing.ts';
+import { shop } from '../../lib/shop.ts';
+
+interface Props {
+  block: { heading: string; viewAllLabel: string | null; viewAllHref: string | null; collection: string | null; tiles: CategoryTileBlock[] };
+  id: string;
+  tag?: (part: string) => string | undefined;
+}
+const { block: b, id, tag } = Astro.props;
+
+const categories = await cms.categorySettings();
+const tiles: Tile[] = await Promise.all(b.tiles.map(async (t) => {
+  const set = categories.get(t.category);
+  const found = await shop().browse({ ...(b.collection ? { collection: b.collection } : {}), productType: [t.category], sort: 'discount', limit: 1 });
+  const top = found.products[0];
+  const off = top ? percentOff(top.priceMinor, top.compareAtMinor) : 0;
+  const own = mediaUrl(t.image) ?? mediaUrl(set?.tileImage);
+  const image = own ? { url: own, alt: (mediaUrl(t.image) ? t.imageAlt : set?.tileImageAlt) ?? '' } : top?.images[0] ? { url: top.images[0].url, alt: '' } : undefined;
+  return { name: t.name || set?.name || t.category, badge: off > 0 ? `Up to ${off}% off` : '', count: stylesLabel(found.total), href: tileHref(t, b.collection), tone: t.tone ?? 'sand', image };
+}));
+const viewAll = b.viewAllLabel && b.viewAllHref ? { label: b.viewAllLabel, href: b.viewAllHref } : null;
+---
+<CategoryTiles id={id} heading={b.heading} viewAll={viewAll} tiles={tiles} tag={tag} />

@@ -1,0 +1,58 @@
+---
+/* Contact cards block: WhatsApp (the shop's number from Site settings and a chat link), email, address lines with a
+   link, opening hours. The WhatsApp card's link is "whatsapp" or "whatsapp:First words of the chat". */
+import { hoursRows, lines, type Block } from '../../lib/blocks.ts';
+import { cms } from '../../lib/cms.ts';
+import { shopHref } from '../../lib/shared-content.ts';
+interface Props { block: Extract<Block, { __component: 'blocks.contact-cards' }>; name: string; tag?: (part: string) => string | undefined }
+const { block: b, name, tag = () => undefined } = Astro.props;
+const site = await cms.siteSetting();
+const multi = b.cards.length >= 4;
+---
+<section class:list={['page-container cards', { multi }]} data-sc-id={tag(name)}>
+  {b.cards.map((c) => (
+    <div class="card" data-sc-id={tag(`${name}__${c.kind}`)}>
+      <p class="label">{c.label}</p>
+      {c.kind === 'whatsapp' ? (
+        <>
+          {site?.whatsapp && <p class="value tabular">{site.whatsapp}</p>}
+          {c.linkLabel && shopHref(c.linkHref || 'whatsapp', site) && <a class="link-line" href={shopHref(c.linkHref || 'whatsapp', site)!} target="_blank" rel="noopener" data-sc-id={tag(`${name}__${c.kind}-link`)}>{c.linkLabel}</a>}
+        </>
+      ) : c.kind === 'email' ? (
+        <div class="email-lines">{lines(c.lines).map((l) => <p class="email-value">{l}</p>)}</div>
+      ) : c.kind === 'hours' ? (
+        <dl class="tabular">{hoursRows(c.lines).map((r) => <div class="hours-row"><dt>{r.term}</dt><dd>{r.def}</dd></div>)}</dl>
+      ) : (
+        <address>{lines(c.lines).map((l) => <span>{l}</span>)}</address>
+      )}
+      {c.kind !== 'whatsapp' && c.linkLabel && c.linkHref && (
+        <a class="link-line" href={c.linkHref} target={/^https?:/.test(c.linkHref) ? '_blank' : undefined} rel="noopener" data-sc-id={tag(`${name}__${c.kind}-link`)}>{c.linkLabel}</a>
+      )}
+    </div>
+  ))}
+</section>
+<style>
+  .cards { display: grid; margin-bottom: 0; }
+  .cards > .card:first-child { border-top: 1px solid var(--sc-color-border); }
+  .card { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; min-width: 0; padding: 2rem 1.25rem; border: 1px solid var(--sc-color-border); border-top: 0; }
+  .card p { margin: 0; }
+  .value { font-size: var(--sc-font-size-xl); font-weight: 500; letter-spacing: var(--sc-tracking-title); }
+  .email-lines { display: flex; flex-direction: column; gap: 0.25rem; max-width: 100%; }
+  .email-value { font-size: var(--sc-font-size-lg); font-weight: 500; letter-spacing: var(--sc-tracking-title); overflow-wrap: anywhere; }
+  address { display: flex; flex-direction: column; font-style: normal; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
+  dl { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; font-size: var(--sc-font-size-sm); }
+  .hours-row { display: flex; flex-wrap: wrap; column-gap: 0.375rem; }
+  dt { color: var(--sc-color-muted); }
+  dd { margin: 0; white-space: nowrap; }
+  @media (min-width: 768px) {
+    .cards { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .card { padding: 2.5rem 2rem; border-top: 1px solid var(--sc-color-border); border-left: 0; }
+    .card:first-child { border-left: 1px solid var(--sc-color-border); }
+    .cards.multi { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--sc-color-border); border-left: 1px solid var(--sc-color-border); }
+    .cards.multi > .card { border: 0; border-right: 1px solid var(--sc-color-border); border-bottom: 1px solid var(--sc-color-border); }
+  }
+  @media (min-width: 1024px) {
+    .cards.multi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards.multi > .card { padding: 2.25rem 1.5rem; }
+  }
+</style>

@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - "!apps/image-proxy" # its own npm project (own lockfile, own Dockerfile)
   - packages/*
   - tools/*
   - "!tools/video"

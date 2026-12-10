@@ -1,0 +1,16 @@
+---
+/* Wide image block: one full-width photo. The first block on a page loads at once; later ones as they scroll in. */
+import { mediaUrl, type Media } from '../../lib/cms.ts';
+interface Props { image: Media | null; alt: string | null; eager: boolean; tag?: string }
+const { image, alt, eager, tag } = Astro.props;
+const src = mediaUrl(image);
+---
+{src && (
+  <section class="hero" data-sc-id={tag}>
+    <img src={src} alt={alt ?? image?.alternativeText ?? ''} width={image?.width ?? undefined} height={image?.height ?? undefined} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </section>
+)}
+<style>
+  .hero { background: var(--sc-color-sand); }
+  .hero img { display: block; width: 100%; height: auto; max-height: 28rem; aspect-ratio: 16 / 7; object-fit: cover; }
+</style>

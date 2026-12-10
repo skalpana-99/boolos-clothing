@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_shared_trust_item",
+  "info": {
+    "displayName": "Trust item",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "truck",
+        "banknote",
+        "credit-card",
+        "shopping-bag",
+        "check"
+      ],
+      "default": "check"
+    }
+  }
+}

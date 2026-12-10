@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_shared_deal_links",
+  "info": {
+    "displayName": "Deal link",
+    "description": "A \"Shop all\" link under one deal."
+  },
+  "options": {},
+  "attributes": {
+    "deal": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "deal"
+      },
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 60,
+      "required": true
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300,
+      "required": true
+    }
+  }
+}

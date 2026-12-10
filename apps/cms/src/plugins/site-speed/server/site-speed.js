@@ -249,13 +249,27 @@ async function saveFailure(db, url, strategy, source, error) {
   );
 }
 
-/** The newest runs for the page, with whether each kept its full report. */
-async function listRuns(db, limit = 400) {
+/** Runs (and their reports) older than this many days are deleted after each check (Damitha, 5 Nov). */
+const KEEP_DAYS = 90;
+
+async function deleteOldRuns(db, days = KEEP_DAYS) {
+  const { rowCount } = await db.raw(`delete from site_speed_runs where fetched_at < now() - make_interval(days => ?)`, [days]);
+  return rowCount ?? 0;
+}
+
+/**
+ * The newest runs for the page, with whether each kept its full report. The field data and the "to improve" list
+ * (the bulky parts) come only with each page and device's latest run, the one the page shows them for.
+ */
+async function listRuns(db, limit = 6000) {
   const { rows } = await db.raw(
-    `select r.id, r.url, r.strategy, r.fetched_at, r.performance, r.accessibility, r.best_practices, r.seo, r.fcp_ms, r.lcp_ms,
-            r.tbt_ms, r.cls, r.si_ms, r.ttfb_ms, r.field_data, r.lighthouse_version, r.source, r.note, r.failed_audits,
-            r.report_url, r.error, exists (select 1 from site_speed_reports s where s.run_id = r.id) as has_report
-       from site_speed_runs r order by r.fetched_at desc, r.id desc limit ?`,
+    `select id, url, strategy, fetched_at, performance, accessibility, best_practices, seo, fcp_ms, lcp_ms, tbt_ms, cls, si_ms,
+            ttfb_ms, case when n = 1 then field_data end as field_data, lighthouse_version, source, note,
+            case when n = 1 then failed_audits else '[]' end as failed_audits, report_url, error, has_report
+       from (select r.*, exists (select 1 from site_speed_reports s where s.run_id = r.id) as has_report,
+                    row_number() over (partition by r.url, r.strategy, (r.error is null) order by r.fetched_at desc, r.id desc) as n
+               from site_speed_runs r) ranked
+      order by fetched_at desc, id desc limit ?`,
     [limit],
   );
   // Inside Strapi, jsonb comes back as text (Strapi turns off pg's JSON parsing), so parse it here.
@@ -340,6 +354,7 @@ async function runSiteSpeed(db, source, pages, opts = {}) {
           }
         }
       }
+      await deleteOldRuns(db);
     } finally {
       await conn.query('select pg_advisory_unlock($1)', [ADVISORY_LOCK]);
     }
@@ -422,6 +437,7 @@ module.exports = {
   STRATEGIES,
   PSI_ENDPOINT,
   REPORTS_KEPT,
+  KEEP_DAYS,
   REFUSAL_MESSAGES,
   MANUAL_COOLDOWN_MS,
   config,
@@ -435,6 +451,7 @@ module.exports = {
   loadReport,
   hasReport,
   listRuns,
+  deleteOldRuns,
   speedState,
   runNowRefusal,
   cleanPages,

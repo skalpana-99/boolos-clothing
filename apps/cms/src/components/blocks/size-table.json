@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_blocks_size_table",
+  "info": {
+    "displayName": "Size table",
+    "description": "One size chart. Table: one row per line, cells separated by |. The first row is the column headings; the first cell of each row is the size. Product type: the ERP product type it is for (for example vests). Product pages of that type show this table in their size guide popup, and it is the table's place on the page (/pages/size-guide#vests)."
+  },
+  "options": {},
+  "attributes": {
+    "productType": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "heading": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "intro": {
+      "type": "text"
+    },
+    "shopLinkLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "shopLinkHref": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "table": {
+      "type": "text",
+      "required": true
+    }
+  }
+}

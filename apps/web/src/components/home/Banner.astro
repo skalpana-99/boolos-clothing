@@ -1,19 +1,55 @@
 ---
 /* A colour-block offer tile (demo component 13): eyebrow, headline, blurb, call to action. All of it is one link. */
 import Icon from '../Icon.astro';
-import type { BannerCopy } from '../../content/home.ts';
+import { parseBannerLine, type BannerCopy } from '../../lib/blocks.ts';
 interface Props { banner: BannerCopy; tag?: string; size?: 'lg' | 'sm'; wide?: boolean }
 const { banner: b, tag, size = 'lg', wide = false } = Astro.props;
-const [first, ...rest] = b.headline.split('\n');
+const [first = '', ...rest] = b.headline.split('\n');
+const firstSegs = parseBannerLine(first);
+const restText = rest.join(' ');
+const restSegs = restText ? parseBannerLine(restText) : [];
+const dynamic = [...firstSegs, ...restSegs].some((s) => !!s.options);
 ---
-<a class:list={['banner', b.tone, size, { wide }]} href={b.href} data-sc-id={tag}>
+<a class:list={['banner', b.tone, size, { wide }]} href={b.href} data-sc-id={tag} data-dynamic-banner={dynamic ? '1' : undefined}>
   <span class="text">
-    <span class="eyebrow label">{b.eyebrow}</span>
-    <span class="headline">{first}{rest.length > 0 && <><br />{b.plain ? rest.join(' ') : <span class="line-2">{rest.join(' ')}</span>}</>}</span>
-    <span class="body">{b.body}</span>
+    {b.eyebrow && <span class="eyebrow label">{b.eyebrow}</span>}
+    <span class="headline">
+      {firstSegs.map((s) => (s.options ? <span class="rot tabular" data-rotate={JSON.stringify(s.options)}>{s.text}</span> : s.text))}
+      {restSegs.length > 0 && (
+        <>
+          <br />
+          {b.plain
+            ? restSegs.map((s) => (s.options ? <span class="rot tabular" data-rotate={JSON.stringify(s.options)}>{s.text}</span> : s.text))
+            : <span class="line-2">{restSegs.map((s) => (s.options ? <span class="rot tabular" data-rotate={JSON.stringify(s.options)}>{s.text}</span> : s.text))}</span>}
+        </>
+      )}
+    </span>
+    {b.body && <span class="body">{b.body}</span>}
   </span>
   <span class="cta label">{b.cta} <Icon name="arrow-right" size={15} class="arrow" /></span>
 </a>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const banner of document.querySelectorAll<HTMLElement>('[data-dynamic-banner]')) {
+      const slots = [...banner.querySelectorAll<HTMLElement>('[data-rotate]')]
+        .map((el) => ({ el, options: JSON.parse(el.dataset.rotate ?? '[]') as string[] }))
+        .filter((s) => s.options.length > 1);
+      const count = Math.max(0, ...slots.map((s) => s.options.length));
+      if (count < 2) continue;
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % count;
+        for (const s of slots) s.el.classList.add('is-swapping');
+        setTimeout(() => {
+          for (const s of slots) {
+            s.el.textContent = s.options[idx % s.options.length] ?? s.options[0]!;
+            s.el.classList.remove('is-swapping');
+          }
+        }, 180);
+      }, 3200);
+    }
+  }
+</script>
 <style>
   .banner { display: flex; min-height: 12.5rem; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: 1.25rem; text-decoration: none; }
   .banner.sm { min-height: 11.25rem; }
@@ -25,22 +61,26 @@ const [first, ...rest] = b.headline.split('\n');
   .ink .eyebrow { color: var(--sc-color-on-dark-muted); }
   .headline { font-size: var(--sc-text-tile); font-weight: 500; line-height: 0.95; letter-spacing: var(--sc-tracking-heading); }
   .sm .headline, .wide .headline { font-size: var(--sc-text-tile-sm); }
+  .rot { display: inline-block; transition: opacity 0.18s var(--sc-ease), transform 0.18s var(--sc-ease); }
+  .rot.is-swapping { opacity: 0; transform: translateY(-0.1em); }
   .ink .line-2 { color: var(--sc-color-on-dark-muted); }
   .sand .line-2 { color: var(--sc-color-steel); }
   .body { display: none; max-width: 44ch; font-size: var(--sc-font-size-sm); line-height: var(--sc-line-height-relaxed); }
   .sm .body { display: block; }
   .wide .body { display: block; }
-  .ink .body { color: var(--sc-color-on-dark-muted); }
+  .ink .body { color: rgb(255 255 255 / 70%); }
   .sand .body { color: var(--sc-color-ink-soft); }
-  .cta { display: flex; align-items: center; gap: 0.5rem; }
+  .cta { display: flex; align-items: center; gap: 0.5rem; font-size: 0.625rem; }
   .cta :global(.arrow) { transition: transform 0.2s var(--sc-ease); }
   .banner:hover .cta :global(.arrow) { transform: translateX(0.25rem); }
+  @media (prefers-reduced-motion: reduce) { .rot { transition: none; } }
   @media (min-width: 768px) {
     .banner { min-height: 20rem; padding: 2rem; }
     .banner.sm { min-height: 15rem; }
     .banner.wide { min-height: 0; flex-direction: row; align-items: flex-end; gap: 2.5rem; }
     .banner.wide .cta { flex-shrink: 0; margin-left: auto; white-space: nowrap; }
     .body, .wide .body { display: block; }
+    .cta { font-size: 0.6875rem; }
   }
   @media (min-width: 1024px) { .banner { padding: 2.5rem; } }
 </style>

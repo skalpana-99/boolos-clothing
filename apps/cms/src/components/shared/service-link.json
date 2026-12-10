@@ -1,0 +1,28 @@
+{
+  "collectionName": "components_shared_service_link",
+  "info": {
+    "displayName": "Service link",
+    "description": "A label, a short line under it, and where it goes. Write whatsapp to open a chat with the shop's WhatsApp number, or whatsapp:your words to start the chat with those words. {whatsapp} and {phone} in the line under it show the shop's numbers."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 60
+    },
+    "sublabel": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "maxLength": 300
+    },
+    "external": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_shared_opening_hours",
+  "info": {
+    "displayName": "Opening hours",
+    "description": "Days and times, for example Monday to Thursday: and 9.30am to 8.00pm."
+  },
+  "options": {},
+  "attributes": {
+    "days": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    },
+    "time": {
+      "type": "string",
+      "required": true,
+      "maxLength": 40
+    }
+  }
+}

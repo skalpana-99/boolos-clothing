@@ -2,12 +2,9 @@
  * Brand kit "comfort-outlet". Values come from the approved design (charcoal, steel blue, light grey, white, black;
  * Poppins, with Fredoka for small warm moments). Square corners everywhere.
  * Steel (#677a82 on the brand board) and the faint grey are one shade darker here so small text meets WCAG AA (4.5:1).
- * Fonts are served from apps/web/public/fonts (SIL Open Font License).
+ * The font files and their @font-face rules are in the site (apps/web/src/assets/fonts, styles/site.css; SIL Open Font
+ * License), so the build gives them hashed names that browsers keep for a year.
  */
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/poppins-400.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/poppins-500.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/poppins-600.woff2") format("woff2"); }
-@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/fonts/fredoka-var.woff2") format("woff2"); }
 /* Metric-matched fallbacks, so the page doesn't jump while the fonts load. */
 @font-face { font-family: "Poppins Fallback"; src: local("Arial"); ascent-override: 93.62%; descent-override: 31.21%; line-gap-override: 8.92%; size-adjust: 112.16%; }
 @font-face { font-family: "Fredoka Fallback"; src: local("Arial"); ascent-override: 95.64%; descent-override: 23.17%; line-gap-override: 0%; size-adjust: 101.84%; }

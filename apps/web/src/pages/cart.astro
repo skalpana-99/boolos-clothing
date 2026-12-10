@@ -18,9 +18,14 @@ import { messageFor } from '../lib/messages.ts';
 import { tagger } from '../lib/dev-tags.ts';
 import GaEvent from '../components/GaEvent.astro';
 import { gaCartItem, gaValue } from '../lib/ga.ts';
-import { cartPage, emptyLinks } from '../content/cart.ts';
+import { cms } from '../lib/cms.ts';
+import { BASKET_FALLBACK, shopHref } from '../lib/shared-content.ts';
 
-const cart = await shop().getCart(shopper(Astro.cookies));
+const [cart, words] = await Promise.all([shop().getCart(shopper(Astro.cookies)), cms.basket()]);
+// The fixed words come from Strapi ("Basket words"); amounts and savings from the shop.
+const w = words ?? BASKET_FALLBACK;
+const emptyLinks = (w.emptyButtons ?? []).flatMap((b) => { const href = shopHref(b.href, null); return href ? [{ label: b.label, href }] : []; });
+const continueHref = shopHref(w.continueHref, null);
 const error = messageFor(Astro.url.searchParams.get('error'));
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 const discounts = cart.discounts ?? [];
@@ -37,18 +42,18 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   
   <div class="wrap cart-wrap" data-sc-id={tag('cart-page')}>
     <div class="page-head">
-      <h1>{cartPage.title}</h1>
+      <h1>{w.pageTitle}</h1>
     </div>
 
     {error && <Notice tone="error" tag={tag} name="cart-page__error">{error}</Notice>}
-    {!cart.editable && <Notice tag={tag} name="cart-page__being-paid">{cartPage.beingPaid} <a href="/checkout">{cartPage.backToCheckout}</a></Notice>}
+    {!cart.editable && <Notice tag={tag} name="cart-page__being-paid">{w.beingPaid} <a href="/checkout">{w.backToCheckout}</a></Notice>}
 
     {cart.lines.length === 0 ? (
       <div class="empty" data-sc-id={tag('cart-page__empty')}>
-        <h2>{cartPage.empty.heading}</h2>
-        <p class="muted">{cartPage.empty.body}</p>
+        <h2>{w.pageEmptyHeading}</h2>
+        <p class="muted">{w.pageEmptyBody}</p>
         <div class="empty-buttons">
-          {emptyLinks.map((b, i) => (
+          {(emptyLinks.length ? emptyLinks : [{ label: "Shop Drop 01", href: "/collections/all" }]).map((b, i) => (
             <a class="btn btn-brand" href={b.href} data-sc-id={tag(`cart-page__empty-${i + 1}`)}>{b.label}</a>
           ))}
         </div>
@@ -71,21 +76,21 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 
           <ul class="lines" data-testid="cart-table">
             {cart.lines.map((l, i) => (
-              <CartLineItem line={l} name={`cart-page__item-${i + 1}`} tag={tag} editable={cart.editable} back="/cart" size="page" />
+              <CartLineItem line={l} name={`cart-page__item-${i + 1}`} tag={tag} editable={cart.editable} back="/cart" size="page" words={w} />
             ))}
           </ul>
 
-          <a class="continue-link" href={cartPage.continueShopping.href} data-sc-id={tag('cart-page__continue')}>
-            ← {cartPage.continueShopping.label}
+          <a class="continue-link" href={continueHref ?? '/collections/all'} data-sc-id={tag('cart-page__continue')}>
+            ← {w.continueLabel}
           </a>
         </div>
 
         <aside class="co-summary" aria-labelledby="cart-summary-title" data-sc-id={tag('cart-summary')}>
-          <h2 class="summary-title" id="cart-summary-title">{cartPage.summary}</h2>
+          <h2 class="summary-title" id="cart-summary-title">{w.summaryLabel}</h2>
           
           <div class="totals">
             <div class="tot-row">
-              <span>{cartPage.items}</span>
+              <span>{w.itemsLabel}</span>
               <span class="tabular" data-testid="cart-subtotal">{money(cart.subtotalMinor)}</span>
             </div>
             {discounts.map((d) => (
@@ -95,20 +100,20 @@ Astro.response.headers.set('Cache-Control', 'no-store');
               </div>
             ))}
             <div class="tot-row">
-              <span>{cartPage.delivery}</span>
-              <span>{freeShipShort === 0 ? 'Free' : cartPage.deliveryValue}</span>
+              <span>{w.deliveryLabel}</span>
+              <span>{freeShipShort === 0 ? 'Free' : w.deliveryValue}</span>
             </div>
             <div class="tot-row grand">
-              <span>{cartPage.total}</span>
+              <span>{w.totalLabel}</span>
               <span class="tabular" data-testid="cart-total">{money(total)}</span>
             </div>
           </div>
 
           <a class="btn btn-brand btn-block" href="/checkout" data-testid="go-to-checkout" data-sc-id={tag('cart-summary__checkout')}>
-            {cartPage.checkout}
+            {w.checkoutLabel}
           </a>
 
-          <p class="pay-note">{cartPage.paymentNote}</p>
+          <p class="pay-note">{w.paymentNote}</p>
         </aside>
       </div>
     )}

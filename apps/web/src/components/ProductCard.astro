@@ -1,7 +1,7 @@
 ---
 import type { Deal, Product } from '@surge/ports';
 import { money } from '../lib/site.ts';
-import { percentOff } from '../lib/listing.ts';
+import { dealFor, dealLabel, percentOff } from '../lib/listing.ts';
 import { gaId, gaItem } from '../lib/ga.ts';
 
 interface Props {
@@ -13,10 +13,11 @@ interface Props {
   index?: number;
 }
 
-const { product: p, eager = false, tag, listName, index } = Astro.props;
+const { product: p, deals = [], eager = false, tag, listName, index } = Astro.props;
 const ga = gaId() ? JSON.stringify(gaItem(p, { listName, index })) : undefined;
 
 // Determine badge state
+const deal = dealFor(p, deals);
 const off = percentOff(p.priceMinor, p.compareAtMinor);
 const isSoldOut = p.availability === 'out' || !p.purchasable;
 const isLowStock = p.availability === 'low';
@@ -41,6 +42,9 @@ const colors = colorOption?.values ?? [];
         <span class="badge out">Sold out</span>
       ) : (
         <>
+          {deal && <span class="badge new">{dealLabel(deal, money)}</span>}
+          {/* The ERP's own promotion name (erp.dealLabels), only when no shop deal already has the badge. */}
+          {!deal && p.dealLabel && <span class="badge new">{p.dealLabel.text}</span>}
           {off > 0 && <span class="badge sale">−{off}%</span>}
           {isNew && <span class="badge new">New</span>}
           {isLowStock && <span class="badge low">Low stock</span>}

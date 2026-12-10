@@ -1,0 +1,44 @@
+{
+  "collectionName": "components_shared_banner",
+  "info": {
+    "displayName": "Banner",
+    "description": "An offer tile; all of it is one link. Put a line break in the headline for a second line."
+  },
+  "options": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "headline": {
+      "type": "text",
+      "required": true
+    },
+    "body": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "ctaLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "required": true
+    },
+    "href": {
+      "type": "string",
+      "maxLength": 300,
+      "required": true
+    },
+    "tone": {
+      "type": "enumeration",
+      "enum": [
+        "ink",
+        "sand"
+      ],
+      "default": "ink"
+    },
+    "secondLineSameColour": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

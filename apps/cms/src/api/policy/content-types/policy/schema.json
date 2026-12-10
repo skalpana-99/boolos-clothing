@@ -4,8 +4,8 @@
   "info": {
     "singularName": "policy",
     "pluralName": "policies",
-    "displayName": "Policy",
-    "description": "Delivery, returns, privacy and terms pages."
+    "displayName": "03. Policies",
+    "description": "Delivery, returns, privacy and terms pages, shown at /policies/<address>. The address cannot change once the policy is saved."
   },
   "options": {
     "draftAndPublish": true
@@ -22,9 +22,28 @@
       "targetField": "title",
       "required": true
     },
+    "intro": {
+      "type": "text"
+    },
+    "draftNote": {
+      "type": "text"
+    },
+    "sections": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.policy-section"
+    },
+    "helpCard": {
+      "type": "boolean",
+      "default": false
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    },
     "body": {
-      "type": "text",
-      "required": true
+      "type": "text"
     }
   }
 }

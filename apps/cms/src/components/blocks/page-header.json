@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_blocks_page_header",
+  "info": {
+    "displayName": "Page header",
+    "description": "The page title as the big heading, with a breadcrumb (Home / page) and an intro. The title comes from the page. Breadcrumb label: a shorter name for the breadcrumb (empty uses the title). Rule: a line under the header. Size table links: a button for each size table on the page; links label is read out by screen readers. Deal count: the number of deals running now, from the shop, beside the title."
+  },
+  "options": {},
+  "attributes": {
+    "intro": {
+      "type": "text"
+    },
+    "breadcrumb": {
+      "type": "boolean",
+      "default": true
+    },
+    "breadcrumbLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "rule": {
+      "type": "boolean",
+      "default": false
+    },
+    "sizeTableLinks": {
+      "type": "boolean",
+      "default": false
+    },
+    "linksLabel": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "showDealCount": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

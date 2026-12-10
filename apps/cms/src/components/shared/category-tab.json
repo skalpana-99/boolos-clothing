@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_shared_category_tabs",
+  "info": {
+    "displayName": "Category tab",
+    "description": "A tab for one ERP category; the count comes from the shop and a tab with no products is hidden."
+  },
+  "options": {},
+  "attributes": {
+    "category": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "category"
+      },
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 40,
+      "required": true
+    }
+  }
+}

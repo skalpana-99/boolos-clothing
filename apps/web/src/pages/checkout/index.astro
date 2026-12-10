@@ -87,8 +87,6 @@ if (Astro.request.method === 'POST' && !unverified) {
         await shop().setContact(ctx, toContact(values, { billing: true }));
         await shop().setFulfilment(ctx, { optionId: delivery.id });
         if (member) await saveToAccount(values);
-        // TODO: tell PAYable which method was chosen (card, Koko or Mintpay) once the ports contract carries it. Today all
-        // three open the same PAYable payment page, where the shopper picks.
         quoteId = (await shop().quoteCheckout(ctx)).quoteId;
       } catch (err) {
         const reason = reasonOf(err);
@@ -118,11 +116,14 @@ const discounts = cart.discounts ?? [];
 const fee = delivery?.feeMinor ?? 0;
 const total = (cart.totalMinor ?? cart.subtotalMinor) + fee;
 const err = (k: keyof CheckoutValues) => errors[k];
+// The same messages the server gives, for the check in the browser before posting.
+const e2 = copy.errors;
+const clientErrors = { name: e2.name, mobile: e2.mobile, email: e2.email, billLine1: e2.line1, billCity: e2.city, billDistrict: e2.district, line1: e2.line1, city: e2.city, district: e2.district, payment: e2.payment };
 // GA4: begin_checkout when the page opens with items; delivery and payment steps on the hand-off to the payment page.
 const gaItems = cart.lines.map(gaCartItem);
 const gaBase = { currency: cart.currency, value: gaValue(total), items: gaItems };
 const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
-  ? JSON.stringify([['add_shipping_info', { ...gaBase, shipping_tier: delivery?.label ?? 'Delivery' }], ['add_payment_info', { ...gaBase, payment_type: values.payment || 'card' }]])
+  ? JSON.stringify([['add_shipping_info', { ...gaBase, shipping_tier: delivery?.label ?? 'Delivery' }], ['add_payment_info', { ...gaBase, payment_type: values.payment || 'payable' }]])
   : '';
 ---
 {quoteId ? (
@@ -166,7 +167,7 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
       <VerifyNotice email={customer!.email} back="/checkout" status={verifyStatus} note={account.verify.checkoutNote} tag={tag} />
     </section>
   ) : (
-    <form method="post" class="page-container checkout" data-testid="checkout-details" data-sc-id={tag('checkout')}>
+    <form method="post" novalidate data-errors={JSON.stringify(clientErrors)} class="page-container checkout" data-testid="checkout-details" data-sc-id={tag('checkout')}>
       <div class="form">
         <header class="head">
           <h1>{copy.title}</h1>
@@ -175,6 +176,7 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
           ) : (
             <p class="intro">{copy.guestIntro}{signIn && <> {copy.signInPrompt.before} <a href={site().commerce.signIn === 'password' ? '/account/login?next=/checkout' : '/account'}>{copy.signInPrompt.link}</a> {copy.signInPrompt.after}</>}</p>
           )}
+          <p class="intro">{copy.requiredNote}</p>
         </header>
         {failure && <Notice tone="error" tag={tag} name="checkout__error">{failure}</Notice>}
 
@@ -212,7 +214,7 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
             <Field name="billLine2" label={copy.fields.line2} value={values.billLine2} autocomplete="billing address-line2" wide error={err('billLine2')} tag={tag} tagName="checkout-billing__line2" />
             <Field name="billCity" label={copy.fields.city} value={values.billCity} autocomplete="billing address-level2" required error={err('billCity')} tag={tag} tagName="checkout-billing__city" />
             <div class="field">
-              <label for="f-billDistrict">{copy.fields.district}</label>
+              <label for="f-billDistrict">{copy.fields.district}<span class="req" aria-hidden="true"> *</span></label>
               <div class="select">
                 <select id="f-billDistrict" name="billDistrict" required aria-invalid={err('billDistrict') ? 'true' : undefined} aria-describedby={err('billDistrict') ? 'f-billDistrict-e' : undefined} class:list={{ bad: !!err('billDistrict') }} data-sc-id={tag('checkout-billing__district')}>
                   <option value="" selected={!values.billDistrict}>{copy.fields.districtPlaceholder}</option>
@@ -261,7 +263,7 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
             <Field name="line2" label={copy.fields.line2} value={values.line2} autocomplete="address-line2" wide error={err('line2')} tag={tag} tagName="checkout-delivery__line2" />
             <Field name="city" label={copy.fields.city} value={values.city} autocomplete="address-level2" required error={err('city')} tag={tag} tagName="checkout-delivery__city" />
             <div class="field">
-              <label for="f-district">{copy.fields.district}</label>
+              <label for="f-district">{copy.fields.district}<span class="req" aria-hidden="true"> *</span></label>
               <div class="select">
                 <select id="f-district" name="district" required aria-invalid={err('district') ? 'true' : undefined} aria-describedby={err('district') ? 'f-district-e' : undefined} class:list={{ bad: !!err('district') }} data-sc-id={tag('checkout-delivery__district')}>
                   <option value="" selected={!values.district}>{copy.fields.districtPlaceholder}</option>
@@ -285,11 +287,13 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
           <h2 id="step-payment"><span class="num tabular">{num(3)}</span>{copy.sections.payment}</h2>
           <fieldset class="radios" aria-describedby={err('payment') ? 'f-payment-e' : undefined}>
             <legend class="sr-only">{copy.sections.payment}</legend>
-            {paymentMethods.filter((m) => m.value !== 'cod' || site().commerce.payLater).map((m) => (
+            {paymentMethods.map((m) => (
               <label class="option radio" data-sc-id={tag(`checkout-payment__${m.value}`)}>
                 <input type="radio" name="payment" value={m.value} checked={values.payment === m.value} required />
                 <span class="dot" aria-hidden="true"></span>
-                <span><span class="opt-title">{m.label}</span><span class="opt-sub">{m.description}</span></span>
+                <span><span class="opt-title">{m.logo ? <img class="pay-logo" src={m.logo.src} alt={m.label} width={m.logo.width} height={m.logo.height} /> : m.label}</span><span class="opt-sub">{m.description}</span>
+                  {m.logos && <span class="pay-logos" role="group" aria-label={copy.paymentLogos}>{m.logos.map((l) => <img src={l.src} alt={l.name} width={l.width} height={l.height} loading="lazy" />)}</span>}
+                </span>
               </label>
             ))}
           </fieldset>
@@ -334,7 +338,8 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
 <script>
   // Stop a second click from posting the order twice while the first is on its way.
   const form = document.querySelector<HTMLFormElement>('form[data-testid="checkout-details"]');
-  form?.addEventListener('submit', () => {
+  form?.addEventListener('submit', (e) => {
+    if (!checkAll()) { e.preventDefault(); return; }
     const b = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!b) return;
     const label = b.textContent;
@@ -342,6 +347,43 @@ const gaHandoff = gaId() && !devTagsOn(Astro.cookies) && quoteId
     // Coming back with the browser's Back button shows the page from memory: make the button usable again.
     window.addEventListener('pageshow', () => { b.disabled = false; b.textContent = label; }, { once: true });
   });
+
+  // Required fields: check them all on Place order and show each message under its field (the browser's own check
+  // only shows one tooltip). The server checks again; without JavaScript its messages come back the same way.
+  const messages: Record<string, string> = JSON.parse(form?.dataset.errors ?? '{}');
+  const holder = (el: HTMLInputElement) => (el.type === 'radio' ? el.closest('fieldset')!.parentElement! : el.closest('.field')!);
+  const setError = (el: HTMLInputElement, msg: string | null) => {
+    const id = `f-${el.name}-e`;
+    let p = document.getElementById(id);
+    const group = el.type === 'radio' ? [...form!.querySelectorAll<HTMLInputElement>(`input[name="${el.name}"]`)] : [el];
+    if (!msg) {
+      p?.remove();
+      group.forEach((g) => { g.removeAttribute('aria-invalid'); g.classList.remove('bad'); });
+      return;
+    }
+    if (!p) {
+      p = Object.assign(document.createElement('p'), { id, className: 'err' });
+      holder(el).append(p);
+    }
+    p.textContent = msg;
+    group.forEach((g) => { g.setAttribute('aria-invalid', 'true'); g.setAttribute('aria-describedby', id); if (g.type !== 'radio') g.classList.add('bad'); });
+  };
+  const controls = () => [...(form?.querySelectorAll<HTMLInputElement>('input[required], select[required]') ?? [])].filter((el) => !el.disabled);
+  const checkAll = () => {
+    let first: HTMLInputElement | null = null;
+    for (const el of controls()) {
+      const ok = el.checkValidity();
+      setError(el, ok ? null : messages[el.name] ?? el.validationMessage);
+      if (!ok) first ??= el;
+    }
+    first?.focus();
+    return !first;
+  };
+  // Clear a field's message as soon as it is fixed.
+  form?.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.getAttribute('aria-invalid') && el.checkValidity()) setError(el, null); });
+  form?.addEventListener('change', (e) => { const el = e.target as HTMLInputElement; if (el.getAttribute('aria-invalid') && el.checkValidity()) setError(el, null); });
+  // Coming back from the server with errors: put the cursor in the first one.
+  form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 
   // "Use a saved address": fill the delivery (or billing) fields from the chosen one ("New address" clears them).
   const fill = (select: HTMLSelectElement | null | undefined, prefix: string) =>

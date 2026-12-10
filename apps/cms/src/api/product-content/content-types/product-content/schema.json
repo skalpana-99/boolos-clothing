@@ -4,7 +4,7 @@
   "info": {
     "singularName": "product-content",
     "pluralName": "product-contents",
-    "displayName": "Product story",
+    "displayName": "01. Products",
     "description": "The marketing half of a product: words, photos and SEO. Name, price, stock and sizes always come from the ERP, never from here. Pick the product from the list; its ERP photos are added to the gallery, where you can hide them, move them or add your own."
   },
   "options": {
@@ -19,6 +19,10 @@
       "unique": true
     },
     "productName": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "title": {
       "type": "string",
       "maxLength": 160
     },

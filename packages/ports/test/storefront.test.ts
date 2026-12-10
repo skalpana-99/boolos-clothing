@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PortsError } from '../src/contract.ts';
-import { variantUid } from '../src/storefront/backend.ts';
+import { minor, variantUid } from '../src/storefront/backend.ts';
 import { blob, FEED, fakeConnector, LISTING, make, MERCHANT, mint, SHIRT } from './storefront-fake.ts';
 
 /*
@@ -29,6 +29,16 @@ test('the catalogue is the feed folded, priced by price_projection, banded by st
   assert.equal(shirt.priceMinor, 600000, 'the lowest size price');
   assert.deepEqual(cat.collections, [{ handle: 'cans', title: 'Cans', description: '', productUids: [LISTING] }]);
   for (const c of calls) assert.equal(c.scope, 'platform-read', `${c.method} reads with the read key`);
+});
+
+test('a product in the "men" or "women" Web Collection gets that tag (the Men / Women filter); brand is read when sent', async () => {
+  const feed = FEED.map((c) => (c.payload?.handle === 'lime-can' ? { ...c, payload: { ...c.payload, brand: 'CO', collections: [{ handle: 'women' }, { handle: 'cans' }] } } : c));
+  const can = (await make(fakeConnector({ feed }).fetchFn).catalogue()).products.find((p) => p.handle === 'lime-can')!;
+  assert.deepEqual(can.tags, ['women']);
+  assert.equal(can.vendor, 'CO');
+  const shirt = (await make(fakeConnector().fetchFn).catalogue()).products.find((p) => p.handle === 'oxford')!;
+  assert.deepEqual(shirt.tags, []);
+  assert.equal(shirt.vendor, null);
 });
 
 test('a listing with sizes takes its stock from its sizes when the feed has no listing-level row', async () => {
@@ -76,7 +86,7 @@ test('an order is signed with the orders key and carries the uid, number, paymen
   const b = make(fetchFn);
   await b.deliveryOptions();
   const order = {
-    orderId: '019a4d5e-0000-7000-8000-000000000001', number: 'CO-10001', cartId: 'c1', lines: [{ uid: LISTING, qty: 1 }],
+    orderId: '019a4d5e-0000-7000-8000-000000000001', number: 'CO-10001', cartId: 'c1', lines: [{ uid: LISTING, qty: 1, displayTitle: 'Everyday Hero vest' }],
     quote: { quoteId: 'q', totalMinor: 75000, currency: 'LKR' },
     payment: { reference: 'abcdef0123456789abcd', transactionId: 't1', amountMinor: 75000, paidOn: '2026-11-03' },
     shopper: { email: 'a@example.com', phone: '+94770000000', firstName: 'A', lastName: 'B' },
@@ -93,8 +103,14 @@ test('an order is signed with the orders key and carries the uid, number, paymen
   assert.equal(sent.body.cart.fulfilment.district, 'Gampaha');
   assert.equal(sent.body.payment.gateway_ref, 'abcdef0123456789abcd');
   assert.equal(sent.body.order_note, 'Ring twice');
-  // Both addresses in the connector's words, with the shopper's name and phone.
-  assert.deepEqual(sent.body.bill_to, { name: 'A B', phone: '+94770000000', line1: '12 Lake Road', line2: '', city: 'Colombo 5', postal_code: '00500' });
+  // The shop's own name is not sent: the connector puts the ERP Web Listing's title on the line (web_title, PR #135).
+  assert.equal('display_title' in sent.body.cart.lines[0], false);
+  assert.equal('web_title' in sent.body.cart.lines[0], false);
+  assert.equal(sent.body.payment.paid_on, '2026-11-03', 'a plain day');
+  // The billing address as billing.py takes it: top level, outside the cart (so outside the digest), no district.
+  assert.deepEqual(sent.body.billing, { name: 'A B', line1: '12 Lake Road', line2: '', city: 'Colombo 5', postal_code: '00500', phone: '+94770000000' });
+  assert.equal('bill_to' in sent.body, false);
+  assert.equal('billing' in sent.body.cart, false);
   assert.deepEqual(sent.body.cart.fulfilment.ship_to, { name: 'A B', phone: '+94770000000', line1: '1 Lane', line2: '', city: 'Negombo', postal_code: '', district: 'Gampaha' });
 });
 
@@ -105,40 +121,93 @@ test('a customer sync goes to customer_apply with the writeback key, as an accou
   const sent = calls.find((c) => c.method === 'customer_apply')!;
   assert.equal(sent.scope, 'platform-writeback');
   assert.deepEqual(sent.body.shoppers[0].shopper, { ref: '3b6167b5-6e6f-4980-b724-53127540085e', email: 'a@example.com', phone: '+94770000000', first_name: 'Ann', last_name: 'Perera Silva', account: true });
-  // An empty address book is sent as [] (the ERP empties it); no edit time when none was kept.
-  assert.deepEqual(sent.body.shoppers[0].addresses, []);
+  // Connector 0.3.0 does not list customer_addresses: the profile goes alone, with no address book; no edit time when none was kept.
+  assert.equal(sent.body.shoppers.length, 1);
+  assert.equal('addresses' in sent.body.shoppers[0], false);
   assert.equal(sent.body.shoppers[0].revision, 4);
   assert.equal('edited_at' in sent.body.shoppers[0], false);
 });
 
-test('the customer sync sends the revision, when it was edited and the whole address book with its roles', async () => {
+const BOOK = [
+  { id: '7d0c1c39-1f3b-4b8e-9d1a-0a1b2c3d4e5f', label: 'Home', name: 'Ann Perera', line1: '12 Galle Road', line2: '', city: 'Colombo 3', district: 'Colombo', phone: '+94770000000', isDefault: true, defaultShipping: true, defaultBilling: false },
+  { id: '0f9e8d7c-6b5a-4c3d-8e2f-1a2b3c4d5e6f', label: null, name: 'Ann Perera', line1: '5 Main Street', line2: 'Flat 2', city: 'Kandy', district: 'Kandy', phone: '+94712223333', isDefault: false, defaultShipping: false, defaultBilling: true },
+];
+const ANN = { customerId: '3b6167b5-6e6f-4980-b724-53127540085e', revision: 7, editedAt: '2026-11-03T05:10:00.000Z', name: 'Ann Perera', email: 'a@example.com', phone: '+94770000000', emailVerified: true, addresses: BOOK };
+
+test('the customer sync sends the revision and when it was edited', async () => {
   const { calls, fetchFn } = fakeConnector();
-  await make(fetchFn).upsertCustomer!({
-    customerId: '3b6167b5-6e6f-4980-b724-53127540085e', revision: 7, editedAt: '2026-11-03T05:10:00.000Z', name: 'Ann Perera',
-    email: 'a@example.com', phone: '+94770000000', emailVerified: true,
-    addresses: [
-      { id: 'a1', label: 'Home', name: 'Ann Perera', line1: '12 Galle Road', line2: '', city: 'Colombo 3', district: 'Colombo', phone: '+94770000000', isDefault: true, defaultShipping: true, defaultBilling: false },
-      { id: 'a2', label: null, name: 'Ann Perera', line1: '5 Main Street', line2: 'Flat 2', city: 'Kandy', district: 'Kandy', phone: '+94712223333', isDefault: false, defaultShipping: false, defaultBilling: true },
-    ],
-  });
+  await make(fetchFn).upsertCustomer!(ANN);
   const item = calls.find((c) => c.method === 'customer_apply')!.body.shoppers[0];
   assert.equal(item.kind, 'update');
   assert.equal(item.message_id, '3b6167b5-6e6f-4980-b724-53127540085e:7');
   assert.equal(item.revision, 7);
   assert.equal(item.edited_at, '2026-11-03T05:10:00.000Z');
-  assert.deepEqual(item.addresses, [
-    { id: 'a1', name: 'Ann Perera', line1: '12 Galle Road', line2: '', city: 'Colombo 3', district: 'Colombo', postcode: '', phone: '+94770000000', default_billing: false, default_shipping: true },
-    { id: 'a2', name: 'Ann Perera', line1: '5 Main Street', line2: 'Flat 2', city: 'Kandy', district: 'Kandy', postcode: '', phone: '+94712223333', default_billing: true, default_shipping: false },
+});
+
+test('a site that lists customer_addresses gets the whole address book as its own `addresses` item (PR #135 shape)', async () => {
+  const { calls, fetchFn } = fakeConnector({ capabilities: ['customer_addresses'] });
+  const b = make(fetchFn);
+  await b.upsertCustomer!(ANN);
+  const [update, book] = calls.find((c) => c.method === 'customer_apply')!.body.shoppers;
+  assert.equal(update.kind, 'update');
+  assert.equal('addresses' in update, false);
+  assert.equal(book.kind, 'addresses');
+  assert.equal(book.message_id, '3b6167b5-6e6f-4980-b724-53127540085e:7:addresses');
+  assert.equal(book.channel, 'dose-web');
+  assert.deepEqual(book.shopper, update.shopper);
+  assert.deepEqual(book.addresses, [
+    { ref: '7d0c1c39-1f3b-4b8e-9d1a-0a1b2c3d4e5f', type: 'delivery', default: true, name: 'Ann Perera', phone: '+94770000000', line1: '12 Galle Road', line2: null, city: 'Colombo 3', district: 'Colombo', postal_code: null },
+    { ref: '0f9e8d7c-6b5a-4c3d-8e2f-1a2b3c4d5e6f', type: 'delivery', default: false, name: 'Ann Perera', phone: '+94712223333', line1: '5 Main Street', line2: 'Flat 2', city: 'Kandy', district: 'Kandy', postal_code: null },
   ]);
+  // An emptied book is sent as [] (the ERP deletes its copies); the capability is asked once, not per sync.
+  await b.upsertCustomer!({ ...ANN, revision: 8, addresses: [] });
+  assert.deepEqual(calls.filter((c) => c.method === 'customer_apply')[1]!.body.shoppers[1].addresses, []);
+  assert.equal(calls.filter((c) => c.method === 'health_readiness').length, 1);
+  assert.equal(calls.find((c) => c.method === 'health_readiness')!.scope, 'platform-read');
 });
 
 const refused = (err: unknown) => err instanceof PortsError && err.reason === 'erp_refused';
+const retryable = (err: unknown) => err instanceof PortsError && err.reason === 'erp_unreachable';
 
-test('an unsigned reply, a reply to another request and a reply signed by another key are never read', async () => {
+test('an unsigned reply, a reply to another request and a reply signed by another key are never read (and tried again later)', async () => {
   for (const tamper of ['unsigned', 'nonce', 'wrong_key'] as const) {
     const { fetchFn } = fakeConnector({ tamper });
-    await assert.rejects(make(fetchFn).catalogue(), refused, tamper);
+    await assert.rejects(make(fetchFn).catalogue(), retryable, tamper);
   }
+});
+
+const ORDER = {
+  orderId: '019a4d5e-0000-7000-8000-000000000002', number: 'CO-10002', cartId: 'c2', lines: [{ uid: LISTING, qty: 1 }],
+  quote: { quoteId: 'q', totalMinor: 75000, currency: 'LKR' },
+  payment: { reference: 'abcdef0123456789abce', transactionId: 't2', amountMinor: 75000, paidOn: '2026-11-03' },
+  shopper: { email: 'a@example.com', phone: '+94770000000', firstName: 'A', lastName: 'B' },
+  fulfilment: { optionId: 'pickup:p1', kind: 'pickup' as const }, shipTo: null, billTo: null, note: '',
+};
+
+test('a login wall, a rate limit or a proxy timeout on place_order is tried again; only a signed refusal is final', async () => {
+  for (const failStatus of [401, 403, 408, 429, 400]) {
+    await assert.rejects(make(fakeConnector({ failStatus }).fetchFn).placeOrder(ORDER), retryable, String(failStatus));
+  }
+  await assert.rejects(make(fakeConnector({ refuse: 'place_order' }).fetchFn).placeOrder(ORDER), refused);
+});
+
+test('place_order has its own, longer time limit', async () => {
+  const { fetchFn } = fakeConnector({ delayMs: 150, delayOnly: ['place_order', 'payment_status'] });
+  const b = make(fetchFn, blob(), { timeoutMs: 50, placeOrderTimeoutMs: 2_000 });
+  await assert.rejects(b.paymentStatus('ref'), retryable, 'other calls keep the short limit');
+  assert.equal((await b.placeOrder(ORDER)).erpRef, 'SAL-ORD-1');
+});
+
+test('ERP money must be whole, non-negative minor units: anything else is refused, never rounded', async () => {
+  assert.equal(minor(150), 150);
+  assert.equal(minor('150'), 150);
+  for (const bad of [1.5, -1, Number.MAX_SAFE_INTEGER + 2, NaN, '', 'abc', null, undefined, {}]) assert.throws(() => minor(bad), refused, String(bad));
+  const quote = { ok: true, currency: 'LKR', lines: [{ storefront_uid: LISTING, qty: 1, amount_minor: 400.5 }], grand_total_minor: 75000, fulfilment: { fee_minor: 35000 } };
+  const b = make(fakeConnector({ answers: { quote_cart: quote } }).fetchFn);
+  const opts = await b.deliveryOptions();
+  await assert.rejects(b.quoteCart({ cartId: 'c1', lines: [{ uid: LISTING, qty: 1 }], fulfilment: opts[0], currency: 'LKR' }), refused);
+  const paid = make(fakeConnector({ answers: { payment_status: { ok: true, status: 'paid', verified: true, amount_minor: -75000, currency: 'LKR' } } }).fetchFn);
+  await assert.rejects(paid.paymentStatus('ref'), refused);
 });
 
 test('the key blob is checked: no connector key, a connector private key, or another merchant are refused', () => {
@@ -174,4 +243,66 @@ test('discounts show slashed: the was price is the higher of compare-at and the 
   assert.deepEqual([s.priceMinor, s.compareAtMinor], [500000, 620000], 'the size on sale shows its was price');
   assert.deepEqual([m.priceMinor, m.compareAtMinor], [620000, null], 'full price shows no slash');
   assert.deepEqual([shirt.priceMinor, shirt.compareAtMinor], [500000, 620000], 'the product is "from" its cheapest size, with that size\'s was price');
+});
+
+// ------------------------------------------------------------------ deal labels (DL-498) and the All products order (DL-502)
+
+const pricesWith = (deal?: unknown, extra: Record<string, unknown> = {}) => ({
+  prices: [{ storefront_uid: LISTING, display_price_minor: 40000, purchasable: true, ...(deal ? { deal } : {}) }, { storefront_uid: SHIRT, display_price_minor: 620000, purchasable: true }],
+  variant_prices: [],
+  ...extra,
+});
+
+test("deal labels: the ERP's promotion name becomes the product's badge when the site turns it on", async () => {
+  const deal = { label: '2 FOR LKR 2,290', rule: 'PRLE-0001', promotional_scheme: 'Vest pair', valid_upto: '2026-12-31' };
+  const on = await make(fakeConnector({ prices: pricesWith(deal) }).fetchFn, blob(), { dealLabels: true }).catalogue();
+  assert.deepEqual(on.products.find((p) => p.handle === 'lime-can')!.dealLabel, { text: '2 FOR LKR 2,290', validTo: '2026-12-31' });
+  assert.equal(on.products.find((p) => p.handle === 'oxford')!.dealLabel, undefined, 'no promotion, no badge');
+
+  const off = await make(fakeConnector({ prices: pricesWith(deal) }).fetchFn).catalogue();
+  assert.equal(off.products.find((p) => p.handle === 'lime-can')!.dealLabel, undefined, 'off unless erp.dealLabels');
+
+  const noEnd = await make(fakeConnector({ prices: pricesWith({ label: 'Weekend deal', rule: 'PRLE-2' }) }).fetchFn, blob(), { dealLabels: true }).catalogue();
+  assert.deepEqual(noEnd.products.find((p) => p.handle === 'lime-can')!.dealLabel, { text: 'Weekend deal', validTo: null });
+});
+
+test('deal labels: none when the connector sends no deal (0.3.0) or its read failed (deal_labels_failed); a stale badge goes', async () => {
+  const absent = await make(fakeConnector({ prices: pricesWith() }).fetchFn, blob(), { dealLabels: true }).catalogue();
+  assert.ok(absent.products.every((p) => !p.dealLabel));
+
+  const answers: Record<string, unknown> = { price_projection: { ok: true, ...pricesWith({ label: 'Vest deal', rule: 'R1' }) } };
+  const b = make(fakeConnector({ answers }).fetchFn, blob(), { dealLabels: true });
+  assert.equal((await b.catalogue()).products.find((p) => p.handle === 'lime-can')!.dealLabel?.text, 'Vest deal');
+  answers.price_projection = { ok: true, ...pricesWith(undefined, { deal_labels_failed: 'OperationalError' }) };
+  assert.equal((await b.catalogue()).products.find((p) => p.handle === 'lime-can')!.dealLabel, undefined, 'the next sweep without deals clears it');
+});
+
+test('the All products order (all_order): every product, the ERP order first, the rest after; `all` is never a plain collection', async () => {
+  const feed = [
+    ...FEED,
+    { seq: 8, kind: 'collection', payload: { handle: 'all', title: 'Old all', channel: 'dose-web', members: [{ storefront_uid: LISTING, position: 0 }] } },
+    { seq: 9, kind: 'collection', payload: { all_order: { channel: 'dose-web', members: [{ storefront_uid: SHIRT, position: 0 }] } } },
+  ];
+  const cat = await make(fakeConnector({ feed }).fetchFn).catalogue();
+  assert.deepEqual(cat.products.map((p) => p.handle), ['oxford', 'lime-can'], 'the ordered product first, the rest after');
+  assert.ok(cat.products.every((p) => p.collections.includes('all')));
+  assert.deepEqual(cat.collections.map((c) => c.handle), ['all', 'cans']);
+  assert.deepEqual(cat.collections[0], { handle: 'all', title: 'All products', description: '', productUids: [SHIRT, LISTING] });
+
+  const other = await make(fakeConnector({ feed: [...FEED, { seq: 8, kind: 'collection', payload: { all_order: { channel: 'other-web', members: [{ storefront_uid: SHIRT, position: 0 }] } } }] }).fetchFn).catalogue();
+  assert.ok(!other.collections.some((c) => c.handle === 'all'), "another channel's order is not ours");
+});
+
+test('without all_order (connector 0.3.0, or the record removed) the catalogue is as before', async () => {
+  const before = await make(fakeConnector().fetchFn).catalogue();
+  assert.deepEqual(before.collections.map((c) => c.handle), ['cans']);
+  assert.ok(before.products.every((p) => !p.collections.includes('all')));
+
+  const feed = [
+    ...FEED,
+    { seq: 8, kind: 'collection', payload: { all_order: { channel: 'dose-web', members: [{ storefront_uid: SHIRT, position: 0 }] } } },
+    { seq: 9, kind: 'collection', payload: { all_order: { deleted: true, reason: 'unlisted', channel: 'dose-web' } } },
+  ];
+  const removed = await make(fakeConnector({ feed }).fetchFn).catalogue();
+  assert.deepEqual(removed.collections.map((c) => c.handle), ['cans'], 'a removed order leaves no All collection behind');
 });

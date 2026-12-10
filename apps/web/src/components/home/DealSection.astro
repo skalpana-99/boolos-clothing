@@ -2,31 +2,41 @@
 /* One numbered deal on the Innerwear Deals page: index, end date, copy and a sideways strip of product cards. */
 import type { Deal, Product } from '@surge/ports';
 import ProductCard from '../ProductCard.astro';
-import { dealsPage as T } from '../../content/deals-page.ts';
 import { money } from '../../lib/site.ts';
-interface Props { deal: Deal; number: string; products: Product[]; deals: Deal[]; tag?: (part: string) => string | undefined }
-const { deal, number, products, deals, tag = () => undefined } = Astro.props;
+/** The words around the deal, from the page's Deal sections block in Strapi. */
+export interface DealWords { endsLabel: string; packNote: string | null; emptyText: string; link: { label: string; href: string } | null }
+interface Props { deal: Deal; number: string; products: Product[]; deals: Deal[]; words: DealWords; tag?: (part: string) => string | undefined }
+const { deal, number, products, deals, words, tag = () => undefined } = Astro.props;
 const ends = deal.validTo ? new Date(`${deal.validTo}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : null;
-const how = deal.kind === 'bundle' && deal.quantity && deal.priceMinor !== null
-  ? `Add any ${deal.quantity} to your cart, pay ${money(deal.priceMinor)}. Applied automatically.`
-  : T.packNote;
-const link = T.links[deal.id];
+const tiers = deal.tiers?.slice().sort((a, b) => a.quantity - b.quantity) ?? [];
+const how = deal.kind === 'bundle'
+  ? tiers.length > 1
+    ? `${tiers.map((t) => `Buy ${t.quantity} for ${money(t.unitPriceMinor)} each`).join(', ')}. Applied automatically in your cart.`
+    : tiers.length === 1
+      ? deal.headline.toLowerCase().includes('or more')
+        ? `Add ${tiers[0]!.quantity} or more to your cart, pay ${money(tiers[0]!.unitPriceMinor)} each. Applied automatically.`
+        : `Add any ${tiers[0]!.quantity} to your cart, pay ${money(tiers[0]!.unitPriceMinor * tiers[0]!.quantity)} (${money(tiers[0]!.unitPriceMinor)} each). Applied automatically.`
+      : deal.quantity && deal.priceMinor !== null
+        ? `Add any ${deal.quantity} to your cart, pay ${money(deal.priceMinor)}. Applied automatically.`
+        : null
+  : words.packNote;
+const link = words.link;
 const name = `deal-section-${deal.id}`;
 ---
 <li class="deal" id={deal.id} data-sc-id={tag(name)}>
   <div class="copy">
-    <div class="index"><span class="num tabular">{number}</span>{ends && <span class="ends tabular">{T.endsLabel} {ends}</span>}</div>
+    <div class="index"><span class="num tabular">{number}</span>{ends && <span class="ends tabular">{words.endsLabel} {ends}</span>}</div>
     <p class="eyebrow">{deal.title}</p>
     <h2>{deal.headline}</h2>
     <p class="desc">{deal.description}</p>
-    <p class="note">{how}</p>
+    {how && <p class="note">{how}</p>}
     {link && <a class="link-line self" href={link.href}>{link.label}</a>}
   </div>
   {products.length > 0 ? (
     <ul class="strip" data-sc-id={tag(`${name}__products`)}>
       {products.map((p, i) => <li><ProductCard product={p} deals={deals} tag={tag(`${name}__card-${i + 1}`)} listName={deal.title} index={i} /></li>)}
     </ul>
-  ) : <p class="empty">{T.empty}</p>}
+  ) : <p class="empty">{words.emptyText}</p>}
 </li>
 <style>
   .deal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem; border-top: 1px solid var(--sc-color-border); scroll-margin-top: 9rem; }

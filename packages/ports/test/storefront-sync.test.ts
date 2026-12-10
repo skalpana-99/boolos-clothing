@@ -170,13 +170,20 @@ test('a pay-later order carries whether the money is in; a card order has no pay
   assert.deepEqual(p.payment, { state: 'part_paid', paidMinor: 1000, dueMinor: 4000, paidAt: null });
 });
 
-test('if order_lifecycle fails, that feed page is not saved: the next run reads its documents again', async () => {
+test('if order_lifecycle fails, the feed page is still saved without that progress: one bad document never holds up the catalogue', async () => {
   const store = new MemoryFeedStore();
   const first = syncFor(store, { feed: TRACK_FEED, failLifecycle: true });
   const run = await first.sync.runOnce();
+  assert.ok(run !== 'skipped' && run.status === 'ok', JSON.stringify(run));
+  assert.equal(await store.cursor(), TRACK_FEED[TRACK_FEED.length - 1].seq, 'the cursor moved on');
+  assert.ok((await store.snapshot()).sweeps, 'the sweeps ran');
+  assert.equal((await first.backend.orderProgress!([ORDER]))[ORDER], undefined, 'that progress comes with the order\'s next change');
+});
+
+test('if the feed itself fails, the stock, price and size sweeps still run; the run is recorded as failed', async () => {
+  const store = new MemoryFeedStore();
+  const { sync } = syncFor(store, { pageSize: 3, failFeedOnceAfter: 3 });
+  const run = await sync.runOnce();
   assert.ok(run !== 'skipped' && run.status === 'failed');
-  assert.equal(await store.cursor(), 0, 'the page with the order documents was not applied');
-  const second = syncFor(store, { feed: TRACK_FEED, lifecycle: { 'SAL-ORD-1': SHIPPED } });
-  await second.sync.runOnce();
-  assert.equal((await second.backend.orderProgress!([ORDER]))[ORDER]?.state, 'shipped');
+  assert.ok((await store.snapshot()).sweeps, 'the sweeps ran');
 });

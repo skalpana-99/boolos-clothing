@@ -82,6 +82,11 @@ export const siteConfigSchema = z
             intervalSeconds: z.number().int().min(15).max(3600).default(60),
           })
           .prefault({}),
+        /**
+         * Show the ERP's promotion names (Pricing Rules / Promotional Schemes, connector `deal_labels`) as badges on
+         * product cards and pages, e.g. "2 FOR LKR 2,290". Off by default.
+         */
+        dealLabels: z.boolean().default(false),
       })
       .nullable()
       .default(null),

@@ -88,8 +88,12 @@ export const colourCount = (p: Product) => p.options?.find((o) => o.name === 'Co
 /** The deal a product belongs to, if one is running. */
 export const dealFor = (p: Product, deals: Deal[]) => deals.find((d) => d.productUids.includes(p.uid)) ?? null;
 
-/** Short deal label for badges: "2 for LKR 2,290", or "Change Pack" for packs. */
+/** Short deal label for badges: "Buy 2, LKR 1,999 each", or "Refresh Pack" for packs. */
 export function dealLabel(d: Deal, money: (minor: number) => string): string {
-  if (d.kind === 'bundle' && d.quantity && d.priceMinor !== null) return `${d.quantity} for ${money(d.priceMinor)}`;
-  return 'Change Pack';
+  if (d.kind === 'bundle') {
+    const firstTier = d.tiers?.slice().sort((a, b) => a.quantity - b.quantity)[0];
+    if (firstTier) return `Buy ${firstTier.quantity}, ${money(firstTier.unitPriceMinor)} each`;
+    if (d.quantity && d.priceMinor !== null) return `Buy ${d.quantity}, ${money(Math.round(d.priceMinor / d.quantity))} each`;
+  }
+  return 'Refresh Pack';
 }

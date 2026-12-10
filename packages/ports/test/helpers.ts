@@ -3,7 +3,7 @@ import { createMockBackend, type MockBackendOptions } from '../src/mock/backend.
 
 export const SECRET = 'test-secret-that-is-long-enough-123456';
 
-export function setup(over: { signIn?: 'none' | 'email-code' | 'password'; start?: Date; catalogue?: MockBackendOptions['catalogue']; mobileSignIn?: boolean; beforeSend?: (m: { to: string; subject: string; text: string }) => Promise<void> } = {}) {
+export function setup(over: { signIn?: 'none' | 'email-code' | 'password'; start?: Date; catalogue?: MockBackendOptions['catalogue']; mobileSignIn?: boolean; displayNames?: () => Promise<Map<string, string>>; beforeSend?: (m: { to: string; subject: string; text: string }) => Promise<void>; store?: MemoryStore } = {}) {
   let t = (over.start ?? new Date('2026-10-28T10:00:00Z')).getTime();
   const clock = {
     now: () => new Date(t),
@@ -13,7 +13,7 @@ export function setup(over: { signIn?: 'none' | 'email-code' | 'password'; start
   };
   const mock = createMockBackend({ gatewaySecret: `${SECRET}:gw`, catalogue: over.catalogue });
   const outbox: { to: string; subject: string; text: string }[] = [];
-  const store = new MemoryStore();
+  const store = over.store ?? new MemoryStore();
   const ports: Ports = createCommerce({
     adapter: 'mock',
     backend: mock.backend,
@@ -30,6 +30,7 @@ export function setup(over: { signIn?: 'none' | 'email-code' | 'password'; start
     catalogueTtlMs: 0,
     exposeDevCodes: true,
     ...(over.mobileSignIn !== undefined ? { mobileSignIn: over.mobileSignIn } : {}),
+    ...(over.displayNames ? { displayNames: over.displayNames } : {}),
     now: clock.now,
   });
   return { ports, mock, store, outbox, clock };

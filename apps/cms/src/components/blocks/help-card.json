@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_blocks_help_card",
+  "info": {
+    "displayName": "Help card",
+    "description": "The shared \"Need help?\" card; its wording is the same on every page. Beside: on wide screens it sits to the right of the Text, FAQ and Note blocks just before it."
+  },
+  "options": {},
+  "attributes": {
+    "beside": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

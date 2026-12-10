@@ -1,0 +1,22 @@
+{
+  "name": "activity-log",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Who changed what in the CMS, and when, with a CSV export.",
+  "license": "UNLICENSED",
+  "strapi": {
+    "kind": "plugin",
+    "name": "activity-log",
+    "displayName": "Activity log",
+    "description": "Who changed what in the CMS, and when, with a CSV export."
+  },
+  "exports": {
+    "./strapi-admin": {
+      "import": "./strapi-admin.js"
+    },
+    "./strapi-server": {
+      "require": "./strapi-server.js"
+    },
+    "./package.json": "./package.json"
+  }
+}

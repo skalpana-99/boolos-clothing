@@ -42,7 +42,7 @@ export class PgStore implements Store {
     const schema = opts.schema ?? 'shop';
     if (!SCHEMA_NAME.test(schema)) throw new Error('PgStore: schema must be a plain lower-case name');
     this.s = schema;
-    this.pool = new pg.Pool({ connectionString: opts.connectionString, max: opts.max ?? 5, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined });
+    this.pool = new pg.Pool({ connectionString: opts.connectionString, max: opts.max ?? 5, connectionTimeoutMillis: 10_000, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined });
   }
 
   /** Create the tables if they are missing. Safe to run on every start. */
@@ -63,6 +63,7 @@ export class PgStore implements Store {
         CREATE SEQUENCE IF NOT EXISTS ${s}.order_seq START 10001;
         CREATE UNIQUE INDEX IF NOT EXISTS orders_number ON ${s}.orders ((data->>'number'));
         CREATE INDEX IF NOT EXISTS orders_customer ON ${s}.orders ((data->>'customerId'), created_at DESC);
+        CREATE INDEX IF NOT EXISTS orders_status ON ${s}.orders ((data->>'status'), created_at);
         CREATE TABLE IF NOT EXISTS ${s}.sign_in_codes (email text PRIMARY KEY, data jsonb NOT NULL);
         CREATE TABLE IF NOT EXISTS ${s}.customers (id text PRIMARY KEY, email text NOT NULL UNIQUE, data jsonb NOT NULL);
         ALTER TABLE ${s}.customers ADD COLUMN IF NOT EXISTS phone text;
@@ -141,6 +142,14 @@ export class PgStore implements Store {
     const r = await this.q(`SELECT data FROM ${this.s}.orders WHERE data->>'customerId' = $1 ORDER BY created_at DESC LIMIT $2`, [customerId, limit]);
     return r.rows.map((x) => x.data as OrderRecord);
   }
+  async ordersToSettle(lateSince: Date, limit: number) {
+    await this.migrate();
+    const r = await this.q(
+      `SELECT data FROM ${this.s}.orders WHERE data->>'status' IN ('awaiting_payment', 'paid') OR (data->>'status' IN ('declined', 'expired') AND created_at > $1) ORDER BY created_at LIMIT $2`,
+      [lateSince, limit],
+    );
+    return r.rows.map((x) => x.data as OrderRecord);
+  }
   async nextOrderSeq() {
     await this.migrate();
     const r = await this.q(`SELECT nextval('${this.s}.order_seq') AS n`);
@@ -206,6 +215,10 @@ export class PgStore implements Store {
     await this.migrate();
     const r = await this.q(`SELECT data FROM ${this.s}.customer_sync WHERE due_at IS NOT NULL AND due_at <= $1 ORDER BY due_at LIMIT $2`, [now, limit]);
     return r.rows.map((x) => x.data as CustomerSyncRecord);
+  }
+
+  runOutsideLock<T>(fn: () => T): T {
+    return this.als.exit(fn);
   }
 
   /**

@@ -2,22 +2,75 @@
   "collectionName": "components_blocks_product_grid",
   "info": {
     "displayName": "Product grid",
-    "description": "Products from the shop. \"collection\" is the collection handle (for example new-in); leave empty for all products."
+    "description": "Products from the shop; prices, stock and deals always come from the shop. By hand: pick the products. Automatic: the collection, category, sale rules, sort and number below. Random sort: the order changes for each visitor every 30 minutes."
   },
   "options": {},
   "attributes": {
     "heading": {
       "type": "string",
-      "maxLength": 120
+      "maxLength": 120,
+      "required": true
+    },
+    "viewAllLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "viewAllHref": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "choose": {
+      "type": "enumeration",
+      "enum": [
+        "by-hand",
+        "automatic"
+      ],
+      "default": "automatic"
+    },
+    "products": {
+      "type": "component",
+      "component": "shared.product-pick",
+      "repeatable": true,
+      "max": 24
     },
     "collection": {
-      "type": "string",
-      "maxLength": 80
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "collection"
+      }
+    },
+    "category": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "category"
+      }
+    },
+    "onSaleOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "minDiscountPercent": {
+      "type": "integer",
+      "min": 0,
+      "max": 95
+    },
+    "sort": {
+      "type": "enumeration",
+      "enum": [
+        "newest",
+        "price-low-high",
+        "price-high-low",
+        "biggest-discount",
+        "random"
+      ],
+      "default": "newest"
     },
     "limit": {
       "type": "integer",
       "min": 1,
-      "max": 48,
+      "max": 24,
       "default": 8
     }
   }

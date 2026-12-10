@@ -1,0 +1,32 @@
+{
+  "collectionName": "components_shared_colour",
+  "info": {
+    "displayName": "Colour",
+    "description": "A brand colour by name (as in Brand colours), or a colour of your own. Your own colour wins when set. Leave both empty for the usual colour."
+  },
+  "options": {},
+  "attributes": {
+    "brand": {
+      "type": "enumeration",
+      "enum": [
+        "text",
+        "background",
+        "muted-text",
+        "lines",
+        "buttons",
+        "button-text",
+        "sale",
+        "sand",
+        "steel",
+        "dark-grey",
+        "text-on-dark"
+      ]
+    },
+    "hex": {
+      "type": "customField",
+      "customField": "plugin::color-picker.color",
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "pluginOptions": {}
+    }
+  }
+}

@@ -48,3 +48,12 @@ test('deals running today', async () => {
   const { ports: late } = setup({ catalogue, start: new Date('2027-01-05T10:00:00Z') });
   assert.equal((await late.getDeals()).length, 0);
 });
+
+test("an ERP promotion's badge shows until its last day, on the shop's calendar", async () => {
+  const withLabel = (validTo: string | null) => ({ ...catalogue, products: catalogue.products.map((p: any, i: number) => (i === 0 ? { ...p, dealLabel: { text: '2 FOR LKR 2,290', validTo } } : p)) });
+  const first = catalogue.products[0].handle;
+  // setup's clock is 28 Oct 2026, 10:00 UTC (15:30 in Colombo).
+  assert.equal((await setup({ catalogue: withLabel('2026-10-28') }).ports.getProduct(first))?.dealLabel?.text, '2 FOR LKR 2,290', 'its last day still shows');
+  assert.equal((await setup({ catalogue: withLabel('2026-10-27') }).ports.getProduct(first))?.dealLabel, null, 'gone the day after');
+  assert.equal((await setup({ catalogue: withLabel(null) }).ports.getProduct(first))?.dealLabel?.text, '2 FOR LKR 2,290', 'no end day');
+});

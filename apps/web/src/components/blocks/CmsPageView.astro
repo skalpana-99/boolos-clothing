@@ -1,0 +1,24 @@
+---
+/* A Strapi page in the shop layout: search title and description from its SEO fields (else its title), a hidden main
+   heading when no Page header or Intro block gives one, search data for its FAQ and contact blocks, then its blocks. */
+import Shop from '../../layouts/Shop.astro';
+import PageBlocks from './PageBlocks.astro';
+import type { CmsPage } from '../../lib/blocks.ts';
+import type { FormState } from '../../lib/page-forms.ts';
+import { tagger } from '../../lib/dev-tags.ts';
+import { faqLd, ld, storeLd } from '../../lib/schema.ts';
+
+interface Props { page: CmsPage; form?: FormState }
+const { page, form } = Astro.props;
+const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
+const hasMain = page.blocks.some((b) => b.__component === 'blocks.intro' || b.__component === 'blocks.page-header');
+const faqItems = page.blocks.flatMap((b) => (b.__component === 'blocks.faq' ? b.items.map((it) => ({ q: it.question, a: it.answer })) : []));
+const hasContact = page.blocks.some((b) => b.__component === 'blocks.contact-cards');
+---
+<Shop title={page.seo?.metaTitle || page.title} description={page.seo?.metaDescription ?? undefined}>
+  {hasContact && <script type="application/ld+json" set:html={ld(storeLd())} />}
+  {faqItems.length > 0 && <script type="application/ld+json" set:html={ld(faqLd(faqItems))} />}
+  {!hasMain && <h1 class="sr-only">{page.heading || page.title}</h1>}
+  <slot />
+  <PageBlocks blocks={page.blocks} title={page.title} form={form} tag={tag} />
+</Shop>

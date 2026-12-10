@@ -861,9 +861,7 @@ Debug attributes (`data-sc-id="boolos:<tag>:<page>"`), shown only to a browser t
 | `checkout-delivery__district` | /checkout | select |
 | `checkout-save-address` | /checkout | label |
 | `checkout-payment` | /checkout | section |
-| `checkout-payment__card` | /checkout | label |
-| `checkout-payment__koko` | /checkout | label |
-| `checkout-payment__mintpay` | /checkout | label |
+| `checkout-payment__payable` | /checkout | label |
 | `checkout-notes` | /checkout | section |
 | `checkout-notes__notes` | /checkout | textarea |
 | `checkout-summary` | /checkout | aside |

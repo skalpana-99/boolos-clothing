@@ -1,0 +1,15 @@
+{
+  "collectionName": "components_blocks_small_print",
+  "info": {
+    "displayName": "Small print",
+    "description": "A short line in small capitals, like company details."
+  },
+  "options": {},
+  "attributes": {
+    "text": {
+      "type": "string",
+      "maxLength": 400,
+      "required": true
+    }
+  }
+}

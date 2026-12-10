@@ -14,14 +14,17 @@
 import type { Cart } from '@surge/ports';
 import CartLineItem from './CartLineItem.astro';
 import { money } from '../../lib/site.ts';
-import { drawer } from '../../content/cart.ts';
+import { BASKET_FALLBACK, shopHref, type BasketWords } from '../../lib/shared-content.ts';
 
 interface Props {
   cart: Cart | null;
+  words: BasketWords | null;
   tag?: (part: string) => string | undefined;
   back?: string;
 }
 const { cart, tag = () => undefined, back = '/cart' } = Astro.props;
+const w = Astro.props.words ?? BASKET_FALLBACK;
+const emptyLinks = (w.emptyButtons ?? []).flatMap((b) => { const href = shopHref(b.href, null); return href ? [{ label: b.label, href }] : []; });
 const count = cart?.itemCount ?? 0;
 const lines = cart?.lines ?? [];
 const discounts = cart?.discounts ?? [];
@@ -52,8 +55,8 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
 ---
 <div class="drawer-inner" data-cart-count-value={count}>
   <div class="drawer-head">
-    <h2 id="cart-drawer-title">CART</h2>
-    <button class="close-box" type="button" aria-label={drawer.close} data-cart-close data-sc-id={tag('cart-drawer__close')}>
+    <h2 id="cart-drawer-title">{w.drawerTitle}</h2>
+    <button class="close-box" type="button" aria-label={w.closeLabel} data-cart-close data-sc-id={tag('cart-drawer__close')}>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18M6 6l12 12" />
       </svg>
@@ -76,14 +79,16 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
   <div class="drawer-body">
     {lines.length === 0 ? (
       <div class="empty" data-sc-id={tag('cart-drawer__empty')}>
-        <h2>YOUR CART IS EMPTY</h2>
-        <p class="muted">Start with Drop 01.</p>
-        <a class="btn-shop" href="/collections/all" data-sc-id={tag('cart-drawer__empty-1')}>SHOP</a>
+        <h2>{w.drawerEmptyHeading}</h2>
+        <p class="muted">{w.drawerEmptyBody ?? 'Start with Drop 01.'}</p>
+        {(emptyLinks.length ? emptyLinks.slice(0, 1) : [{ label: 'Shop', href: '/collections/all' }]).map((link) => (
+          <a class="btn-shop" href={link.href} data-sc-id={tag('cart-drawer__empty-1')}>{link.label}</a>
+        ))}
       </div>
     ) : (
       <ul class="lines">
         {lines.map((l, i) => (
-          <CartLineItem line={l} name={`cart-drawer__item-${i + 1}`} tag={tag} editable={cart!.editable} back={back} />
+          <CartLineItem line={l} name={`cart-drawer__item-${i + 1}`} tag={tag} editable={cart!.editable} back={back} words={w} />
         ))}
       </ul>
     )}
@@ -105,11 +110,11 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
 
       <div class="totals-list">
         <div class="total-row">
-          <span>Subtotal</span>
+          <span>{w.subtotalLabel}</span>
           <span class="tabular">{money(subtotalMinor)}</span>
         </div>
         <div class="total-row">
-          <span>Delivery</span>
+          <span>{w.deliveryLabel}</span>
           <span class="tabular">{freeShipShort === 0 ? 'Free' : money(deliveryMinor)}</span>
         </div>
         {discounts.map((d) => (
@@ -120,7 +125,7 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
         ))}
         <div class="divider"></div>
         <div class="total-row grand">
-          <span>Total</span>
+          <span>{w.totalLabel}</span>
           <span class="tabular" data-sc-id={tag('cart-drawer__subtotal')}>{money(grandTotalMinor)}</span>
         </div>
         {totalSavedMinor > 0 && (
@@ -131,7 +136,7 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
         )}
       </div>
 
-      <a class="btn-checkout" href="/checkout" data-sc-id={tag('cart-drawer__checkout')}>CHECKOUT</a>
+      <a class="btn-checkout" href="/checkout" data-sc-id={tag('cart-drawer__checkout')}>{w.checkoutLabel}</a>
       <a class="link-view-cart" href="/cart" data-sc-id={tag('cart-drawer__view-cart')}>VIEW CART</a>
     </div>
   )}

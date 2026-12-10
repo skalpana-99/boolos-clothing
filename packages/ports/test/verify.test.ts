@@ -176,6 +176,9 @@ test('an unconfirmed email cannot check out; it can sign in', async () => {
   await ports.signOut(ctx(1));
   assert.equal((await ports.signIn(ctx(1), { method: 'password', login: ASHA.email, password: ASHA.password })).status, 'signed_in');
   await ports.verifyEmail(ctx(1), { token: tokenOf(me.devLink!) });
+  // Signing out cleared the checkout details, so they are given again.
+  await ports.setContact(ctx(1), MEMBER_CONTACT);
+  await ports.setFulfilment(ctx(1), { optionId: 'delivery-colombo' });
   assert.ok((await ports.quoteCheckout(ctx(1))).quoteId);
 });
 
@@ -259,7 +262,7 @@ test('addresses kept before billing existed: the old default is the default for 
   assert.equal((await ports.listAddresses(ctx(1))).filter((a) => a.defaultBilling).length, 1);
 });
 
-test('a password reset confirms the email the link was sent to, not an email changed since', async () => {
+test('a password reset confirms the email the link was sent to; a link to an email changed since is dead', async () => {
   const env = setup({ signIn: 'password' });
   await signedUp(env.ports, ctx(1), signUp({ email: 'reset@example.com', mobile: '0713334444', password: 'long-enough-1' }));
   const link = (await env.ports.requestPasswordReset(ctx(2), { login: 'reset@example.com' })).devLink!;
@@ -269,7 +272,7 @@ test('a password reset confirms the email the link was sent to, not an email cha
   await signedUp(env.ports, ctx(3), signUp({ email: 'old@example.com', mobile: '0715556666', password: 'long-enough-1' }));
   const old = (await env.ports.requestPasswordReset(ctx(4), { login: 'old@example.com' })).devLink!;
   await env.ports.updateProfile(ctx(3), { firstName: 'Asha', lastName: 'Perera', email: 'new@example.com', mobile: '0715556666', currentPassword: 'long-enough-1' });
-  const after = await env.ports.resetPassword(ctx(4), { token: tokenOf(old), password: 'a new password 2' });
-  assert.equal(after.email, 'new@example.com');
-  assert.equal(after.emailVerified, false);
+  // The old inbox must not get the account back.
+  await assert.rejects(env.ports.resetPassword(ctx(4), { token: tokenOf(old), password: 'a new password 2' }), reason('token_invalid'));
+  assert.equal((await env.ports.signIn(ctx(5), { method: 'password', login: 'new@example.com', password: 'long-enough-1' })).status, 'signed_in');
 });

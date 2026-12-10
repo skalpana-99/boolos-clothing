@@ -19,25 +19,28 @@ import SplitBanners from '../components/home/SplitBanners.astro';
 import CategoryGrid from '../components/home/CategoryGrid.astro';
 import ShopTheLook from '../components/home/ShopTheLook.astro';
 import TrustStrip from '../components/home/TrustStrip.astro';
+import PageBlocks from '../components/blocks/PageBlocks.astro';
 import { shop } from '../lib/shop.ts';
-import { cms, type ShopTheLookBlock } from '../lib/cms.ts';
+import { cms } from '../lib/cms.ts';
+import { isPreview } from '../lib/preview.ts';
 import { tagger } from '../lib/dev-tags.ts';
 
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 
 const [allProducts, homePage] = await Promise.all([
   shop().browse({ limit: 20 }),
-  cms.page('home').catch(() => null),
+  cms.page('home', isPreview(Astro.url)),
 ]);
 
+const otherBlocks = homePage?.blocks.filter((block) => block.__component !== 'blocks.shop-the-look') ?? [];
 const lookBlock = homePage?.blocks?.find(
   (b) => b.__component === 'blocks.shop-the-look'
-) as ShopTheLookBlock | undefined;
+);
 
 const title = 'BOOloS · Everyday Clothing & Active Lifestyle | Drop 01';
 const description = 'Our everyday oversized tees, stretch rib camis and relaxed wide-leg pants. Delivered island-wide in Sri Lanka.';
 ---
-<Shop title={title} description={description}>
+<Shop title={homePage?.seo?.metaTitle || title} description={homePage?.seo?.metaDescription || description}>
   <link rel="preload" as="image" href="/img/1000443546.jpg" media="(max-width: 700px)" fetchpriority="high" slot="head" />
   <link rel="preload" as="image" href="/img/hero-navy.jpg" media="(min-width: 701px)" fetchpriority="high" slot="head" />
   <script type="application/ld+json" set:html={ld([storeLd(), websiteLd()])} />
@@ -49,4 +52,5 @@ const description = 'Our everyday oversized tees, stretch rib camis and relaxed 
   <CategoryGrid tag={tag} />
   <ShopTheLook block={lookBlock} tag={tag} />
   <TrustStrip tag={tag} />
+  {otherBlocks.length > 0 && <PageBlocks blocks={otherBlocks} title={homePage?.title} tag={tag} />}
 </Shop>

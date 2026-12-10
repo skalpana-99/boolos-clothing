@@ -12,12 +12,12 @@ const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
     <p class="body">It may have moved, or the item may have sold out and left the sale. Try a search, or head back to the essentials.</p>
     <form class="search" action="/search" method="get" role="search" data-sc-id={tag('not-found__search')}>
       <Icon name="search" size={18} />
-      <input type="search" name="q" placeholder="Search vests, socks, XYXX…" aria-label="Search products" autocomplete="off" />
+      <input type="search" name="q" placeholder="Search tees, hoodies, shorts…" aria-label="Search products" autocomplete="off" />
       <button class="label" type="submit">Search</button>
     </form>
     <div class="actions">
-      <a class="primary label" href="/collections/all" data-sc-id={tag('not-found__button-1')}>Shop innerwear</a>
-      <a class="secondary label" href="/collections/sale" data-sc-id={tag('not-found__button-2')}>Shop the sale</a>
+      <a class="btn primary label" href="/collections/all" data-sc-id={tag('not-found__button-1')}>Shop all products</a>
+      <a class="btn secondary label" href="/collections/sale" data-sc-id={tag('not-found__button-2')}>Shop the sale</a>
     </div>
     <a class="link-line label home" href="/" data-sc-id={tag('not-found__button-3')}>Go to the home page</a>
   </section>
@@ -25,14 +25,16 @@ const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 <style>
   .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; padding-block: 4rem 7rem; }
   .code { margin: 0; color: var(--sc-color-muted); }
-  h1 { margin: 0; max-width: 12ch; font-size: var(--sc-text-display); letter-spacing: -0.045em; line-height: 0.95; }
+  h1 { margin: 0; max-width: 14ch; font-size: var(--sc-text-display); letter-spacing: -0.045em; line-height: 0.95; }
   .body { margin: 0; max-width: 48ch; color: var(--sc-color-muted); line-height: var(--sc-line-height-relaxed); }
-  .search { display: flex; width: 100%; max-width: 36rem; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--sc-color-text); padding-block: 0.625rem; }
+  .search { display: flex; width: 100%; max-width: 36rem; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--sc-color-text); padding-block: 0.25rem 0.5rem; }
+  .search:focus-within { box-shadow: 0 1px 0 var(--sc-color-focus); }
+  .search :global(svg) { flex-shrink: 0; color: var(--sc-color-muted); }
   .search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--sc-font-size-lg); outline: none; }
   .search input::placeholder { color: var(--sc-color-faint); }
-  .search button { border: 0; background: transparent; cursor: pointer; }
+  .search button { padding-block: 0.5rem; border: 0; background: transparent; cursor: pointer; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .primary, .secondary { display: inline-flex; height: 2.75rem; align-items: center; padding-inline: 1.5rem; text-decoration: none; border: 1px solid var(--sc-color-text); transition: background 0.2s, color 0.2s; }
+  .primary, .secondary { display: inline-flex; height: 2.75rem; align-items: center; padding-inline: 1.5rem; text-decoration: none; border: 1px solid var(--sc-color-text); }
   .primary { background: var(--sc-color-text); color: var(--sc-color-on-dark); }
   .primary:hover { background: var(--sc-color-ink-soft); }
   .secondary { color: var(--sc-color-text); }

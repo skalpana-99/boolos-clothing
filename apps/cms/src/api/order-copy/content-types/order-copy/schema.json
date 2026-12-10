@@ -4,7 +4,7 @@
   "info": {
     "singularName": "order-copy",
     "pluralName": "order-copies",
-    "displayName": "Order page words",
+    "displayName": "05. Order page text",
     "description": "What the order page says for each order status and tracking step. Empty fields use the shop default."
   },
   "options": {
@@ -131,6 +131,30 @@
     "toPay": {
       "type": "string",
       "maxLength": 120
+    },
+    "thanksHeading": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "thanksSent": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "thanksNextHeading": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "thanksStep1": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "thanksStep2": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "thanksStep3": {
+      "type": "string",
+      "maxLength": 200
     }
   }
 }

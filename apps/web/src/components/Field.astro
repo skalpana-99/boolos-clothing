@@ -9,7 +9,7 @@ const { name, label, type = 'text', value = '', placeholder, autocomplete, input
 const id = `f-${name}`;
 ---
 <div class:list={['field', { wide }]}>
-  <label for={id}>{label}</label>
+  <label for={id}>{label}{required && <span class="req" aria-hidden="true"> *</span>}</label>
   {rows ? (
     <textarea id={id} name={name} rows={rows} required={required} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-e` : undefined} data-sc-id={tag(tagName ?? name)} class:list={{ bad: !!error }}>{value}</textarea>
   ) : (
@@ -31,5 +31,5 @@ const id = `f-${name}`;
   .upper::placeholder { text-transform: none; }
   .hint, .err { margin: 0; font-size: var(--sc-font-size-xs); }
   .hint { color: var(--sc-color-muted); }
-  .err { color: var(--sc-color-low); }
+  .err, .req { color: var(--sc-color-low); }
 </style>

@@ -1,0 +1,77 @@
+---
+/* Deal sections block: every deal running now, one numbered section each, with a sort control (?sort=). The deals and
+   their products come from shop(); the words around them from the block in Strapi. */
+import Icon from '../Icon.astro';
+import DealSection from '../home/DealSection.astro';
+import type { DealSectionsBlock } from '../../lib/blocks.ts';
+import { shop } from '../../lib/shop.ts';
+import { percentOff } from '../../lib/listing.ts';
+import type { Product } from '@surge/ports';
+
+interface Props { block: DealSectionsBlock; name: string; tag?: (part: string) => string | undefined }
+const { block: b, name, tag = () => undefined } = Astro.props;
+
+// The sort choices are the shop's own control wording, as on collection pages.
+const SORTS = { featured: 'Featured', newest: 'Newest', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low', discount: 'Biggest discount' } as const;
+type Sort = keyof typeof SORTS;
+const asked = Astro.url.searchParams.get('sort') as Sort;
+const sort: Sort = asked in SORTS ? asked : 'featured';
+
+const [deals, everything] = await Promise.all([shop().getDeals(), shop().browse({ collection: 'all' })]);
+const byUid = new Map(everything.products.map((p) => [p.uid, p]));
+const soldOut = (p: Product) => (p.availability === 'out' || !p.purchasable ? 1 : 0);
+const key: Record<Sort, (a: Product, b: Product) => number> = {
+  featured: () => 0,
+  newest: (a, c) => (c.listedAt ?? '').localeCompare(a.listedAt ?? ''),
+  'price-asc': (a, c) => a.priceMinor - c.priceMinor,
+  'price-desc': (a, c) => c.priceMinor - a.priceMinor,
+  discount: (a, c) => percentOff(c.priceMinor, c.compareAtMinor) - percentOff(a.priceMinor, a.compareAtMinor),
+};
+const ORDER: Record<string, number> = { 'change packs': 0, underwear: 1, vests: 2, socks: 3 };
+const rank = (d: (typeof deals)[number]) => (d.kind === 'pack' ? 0 : ORDER[d.title.trim().toLowerCase()] ?? 4);
+const orderedDeals = [...deals].sort((a, b) => rank(a) - rank(b));
+const sections = orderedDeals.map((d) => ({
+  deal: d,
+  products: d.productUids.map((uid) => byUid.get(uid)).filter((p): p is Product => !!p).sort((a, c) => soldOut(a) - soldOut(c) || key[sort](a, c)),
+}));
+const links = new Map((b.shopAllLinks ?? []).map((l) => [l.deal, { label: l.label, href: l.href }]));
+const sortHref = (v: string) => (v === 'featured' ? Astro.url.pathname : `${Astro.url.pathname}?sort=${v}`);
+---
+<div class="bar" data-sc-id={tag('deals-sort')}>
+  <div class="page-container bar-inner">
+    {b.sortNote && <span class="note">{b.sortNote}</span>}
+    <details class="sort">
+      <summary class="label"><span class="muted">{b.sortLabel}</span> <span>{SORTS[sort]}</span> <Icon name="chevron-down" size={14} class="chevron" /></summary>
+      <ul class="panel" aria-label="Sort products">
+        {Object.entries(SORTS).map(([v, label]) => (
+          <li><a class="label" href={sortHref(v)} aria-current={v === sort ? 'true' : undefined}>{label}{v === sort && <Icon name="check" size={15} class="check" />}</a></li>
+        ))}
+      </ul>
+    </details>
+  </div>
+</div>
+<div class="page-container" data-sc-id={tag(name)}>
+  <ol class="deals">
+    {sections.map((s, i) => (
+      <DealSection deal={s.deal} number={String(i + 1).padStart(2, '0')} products={s.products} deals={deals} tag={tag}
+        words={{ endsLabel: b.endsLabel, packNote: b.packNote, emptyText: b.emptyText, link: links.get(s.deal.id) ?? null }} />
+    ))}
+  </ol>
+</div>
+<style>
+  .bar { border-block: 1px solid var(--sc-color-border); }
+  .bar-inner { display: flex; height: 3rem; align-items: center; justify-content: space-between; gap: 1rem; }
+  .note { font-size: var(--sc-font-size-xs); color: var(--sc-color-muted); }
+  .sort { position: relative; }
+  summary { display: flex; align-items: center; gap: 0.375rem; height: 3rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .muted { color: var(--sc-color-muted); }
+  .sort :global(.chevron) { transition: transform 0.2s; }
+  .sort[open] :global(.chevron) { transform: rotate(180deg); }
+  .panel { position: absolute; right: 0; top: 100%; z-index: 40; min-width: 14rem; padding-block: 0.25rem; border: 1px solid var(--sc-color-text); background: var(--sc-color-surface); }
+  .panel a { display: flex; height: 2.5rem; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 1rem; color: var(--sc-color-ink-soft); text-decoration: none; }
+  .panel a:hover { background: var(--sc-color-sand); }
+  .panel a[aria-current] { color: var(--sc-color-text); font-weight: 600; }
+  .panel :global(.check) { color: var(--sc-color-steel); }
+  .deals { list-style: none; margin: 0; padding: 1rem 0 4rem; }
+</style>

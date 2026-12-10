@@ -1,0 +1,47 @@
+---
+/* Contact form block. It posts to its own page, which checks the fields (lib/page-forms.ts) and hands back `form`:
+   the thank-you note, or the values and errors. Nothing is emailed or stored yet. */
+import Field from '../Field.astro';
+import Notice from '../Notice.astro';
+import type { Block } from '../../lib/blocks.ts';
+import type { FormState } from '../../lib/page-forms.ts';
+interface Props { block: Extract<Block, { __component: 'blocks.contact-form' }>; name: string; form?: FormState; tag?: (part: string) => string | undefined }
+const { block: f, name, form, tag = () => undefined } = Astro.props;
+const mine = form?.kind === 'contact' ? form : undefined;
+const v = mine?.values ?? {};
+const e = mine?.errors ?? {};
+---
+<section class="page-container formrow" data-sc-id={tag(name)}>
+  <div class="lead">
+    <h2>{f.heading}</h2>
+    {f.intro && <p>{f.intro}</p>}
+    {f.sideLinkLabel && f.sideLinkHref && <a class="link-line" href={f.sideLinkHref} data-sc-id={tag(`${name}__side-link`)}>{f.sideLinkLabel}</a>}
+  </div>
+  {mine?.sent ? (
+    <Notice tone="info" name="contact-form__thanks" tag={tag}>{f.thanks}</Notice>
+  ) : (
+    <form method="post" action={`${Astro.url.pathname}#message-form`} id="message-form" novalidate data-sc-id={tag('contact-form')}>
+      <input type="hidden" name="form" value="contact" />
+      <Field name="name" label={f.nameLabel} required autocomplete="name" value={v.name} error={e.name} tag={tag} tagName="contact-form__name" />
+      <Field name="mobile" label={f.mobileLabel} type="tel" required placeholder={f.mobilePlaceholder ?? undefined} autocomplete="tel" inputmode="tel" value={v.mobile} error={e.mobile} tag={tag} tagName="contact-form__mobile" />
+      <Field name="email" label={f.emailLabel} type="email" autocomplete="email" wide value={v.email} error={e.email} tag={tag} tagName="contact-form__email" />
+      <Field name="message" label={f.messageLabel} rows={5} required wide value={v.message} error={e.message} tag={tag} tagName="contact-form__message" />
+      <div class="submit"><button class="btn" type="submit" data-sc-id={tag('contact-form__submit')}>{f.submitLabel}</button></div>
+    </form>
+  )}
+</section>
+<style>
+  .formrow { display: grid; gap: 2.5rem; padding-block: 3.5rem 6rem; }
+  .lead { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .lead .link-line { margin-top: 0.5rem; }
+  h2 { margin: 0; font-size: var(--sc-text-h2); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
+  .lead p { margin: 0; max-width: 36ch; font-size: var(--sc-font-size-sm); color: var(--sc-color-muted); }
+  form { display: grid; gap: 1rem; align-content: start; }
+  .submit { grid-column: 1 / -1; }
+  button { min-height: 3rem; padding-inline: 1.75rem; border: 0; border-radius: 0; background: var(--sc-color-accent); color: var(--sc-color-accent-text); font-size: var(--sc-font-size-xs); font-weight: 500; letter-spacing: var(--sc-tracking-label); text-transform: uppercase; cursor: pointer; }
+  button:hover { background: var(--sc-color-ink-soft); }
+  @media (min-width: 768px) {
+    .formrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding-block: 5rem 6rem; }
+    form { grid-template-columns: 1fr 1fr; }
+  }
+</style>

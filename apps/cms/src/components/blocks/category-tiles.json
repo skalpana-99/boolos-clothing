@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_blocks_category_tiles",
+  "info": {
+    "displayName": "Category tiles",
+    "description": "Each tile links to its category within the collection (all products when none is chosen)."
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "maxLength": 120,
+      "required": true
+    },
+    "viewAllLabel": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "viewAllHref": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "collection": {
+      "type": "customField",
+      "customField": "global::catalogue",
+      "options": {
+        "list": "collection"
+      }
+    },
+    "tiles": {
+      "type": "component",
+      "component": "shared.category-tile",
+      "repeatable": true,
+      "max": 10
+    }
+  }
+}

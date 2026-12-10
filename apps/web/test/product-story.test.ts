@@ -27,3 +27,11 @@ test('rich text: built from the blocks with everything escaped; only safe links'
   assert.equal(html, '<h4>Fit</h4><p><strong>&lt;script&gt;x&lt;/script&gt; &amp; </strong>bad<a href="/pages/size-guide">size guide</a></p><ul><li>Soft</li></ul>');
   assert.equal(blocksToHtml(null), '');
 });
+
+test('product name: the story title when set, else the ERP name', async () => {
+  const { storyTitle } = await import('../src/lib/product-story.ts');
+  assert.equal(storyTitle({ title: 'Classic Crew Vest, cotton' }, 'Classic Crew Vest'), 'Classic Crew Vest, cotton');
+  assert.equal(storyTitle({ title: '  ' }, 'Classic Crew Vest'), 'Classic Crew Vest');
+  assert.equal(storyTitle({ title: null }, 'Classic Crew Vest'), 'Classic Crew Vest');
+  assert.equal(storyTitle(undefined, 'Classic Crew Vest'), 'Classic Crew Vest');
+});

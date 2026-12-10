@@ -120,6 +120,12 @@ export interface Product {
   listedAt?: string | null;
   /** Free labels for filtering, e.g. "men" or "women". */
   tags?: string[];
+  /**
+   * The name of an ERP promotion running for this product today (connector `deal_labels`, a Pricing Rule or
+   * Promotional Scheme), e.g. "2 FOR LKR 2,290", for a badge. Only when the site turns it on (erp.dealLabels);
+   * `validTo` is its last day (YYYY-MM-DD) when the ERP gives one, and the shop hides it after that day.
+   */
+  dealLabel?: { text: string; validTo: string | null } | null;
   /** Options and variants, for products sold in sizes, colours or packs. Absent for single-item products. */
   options?: ProductOption[];
   variants?: ProductVariant[];
@@ -133,8 +139,21 @@ export interface Collection {
 }
 
 /**
- * A promotion set up on the ERP side. `bundle`: any `quantity` units of the listed products for `priceMinor`
- * (e.g. any 2 vests for LKR 2,290). `pack`: the saving is already in the listed products' prices.
+ * One quantity tier of a bundle deal (e.g. "Buy 2, LKR 1,750 each" or "Buy 2 or more, LKR 1,999 each").
+ */
+export interface DealTier {
+  /** Minimum units in the basket to unlock this tier. */
+  quantity: number;
+  /** Price per unit in minor units when this tier applies. */
+  unitPriceMinor: number;
+  /** Optional display headline for this specific tier (e.g. "Buy 3, LKR 1,690 each"). */
+  headline?: string;
+}
+
+/**
+ * A promotion set up on the ERP side. `bundle`: either fixed groups of `quantity` units for `priceMinor`
+ * (e.g. any 2 vests for LKR 2,290) or per-unit `tiers` ("Buy 2 or more, LKR 1,999 each", or Vests 2/3/5 tiers).
+ * `pack`: the saving is already in the listed products' prices.
  */
 export interface Deal {
   id: string;
@@ -144,6 +163,11 @@ export interface Deal {
   description: string;
   quantity: number | null;
   priceMinor: number | null;
+  /**
+   * Quantity-based per-unit pricing tiers. When present on a bundle deal, the highest tier whose `quantity` is
+   * reached sets the per-unit price for every eligible unit in the basket. Absent on fixed-size bundles and packs.
+   */
+  tiers?: DealTier[];
   productUids: string[];
   /** ISO dates; null = open-ended. */
   validFrom: string | null;
@@ -155,6 +179,8 @@ export interface BrowseQuery {
   collection?: string;
   /** Search words, matched as whole words against name, brand and product type. */
   q?: string;
+  /** Other names a product is shown under (by product uid, e.g. a CMS title), matched by `q` as well as its own name. */
+  alsoNames?: Record<string, string>;
   size?: string[];
   colour?: string[];
   vendor?: string[];
@@ -214,16 +240,18 @@ export interface CartDiscount {
   amountMinor: number;
 }
 
-/** "Add 1 more to unlock Vests · 2 for LKR 2,290": a bundle deal with units left over. The site words and formats it. */
+/** "Add 1 more to unlock Vests · Buy 3, LKR 1,690 each": a bundle deal short of the next bundle or tier. */
 export interface DealNudge {
   dealId: string;
   /** The deal's title, e.g. "Vests". */
   title: string;
-  /** Units in one bundle. */
+  /** Units in one bundle (or target tier quantity). */
   quantity: number;
-  /** The bundle's price. */
+  /** The bundle's price (for tiered deals: quantity * unitPriceMinor). */
   priceMinor: number;
-  /** Units still needed for the next bundle. */
+  /** Per-unit deal price when this nudge targets a per-unit tier. */
+  unitPriceMinor?: number;
+  /** Units still needed for the next bundle or tier. */
   missing: number;
 }
 
@@ -283,7 +311,10 @@ export type Contact = z.infer<typeof contactSchema>;
 
 export interface QuoteLine {
   uid: string;
+  /** The name shoppers see (the shop's display name when there is one, with the chosen options). */
   title: string;
+  /** The product's display name from the shop (a CMS title), only when it differs from the ERP's: sent to the ERP. */
+  displayTitle?: string;
   qty: number;
   lineMinor: number;
 }
@@ -719,6 +750,14 @@ export interface Ports {
    * try right away; this is for the site's worker. Never throws for an ERP failure.
    */
   flushCustomerSync(opts?: { limit?: number }): Promise<CustomerSyncResult>;
+  /**
+   * The background order check, for the site's worker to call about every 30 seconds (ports runs no timer itself).
+   * Brings every unfinished order up to date as its order page would: awaiting_payment (paid, declined or expired),
+   * paid (placed in the ERP), and declined or expired orders under 48 hours old (a late payment goes to review).
+   * One order at a time, each under its order lock; a call while a run is going gets that run. Never throws for one
+   * order's failure. `checked`: how many orders it looked at.
+   */
+  settlePending(): Promise<{ checked: number }>;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,18 +1,21 @@
 ---
 interface Props {
   label?: string;
-  messages?: string[];
+  messages?: { text: string; href: string | null }[];
   devTag?: string;
 }
-const { label = 'Announcements', devTag } = Astro.props;
+const { label = 'Announcements', messages, devTag } = Astro.props;
 ---
-<div class="announce-wrap" role="region" aria-label={label} data-sc-id={devTag}>
-  <a class="announce" href="/collections/sale">
+{(messages === undefined || messages.length > 0) && <div class="announce-wrap" role="region" aria-label={label} data-sc-id={devTag}>
+  {messages ? messages.map(({ text, href }) => {
+    const Item = href ? 'a' : 'span';
+    return <Item class="announce" href={href ?? undefined}>{text}</Item>;
+  }) : <a class="announce" href="/collections/sale">
     <span>Launch sale · <b>Up to 15% off</b></span>
     <span class="hide-sm">·</span>
     <span class="hide-sm">Code <b>WELCOME10</b> for 10% off your first order</span>
-  </a>
-</div>
+  </a>}
+</div>}
 
 <style>
   .announce-wrap { background: var(--ink, #121014); width: 100%; }

@@ -1,17 +1,18 @@
-import type { CartDiscount, Deal, DealNudge } from '../contract.ts';
+import type { CartDiscount, Deal, DealNudge, DealTier } from '../contract.ts';
 import type { Sellable } from './backend.ts';
 
 /*
- * Multi-buy deal pricing ("any 2 vests for LKR 2,290"), the rule the approved design uses:
+ * Multi-buy deal pricing, supporting both fixed-size bundles ("any 2 for LKR X") and per-unit quantity tiers
+ * ("Buy 2 or more, LKR 1,999 each" or Vests 2/3/5 tiers):
  *   - Deals are taken in list order. A deal's units are the basket units whose product is in deal.productUids, whose
  *     variant holds a single item (packSize 1), and that no earlier deal has already grouped: a unit joins at most one
- *     deal, so overlapping deals never count it twice. (Which deal should win an overlap is a merchant decision still
- *     open; until then the list order decides.) Packs and Change Packs never join a bundle.
- *   - Quantities count as separate units (qty 2 of one vest is a pair).
- *   - Units are sorted by unit price, highest first, and taken in groups of `quantity`. Each full group costs
- *     `priceMinor`; leftover units pay full price.
- *   - Discount = full price of the grouped units - the bundle prices. No floor: the bundle price caps the group.
- * `pack` deals need nothing here: their saving is already in the pack price.
+ *     deal, so overlapping deals never count it twice. Packs and Refresh Packs never join a bundle.
+ *   - Quantities count as separate units (qty 2 of one vest is 2 units).
+ *   - When `deal.tiers` is present, the highest tier with `tier.quantity <= units.length` sets the per-unit deal
+ *     price for ALL eligible units, and if a higher tier exists a nudge is emitted toward the next tier.
+ *   - Otherwise (fixed-size bundle), units are sorted by unit price, highest first, and taken in groups of `quantity`.
+ *     Each full group costs `priceMinor`; leftover units pay full price and trigger a nudge.
+ *   - Discount = full price of the grouped units - the bundle prices. `pack` deals need nothing here.
  *
  * This runs on the server only. The site shows the result; the browser never works out a price.
  */
@@ -46,6 +47,66 @@ export function dealLines(lines: { uid: string; qty: number }[], byUid: Map<stri
   });
 }
 
+function applyTieredDeal(
+  deal: Deal,
+  units: { key: string; minor: number }[],
+  taken: Set<string>,
+  discounts: CartDiscount[],
+  nudges: DealNudge[],
+): void {
+  const tiers: DealTier[] = (deal.tiers ?? [])
+    .filter((t) => Number.isInteger(t.quantity) && t.quantity >= 2 && t.unitPriceMinor >= 0)
+    .slice()
+    .sort((a, b) => a.quantity - b.quantity);
+  if (!tiers.length) return;
+  let active: DealTier | undefined;
+  let next: DealTier | undefined;
+  for (const t of tiers) {
+    if (t.quantity <= units.length) active = t;
+    else {
+      next = t;
+      break;
+    }
+  }
+  if (active) {
+    for (const u of units) taken.add(u.key);
+    const fullMinor = units.reduce((n, u) => n + u.minor, 0);
+    const amountMinor = fullMinor - units.length * active.unitPriceMinor;
+    if (amountMinor > 0) {
+      discounts.push({ dealId: deal.id, title: `${deal.title} · ${active.headline ?? deal.headline}`, amountMinor });
+    }
+  }
+  if (next) {
+    nudges.push({
+      dealId: deal.id,
+      title: deal.title,
+      quantity: next.quantity,
+      priceMinor: next.quantity * next.unitPriceMinor,
+      unitPriceMinor: next.unitPriceMinor,
+      missing: next.quantity - units.length,
+    });
+  }
+}
+
+function applyFixedDeal(
+  deal: Deal,
+  units: { key: string; minor: number }[],
+  taken: Set<string>,
+  discounts: CartDiscount[],
+  nudges: DealNudge[],
+): void {
+  if (!deal.quantity || deal.quantity < 2 || deal.priceMinor === null || deal.priceMinor < 0) return;
+  const size = deal.quantity;
+  const groups = Math.floor(units.length / size);
+  const inGroups = units.slice(0, groups * size);
+  for (const u of inGroups) taken.add(u.key);
+  const grouped = inGroups.reduce((n, u) => n + u.minor, 0);
+  const amountMinor = grouped - groups * deal.priceMinor;
+  if (groups > 0 && amountMinor > 0) discounts.push({ dealId: deal.id, title: `${deal.title} · ${deal.headline}`, amountMinor });
+  const leftover = units.length % size;
+  if (leftover > 0) nudges.push({ dealId: deal.id, title: deal.title, quantity: size, priceMinor: deal.priceMinor, missing: size - leftover });
+}
+
 /** The discount lines, total discount and "add N more" nudges for a basket. Pure; money in whole minor units. */
 export function applyDeals(lines: DealLine[], deals: Deal[]): DealResult {
   const discounts: CartDiscount[] = [];
@@ -53,8 +114,7 @@ export function applyDeals(lines: DealLine[], deals: Deal[]): DealResult {
   /** Units already grouped by an earlier deal, as "<line uid>#<n>". */
   const taken = new Set<string>();
   for (const deal of deals) {
-    if (deal.kind !== 'bundle' || !deal.quantity || deal.quantity < 2 || deal.priceMinor === null || deal.priceMinor < 0) continue;
-    const size = deal.quantity;
+    if (deal.kind !== 'bundle') continue;
     const members = new Set(deal.productUids);
     const units: { key: string; minor: number }[] = [];
     for (const l of lines) {
@@ -63,14 +123,8 @@ export function applyDeals(lines: DealLine[], deals: Deal[]): DealResult {
     }
     if (!units.length) continue;
     units.sort((a, b) => b.minor - a.minor);
-    const groups = Math.floor(units.length / size);
-    const inGroups = units.slice(0, groups * size);
-    for (const u of inGroups) taken.add(u.key);
-    const grouped = inGroups.reduce((n, u) => n + u.minor, 0);
-    const amountMinor = grouped - groups * deal.priceMinor;
-    if (groups > 0 && amountMinor > 0) discounts.push({ dealId: deal.id, title: `${deal.title} · ${deal.headline}`, amountMinor });
-    const leftover = units.length % size;
-    if (leftover > 0) nudges.push({ dealId: deal.id, title: deal.title, quantity: size, priceMinor: deal.priceMinor, missing: size - leftover });
+    if (deal.tiers?.length) applyTieredDeal(deal, units, taken, discounts, nudges);
+    else applyFixedDeal(deal, units, taken, discounts, nudges);
   }
   return { discounts, discountMinor: discounts.reduce((n, d) => n + d.amountMinor, 0), nudges };
 }
