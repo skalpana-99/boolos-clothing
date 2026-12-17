@@ -23,6 +23,7 @@ test('add, update and remove lines; totals are minor units', async () => {
   cart = await ports.addToCart(ctx(), { handle: 'ceramic-mug', qty: 1 });
   assert.equal(cart.lines.length, 1);
   assert.equal(cart.lines[0].qty, 3);
+  assert.equal(cart.lines[0].compareAtMinor, 220000);
   assert.equal(cart.subtotalMinor, 540000);
   cart = await ports.updateCart(ctx(), { lineId: cart.lines[0].lineId, qty: 1 });
   assert.equal(cart.itemCount, 1);

@@ -20,7 +20,7 @@ export const verifyBack = (v: unknown): string => (VERIFY_BACK as readonly strin
 
 /**
  * Mock adapter only (no email leaves a demo shop): the newest confirmation link mailed to `email`, so a dev can open it.
- * Null for a real mailer or the connector adapter. The link is only shown to the signed-in owner of that email.
+ * Null for a real mailer or the storefront adapter. The link is only shown to the signed-in owner of that email.
  */
 export async function devVerifyLink(email: string): Promise<string | null> {
   const dev = shop().dev;

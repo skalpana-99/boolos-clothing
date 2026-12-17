@@ -10,8 +10,8 @@ const slug = z.string().regex(/^[a-z][a-z0-9-]{1,38}[a-z0-9]$/, 'lower-case lett
 const envVarName = z.string().regex(/^[A-Z][A-Z0-9_]*$/, 'an environment variable name, like ERP_API_KEY');
 
 export const ENVIRONMENTS = ['demo', 'staging', 'live'] as const;
-/** `storefront`: the ERP team's storefront_connector (3 Nov 2026). `connector`: our own surge_site_connector, until it is retired. */
-export const ADAPTERS = ['mock', 'connector', 'storefront'] as const;
+/** `storefront`: the ERP team's storefront_connector (3 Nov 2026). `mock`: in memory, for local work and demos. */
+export const ADAPTERS = ['mock', 'storefront'] as const;
 export const SERVICE_IDS = ['web', 'cms', 'db', 'worker', 'cache'] as const;
 
 const environment = z.strictObject({
@@ -83,6 +83,12 @@ export const siteConfigSchema = z
           })
           .prefault({}),
         /**
+         * The push queue intake: the sync worker also takes the ERP's changes from an AWS SQS FIFO queue as they
+         * happen (sealed and HMAC-signed batches; packages/ports README, "Push queue"). Off by default. The feed sync
+         * (the pull) keeps running as the fallback, so push needs `feedSync.enabled`. The queue and keys are env only.
+         */
+        push: z.strictObject({ enabled: z.boolean().default(false) }).prefault({}),
+        /**
          * Show the ERP's promotion names (Pricing Rules / Promotional Schemes, connector `deal_labels`) as badges on
          * product cards and pages, e.g. "2 FOR LKR 2,290". Off by default.
          */
@@ -100,7 +106,7 @@ export const siteConfigSchema = z
     }
     for (const [name, env] of Object.entries(cfg.environments)) {
       if (!env) continue;
-      if ((env.adapter === 'connector' || env.adapter === 'storefront') && !cfg.erp) {
+      if (env.adapter === 'storefront' && !cfg.erp) {
         ctx.addIssue({ code: 'custom', path: ['erp'], message: `environment "${name}" uses the ${env.adapter} adapter, so "erp" must be filled in` });
       }
       if (env.preset !== name) {

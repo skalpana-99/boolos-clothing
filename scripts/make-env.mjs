@@ -34,20 +34,13 @@ export function freshSecrets() {
 }
 
 /**
- * Secrets only the template's shared local services need (never a merchant site's): Umami analytics and the
- * local ERPNext for the connector (infra/erpnext).
+ * Secrets only the template's shared local services need (never a merchant site's): Umami analytics.
  */
 export function factorySecrets() {
   return {
     UMAMI_DB_PASSWORD: secret(24),
     UMAMI_APP_SECRET: secret(),
     UMAMI_ADMIN_PASSWORD: secret(18),
-    ERP_DB_ROOT_PASSWORD: secret(24),
-    ERP_ADMIN_PASSWORD: secret(18),
-    ERP_CACHE_PASSWORD: secret(24),
-    // The connector's API user on the local ERPNext (the setup sets these on the user; ERPNext stores the secret encrypted).
-    ERP_LOCAL_API_KEY: randomBytes(8).toString('hex'),
-    ERP_LOCAL_API_SECRET: randomBytes(16).toString('hex'),
   };
 }
 

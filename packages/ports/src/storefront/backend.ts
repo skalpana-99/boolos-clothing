@@ -33,8 +33,6 @@ export interface StorefrontOptions {
   apiSecret: string;
   /** JSON: {kid: {merchant, scope, privateJwk?, publicJwk}} - the platform-* private keys and the site's connector public key. */
   keys: string;
-  /** Origins the ERP may point the shopper's browser at (the payment SDK). */
-  allowedPaymentOrigins: string[];
   timeoutMs?: number;
   /** place_order's own limit (default 90 s): longer than the others, as it is safe to repeat but slow. */
   placeOrderTimeoutMs?: number;
@@ -66,6 +64,10 @@ const METHODS: Record<string, { scope: Scope; arg?: string }> = {
 };
 
 const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+
+/** The feed kinds a pushed change can apply on its own (opsFor, order_lifecycle); any other kind comes with a pull's sweeps. */
+const PUSH_KINDS = new Set(['listing', 'collection', 'delivery_settings', 'delivery_zone', 'pack', 'pickup_location', 'document', 'order']);
+const needsPull = (e: Record<string, unknown>) => e.content !== 'full' || !PUSH_KINDS.has(String(e.kind));
 
 type Wire = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -187,6 +189,8 @@ function frappeMessage(parsed: unknown): string {
 export type StorefrontBackend = ErpBackend & {
   /** One pull of the feed and the sweeps into the feed store (the feed sync job's work). */
   pull(signal?: AbortSignal): Promise<{ changes: number }>;
+  /** Apply verified pushed changes (push-queue.ts) under the caller's lock; see the function. */
+  applyPushed(events: Wire[], signal?: AbortSignal): Promise<{ applied: number; pulled: boolean }>;
   feedStore: FeedStore;
 };
 
@@ -194,10 +198,13 @@ export function createStorefrontBackend(o: StorefrontOptions): StorefrontBackend
   const base = new URL(o.baseUrl);
   if (base.protocol !== 'https:' && !LOCAL.test(base.origin)) throw new Error('ERP_BASE_URL must use https (only a local test address may use http)');
   const keys = storefrontKeyService(o.keys, o.merchant);
-  const allowed = new Set(o.allowedPaymentOrigins.map((x) => new URL(x).origin));
+  // The shopper is sent only to payments.lk's own https pages: a broken ERP answer can't redirect them elsewhere.
   const trusted = (url: string) => {
     try {
-      return allowed.has(new URL(url).origin);
+      const u = new URL(url);
+      // No other port and no user name or password in the address: only payments.lk's own pages, as served.
+      return u.protocol === 'https:' && !u.port && !u.username && !u.password
+        && (u.hostname === 'payments.lk' || u.hostname.endsWith('.payments.lk'));
     } catch {
       return false;
     }
@@ -320,6 +327,43 @@ export function createStorefrontBackend(o: StorefrontOptions): StorefrontBackend
   }
 
   /**
+   * Changes the ERP pushed through the queue (push-queue.ts), already verified, applied as the feed rows they are. The
+   * caller holds the store's lock. A seq at or below the cursor is a duplicate (nothing to do). A gap before the first
+   * new seq, or a change that cannot be applied on its own word (content not `full`, or a kind only the sweeps carry,
+   * such as prices), runs the normal pull first: the feed is the truth and fills it. Then the run from cursor+1 is
+   * applied, with its cursor, in one page. Anything past a gap the pull could not close waits for the next pull.
+   */
+  async function applyPushed(events: Wire[], signal?: AbortSignal): Promise<{ applied: number; pulled: boolean }> {
+    let cursor = await store.cursor();
+    const run = () => {
+      const fresh = [...new Map(events.filter((e) => e.seq > cursor).map((e) => [e.seq, e])).values()].sort((a, b) => a.seq - b.seq);
+      const out: Wire[] = [];
+      for (const e of fresh) if (e.seq === cursor + 1 + out.length) out.push(e); else break;
+      return { fresh, out };
+    };
+    let { fresh, out } = run();
+    if (!fresh.length) return { applied: 0, pulled: false };
+    let pulled = false;
+    if (fresh[0].seq > cursor + 1 || out.some(needsPull)) {
+      await pull(signal);
+      pulled = true;
+      cursor = await store.cursor();
+      ({ out } = run());
+    }
+    const stop = out.findIndex(needsPull);
+    const rows = (stop < 0 ? out : out.slice(0, stop)).map((e) => ({ seq: e.seq, kind: e.kind, storefront_uid: e.storefront_uid, ref_doctype: e.ref_doctype, ref_name: e.ref_name, payload: e.body ?? {} }));
+    if (!rows.length) return { applied: 0, pulled };
+    let progress: Op[] = [];
+    try {
+      progress = await lifecycleOps(rows, signal);
+    } catch (err) {
+      if (signal?.aborted) throw err;
+    }
+    await store.applyPage([...rows.flatMap((c) => opsFor(c, o.channel)), ...progress], rows[rows.length - 1].seq);
+    return { applied: rows.length, pulled };
+  }
+
+  /**
    * The ERP's progress for the orders behind a feed page's `document` and `order` markers (Sales Order, Delivery Note,
    * invoices, payments, the order ledger): order_lifecycle resolves each document to its order, at most 50 a call.
    */
@@ -370,8 +414,9 @@ export function createStorefrontBackend(o: StorefrontOptions): StorefrontBackend
   }
 
   return {
-    name: 'connector',
+    name: 'storefront',
     pull,
+    applyPushed,
     feedStore: store,
 
     async orderProgress(orderIds: string[]) {
@@ -512,13 +557,15 @@ export function createStorefrontBackend(o: StorefrontOptions): StorefrontBackend
     },
 
     async initiatePayment(req) {
+      // The ERP holds payments.lk's keys and makes the hosted checkout (connector payments_lk.py); we only send the shopper there.
       const p = await call('payment_initiate', {
         reference: req.reference, amount_minor: req.amountMinor, currency: req.currency,
         customer: { first_name: req.customer.firstName, last_name: req.customer.lastName, email: req.customer.email, mobile: req.customer.phone },
-        billing: req.billing, return_url: req.returnUrl, description: req.description,
+        billing: req.billing, return_url: req.returnUrl, description: req.description, ...(req.expiresAt ? { expires_at: req.expiresAt } : {}),
       });
-      if (!trusted(p.sdk_url)) throw new PortsError('erp_refused', 'The payment script address is not on the allowed list.', 502);
-      return { kind: 'sdk', sdkUrl: p.sdk_url, fn: 'payablePayment', payload: p.payload };
+      if (p.kind !== 'redirect' || typeof p.url !== 'string') throw new PortsError('erp_refused', 'The ERP did not answer a payments.lk payment page.', 502);
+      if (!trusted(p.url)) throw new PortsError('erp_refused', 'The payment page address is not payments.lk.', 502);
+      return { kind: 'redirect', url: p.url };
     },
 
     async paymentStatus(reference) {
@@ -543,7 +590,7 @@ export function createStorefrontBackend(o: StorefrontOptions): StorefrontBackend
           // Grouped into packs exactly as the quote was (same day), so the total matches the quote.
           cart: cartOf(req.cartId, req.lines, req.quote.currency, await fulfilmentOf({ id: req.fulfilment.optionId, kind: req.fulfilment.kind }, req.shipTo && wire(req.shipTo)), await packsFor(req.lines, req.today)),
           quote: { grand_total_minor: req.quote.totalMinor, currency: req.quote.currency },
-          payment: { amount_minor: req.payment.amountMinor, currency: req.quote.currency, gateway: 'payable', gateway_ref: req.payment.reference, transaction_id: req.payment.transactionId, paid_on: req.payment.paidOn },
+          payment: { amount_minor: req.payment.amountMinor, currency: req.quote.currency, gateway: 'payments_lk', gateway_ref: req.payment.reference, transaction_id: req.payment.transactionId, paid_on: req.payment.paidOn },
           shopper: { email: req.shopper.email, phone: req.shopper.phone, first_name: req.shopper.firstName, last_name: req.shopper.lastName },
           ...(req.note ? { order_note: req.note } : {}),
           // The billing address (connector billing.py, PR #135): top level, outside `cart`, so not in the order's digest.

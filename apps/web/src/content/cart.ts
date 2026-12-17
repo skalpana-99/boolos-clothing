@@ -28,7 +28,7 @@ export const lineMeta = (l: Pick<CartLine, 'vendor' | 'options'>) =>
 
 export const checkout = {
   title: 'Checkout',
-  paymentLogos: 'Ways to pay with Payable',
+  paymentLogos: 'Cards you can pay with',
   guestIntro: 'Checking out as a guest.',
   signInPrompt: { before: 'Have an account?', link: 'Sign in', after: 'to use saved addresses.' },
   signedIn: (name: string) => `Signed in as ${name}.`,
@@ -76,25 +76,22 @@ export const districts = [
 ];
 
 export interface PaymentMethodOption {
-  value: 'payable';
+  value: 'payments_lk';
   label: string;
   description: string;
   logo?: { src: string; width: number; height: number };
   logos?: readonly { name: string; src: string; width: number; height: number }[];
 }
 
-/** Card, Koko and Mintpay all go through the PAYable payment page. Card is chosen to start with. */
+/** One method: the card is paid on payments.lk's own page (decisions.md, 11 Dec). */
 export const paymentMethods: readonly PaymentMethodOption[] = [
-  // One method (DC, 5 Nov): Payable's payment page offers card, Koko and Mintpay, so the shopper picks there.
   {
-    value: 'payable', label: 'Payable', logo: { src: '/images/payments/payable-logo.svg', width: 125, height: 29 }, description: "Pay by card, or in instalments with Koko or Mintpay, on Payable's secure payment page.",
-    // Card images from payable.lk (they carry their own padding, hence the larger box); sizes are the shown size.
+    value: 'payments_lk', label: 'payments.lk', description: "Pay by card on payments.lk's secure payment page.",
+    // Card images carry their own padding, hence the larger box; sizes are the shown size.
     logos: [
       { name: 'Visa', src: '/images/payments/visa.webp', width: 50, height: 34 },
       { name: 'Mastercard', src: '/images/payments/master.webp', width: 50, height: 34 },
       { name: 'American Express', src: '/images/payments/amex.webp', width: 50, height: 34 },
-      { name: 'Koko', src: '/images/payments/koko.png', width: 66, height: 24 },
-      { name: 'Mintpay', src: '/images/payments/mintpay.webp', width: 90, height: 24 },
     ],
   },
 ];

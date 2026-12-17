@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PortsError } from '../src/index.ts';
-import { CONTACT, ctx, readyToPay, setup } from './helpers.ts';
+import { CONTACT, ctx, readyToPay, refOf, setup } from './helpers.ts';
 
 const reason = (r: string) => (err: unknown) => err instanceof PortsError && err.reason === r;
 const RETURN = 'http://127.0.0.1:4321/checkout/return';
@@ -37,14 +37,14 @@ test('full happy path: pay, confirm, place once, new basket', async () => {
   const started = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
   assert.equal(started.order.status, 'awaiting_payment');
   assert.match(started.order.number, /^TST-\d+$/);
-  assert.equal(started.payment.kind, 'sdk');
+  assert.equal(started.payment.kind, 'redirect');
   // The basket is locked while it is being paid for.
   await assert.rejects(ports.addToCart(ctx(), { handle: 'notebook', qty: 1 }), reason('cart_closed'));
 
   // Still waiting: no notice yet. The return page alone proves nothing.
   assert.equal((await ports.getOrderStatus(started.order.orderId, { accessToken: started.accessToken })).status, 'awaiting_payment');
 
-  const ref = (started.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(started.payment);
   assert.ok(mock.gateway.receive(mock.gateway.makeNotice(ref, 'paid')!));
   const order = await ports.getOrderStatus(started.order.orderId, { accessToken: started.accessToken });
   assert.equal(order.status, 'confirmed');
@@ -64,7 +64,7 @@ test('a forged or unsigned notice changes nothing', async () => {
   const { ports, mock } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (s.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(s.payment);
   const notice = mock.gateway.makeNotice(ref, 'paid')!;
   assert.equal(mock.gateway.receive({ ...notice, checkValue: 'F'.repeat(128) }), false);
   assert.equal(mock.gateway.receive({ ...notice, amount: '1.00' }), false);
@@ -75,7 +75,7 @@ test('a declined payment reopens the basket', async () => {
   const { ports, mock } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (s.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(s.payment);
   mock.gateway.receive(mock.gateway.makeNotice(ref, 'declined')!);
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'declined');
   const cart = await ports.getCart(ctx());
@@ -131,7 +131,7 @@ test('paid but ERP down: stays paid, placed on a later check', async () => {
   const { ports, mock } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (s.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(s.payment);
   mock.gateway.receive(mock.gateway.makeNotice(ref, 'paid')!);
   mock.faults.place = true;
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'paid');
@@ -177,7 +177,7 @@ test('a confirmed order emails the shopper once, with the secret order link', as
   const { ports, mock, outbox } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (s.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(s.payment);
   mock.gateway.receive(mock.gateway.makeNotice(ref, 'paid')!);
   await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken });
   await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken });
@@ -216,7 +216,7 @@ test('paid but permanently refused by the ERP: needs review, not stuck', async (
   const { ports, mock } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   mock.faults.refusePlace = true;
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'needs_review');
 });
@@ -227,7 +227,7 @@ test('a payment that lands after the order expired is caught for review', async 
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
   clock.advanceMinutes(25);
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'expired');
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'needs_review');
 });
 
@@ -235,7 +235,7 @@ test('a retry after a failed placement sends the same paid time', async () => {
   const { ports, mock } = setup();
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   const seen: string[] = [];
   const original = mock.backend.placeOrder;
   mock.backend.placeOrder = async (req) => {
@@ -254,7 +254,7 @@ test("the ERP gets the payment's day in the shop's calendar: paid at 01:00 in Co
   const { ports, mock } = setup({ start: new Date('2026-11-18T19:30:00Z') });
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   const seen: { paidOn: string; today?: string }[] = [];
   const original = mock.backend.placeOrder;
   mock.backend.placeOrder = async (req) => {
@@ -296,7 +296,7 @@ test('settlePending confirms a paid order and places it in the ERP with no page 
   const q = await readyToPay(ports);
   const s = await ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
   assert.deepEqual(await ports.settlePending(), { checked: 1 }); // nothing paid yet: still waiting
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   assert.deepEqual(await ports.settlePending(), { checked: 1 });
   assert.equal(mock.placed.size, 1);
   assert.deepEqual(await ports.settlePending(), { checked: 0 }, 'a confirmed order is not looked at again');
@@ -311,7 +311,7 @@ test('settlePending expires an abandoned payment, then watches it 48 hours for a
   clock.advanceMinutes(25);
   await ports.settlePending();
   assert.equal((await ports.getCart(ctx())).editable, true, 'the basket is open again without the shopper coming back');
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   assert.deepEqual(await ports.settlePending(), { checked: 1 });
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'needs_review');
 });
@@ -319,7 +319,7 @@ test('settlePending expires an abandoned payment, then watches it 48 hours for a
 test('settlePending leaves declined orders alone after 48 hours', async () => {
   const { ports, mock, clock } = setup();
   const s = await ports.startPayment(ctx(), { quoteId: (await readyToPay(ports)).quoteId, returnUrl: RETURN });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'declined')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'declined')!);
   await ports.settlePending();
   assert.deepEqual(await ports.settlePending(), { checked: 1 }, 'a declined order is still watched for a late payment');
   clock.advanceMinutes(49 * 60);

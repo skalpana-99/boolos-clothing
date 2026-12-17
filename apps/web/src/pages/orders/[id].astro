@@ -12,6 +12,7 @@ import { cms } from '../../lib/cms.ts';
 import { orderCopy } from '../../lib/order-copy.ts';
 import { devSetupLink } from '../../lib/account.ts';
 import Icon from '../../components/Icon.astro';
+import LinePrice from '../../components/LinePrice.astro';
 
 // An order page. Opens with the secret link (?t=...) from the order email, or from the same browser.
 let order = null;
@@ -128,7 +129,7 @@ const purchase = gaId() && order.status === 'confirmed' ? gaPurchase(order, gaLo
                 <span class="badge tabular" aria-label={`Quantity ${l.qty}`}>{l.qty}</span>
               </span>
               <span class="line-name">{l.title}</span>
-              <span class="line-price tabular">{money(l.lineMinor)}</span>
+              <LinePrice lineMinor={l.lineMinor} qty={l.qty} compareAtUnit={l.compareAtMinor} />
             </li>
           );
         })}

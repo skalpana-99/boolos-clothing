@@ -32,7 +32,7 @@ export const LIMITS = { name: 200, mobile: 20, email: 254, line1: 200, line2: 20
 
 export const blankValues = (): CheckoutValues => ({
   name: '', mobile: '', email: '', line1: '', line2: '', city: '', district: '',
-  billLine1: '', billLine2: '', billCity: '', billDistrict: '', sameAsBilling: true, payment: 'payable', notes: '',
+  billLine1: '', billLine2: '', billCity: '', billDistrict: '', sameAsBilling: true, payment: 'payments_lk', notes: '',
 });
 
 export function readForm(f: FormData): CheckoutValues {
@@ -133,7 +133,7 @@ export function fromContact(c: Contact): CheckoutValues {
     billDistrict: c.billingAddress && districts.includes(c.billingAddress.area) ? c.billingAddress.area : '',
     sameAsBilling: !c.billingAddress || (!!c.address && same(c.billingAddress.line1, ship.line1) && same(c.billingAddress.line2, ship.line2)
       && same(c.billingAddress.city, ship.city) && c.billingAddress.area === ship.area),
-    payment: 'payable',
+    payment: 'payments_lk',
     notes: c.note,
   };
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { LIMITS, MemoryStore, PortsError } from '../src/index.ts';
-import { CONTACT, ctx, readyToPay, setup, signUp, tokenOf, verifiedMember, signedUp } from './helpers.ts';
+import { CONTACT, ctx, readyToPay, refOf, setup, signUp, tokenOf, verifiedMember, signedUp } from './helpers.ts';
 
 /*
  * DN-16 (corrected): guest checkout is always on, and every guest order gets an account. When a guest order is
@@ -23,7 +23,7 @@ const shop = () => setup({ signIn: 'password' });
 async function guestOrder(env: Env, n: number, contact: Parameters<Env['ports']['setContact']>[1] = CONTACT) {
   const q = await readyToPay(env.ports, ctx(n), contact);
   const started = await env.ports.startPayment(ctx(n), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (started.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(started.payment);
   assert.ok(env.mock.gateway.receive(env.mock.gateway.makeNotice(ref, 'paid')!));
   const order = await env.ports.getOrderStatus(started.order.orderId, { accessToken: started.accessToken });
   assert.equal(order.status, 'confirmed');

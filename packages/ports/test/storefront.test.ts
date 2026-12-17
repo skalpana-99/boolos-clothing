@@ -101,6 +101,7 @@ test('an order is signed with the orders key and carries the uid, number, paymen
   assert.equal(sent.body.storefront_uid, '019a4d5e-0000-7000-8000-000000000001');
   assert.equal(sent.body.order_number, 'CO-10001');
   assert.equal(sent.body.cart.fulfilment.district, 'Gampaha');
+  assert.equal(sent.body.payment.gateway, 'payments_lk');
   assert.equal(sent.body.payment.gateway_ref, 'abcdef0123456789abcd');
   assert.equal(sent.body.order_note, 'Ring twice');
   // The shop's own name is not sent: the connector puts the ERP Web Listing's title on the line (web_title, PR #135).
@@ -305,4 +306,33 @@ test('without all_order (connector 0.3.0, or the record removed) the catalogue i
   ];
   const removed = await make(fakeConnector({ feed }).fetchFn).catalogue();
   assert.deepEqual(removed.collections.map((c) => c.handle), ['cans'], 'a removed order leaves no All collection behind');
+});
+
+test('a payment starts at the ERP, which answers payments.lk\'s page; the shopper is sent only to payments.lk', async () => {
+  const req = {
+    reference: 'abcdef0123456789abcd', amountMinor: 75000, currency: 'LKR', returnUrl: 'https://shop.example/checkout/return?order=1',
+    customer: { firstName: 'A', lastName: 'B', email: 'a@example.com', phone: '+94770000000' },
+    billing: { street: '1 Lane', city: 'Colombo', postcode: '', country: 'LKA' }, description: 'Order CO-1', expiresAt: '2026-11-03T10:24:00.000Z',
+  };
+  // payments.lk serves its pages on the bare host (sandbox test page, 16 Dec 2026).
+  const page = { ok: true, gateway: 'payments_lk', kind: 'redirect', url: 'https://payments.lk/l/abc123' };
+  const { calls, fetchFn } = fakeConnector({ answers: { payment_initiate: page } });
+  assert.deepEqual(await make(fetchFn).initiatePayment(req), { kind: 'redirect', url: page.url });
+  const sent = calls.find((c) => c.method === 'payment_initiate')!;
+  assert.equal(sent.scope, 'platform-quote');
+  assert.equal(sent.body.reference, 'abcdef0123456789abcd');
+  assert.equal(sent.body.expires_at, '2026-11-03T10:24:00.000Z');
+
+  const sub = fakeConnector({ answers: { payment_initiate: { ...page, url: 'https://checkout.payments.lk/c/chk_1' } } });
+  assert.equal(((await make(sub.fetchFn).initiatePayment(req)) as { url: string }).url, 'https://checkout.payments.lk/c/chk_1');
+  const elsewhere = fakeConnector({ answers: { payment_initiate: { ...page, url: 'https://payments.lk.evil.example/c/1' } } });
+  await assert.rejects(make(elsewhere.fetchFn).initiatePayment(req), (e: unknown) => e instanceof PortsError && e.reason === 'erp_refused');
+  const plain = fakeConnector({ answers: { payment_initiate: { ...page, url: 'http://payments.lk/l/abc123' } } });
+  await assert.rejects(make(plain.fetchFn).initiatePayment(req), (e: unknown) => e instanceof PortsError && e.reason === 'erp_refused');
+  for (const url of ['https://x@checkout.payments.lk/c/1', 'https://x:y@payments.lk/l/1', 'https://checkout.payments.lk:8443/c/1']) {
+    const odd = fakeConnector({ answers: { payment_initiate: { ...page, url } } });
+    await assert.rejects(make(odd.fetchFn).initiatePayment(req), (e: unknown) => e instanceof PortsError && e.reason === 'erp_refused', url);
+  }
+  const sdk = fakeConnector({ answers: { payment_initiate: { ok: true, gateway: 'payable', sdk_url: 'https://ipgsdk.payable.lk/x.js', payload: {} } } });
+  await assert.rejects(make(sdk.fetchFn).initiatePayment(req), (e: unknown) => e instanceof PortsError && e.reason === 'erp_refused');
 });

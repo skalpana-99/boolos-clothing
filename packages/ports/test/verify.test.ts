@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIMITS, PortsError } from '../src/index.ts';
-import { CONTACT, MEMBER_CONTACT, ctx, readyToPay, setup, signUp, tokenOf, signedUp } from './helpers.ts';
+import { CONTACT, MEMBER_CONTACT, ctx, readyToPay, refOf, setup, signUp, tokenOf, signedUp } from './helpers.ts';
 
 /*
  * DN-15: confirm the email by a link (single use, 24 hours, only an HMAC stored), a new email starts unconfirmed,
@@ -213,7 +213,7 @@ test('a signed-in order sends the billing address to the ERP', async () => {
   const bill = { ...MEMBER_CONTACT, billingAddress: { name: 'Asha Perera', line1: '9 Bill Street', city: 'Kandy', postcode: '20000' } };
   const q = await readyToPay(ports, ctx(1), bill);
   const s = await ports.startPayment(ctx(1), { quoteId: q.quoteId, returnUrl: 'http://127.0.0.1:4321/checkout/return' });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   assert.equal((await ports.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'confirmed');
   const placed = [...mock.placed.values()].at(-1)!;
   assert.equal(placed.billTo?.line1, '9 Bill Street');

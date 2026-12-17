@@ -1,0 +1,34 @@
+---
+/* A cart, checkout, or order line total with an optional struck-through compare-at total and % off badge. */
+import { money } from '../lib/site.ts';
+import { percentOff } from '../lib/listing.ts';
+
+interface Props {
+  lineMinor: number;
+  qty: number;
+  compareAtUnit?: number | null;
+}
+
+const { lineMinor, qty, compareAtUnit = null } = Astro.props;
+const compareAtLine = compareAtUnit && compareAtUnit > 0 ? compareAtUnit * qty : null;
+const reduced = !!compareAtLine && compareAtLine > lineMinor;
+const off = reduced ? percentOff(lineMinor, compareAtLine!) : 0;
+---
+<span class="line-price-wrap tabular">
+  <span class:list={['now', { reduced }]}>{money(lineMinor)}</span>
+  {reduced && (
+    <span class="was-row">
+      <s><span class="sr-only">Was </span>{money(compareAtLine!)}</s>
+      {off > 0 && <span class="off">-{off}%</span>}
+    </span>
+  )}
+</span>
+<style>
+  .line-price-wrap { display: inline-flex; flex: none; flex-direction: column; align-items: flex-end; gap: 0.125rem; text-align: right; font-size: var(--sc-font-size-sm); font-variant-numeric: tabular-nums; font-family: var(--f-body, sans-serif); }
+  .now { font-weight: 600; color: var(--ink, #121014); }
+  .now.reduced { color: var(--brand, #55066b); font-weight: 700; }
+  .was-row { display: inline-flex; align-items: baseline; gap: 0.375rem; font-size: 12px; }
+  s { color: var(--muted, #6e6873); text-decoration-thickness: 1px; }
+  .off { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--brand, #55066b); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

@@ -7,8 +7,8 @@
  *   node scripts/smoke-checkout.mjs                       # http://127.0.0.1:4321
  *   node scripts/smoke-checkout.mjs http://127.0.0.1:4400 # another address
  *
- * It works with the mock adapter (mock PAYable page), and with the connector adapter pointed at the local connector
- * harness (connector/harness) or the local test ERPNext (infra/erpnext, stand-in payment page). It refuses a live site and any real payment gateway. Exit code 0 = every step passed.
+ * It works with the mock adapter (its stand-in for payments.lk's page) and refuses a live site and any real payment
+ * gateway. Exit code 0 = every step passed.
  */
 const base = (process.argv[2] ?? process.env.SMOKE_URL ?? 'http://127.0.0.1:4321').replace(/\/+$/, '');
 const jar = new Map();
@@ -73,43 +73,22 @@ const handoff = await http('POST', '/checkout', {
   name: 'Asha Perera', mobile: '077 123 4567', email: 'asha@example.com',
   // Everyone gives a billing address (DC, 4 Nov); "same as billing" (ticked by default) uses it for delivery too.
   billLine1: '1 Galle Road', billLine2: '', billCity: 'Colombo', billDistrict: 'Colombo', sameAsBilling: '1',
-  line1: '1 Galle Road', line2: '', city: 'Colombo', district: 'Colombo', payment: 'payable', notes: '',
+  line1: '1 Galle Road', line2: '', city: 'Colombo', district: 'Colombo', payment: 'payments_lk', notes: '',
 });
 const quoteId = handoff.text.match(/name="quoteId" value="([^"]+)"/)?.[1];
 ok(handoff.status === 200 && !!quoteId, 'the one-step checkout is accepted and hands over to payment', String(handoff.status));
 if (ga) ok(handoff.text.includes('add_shipping_info') && handoff.text.includes('add_payment_info'), 'GA: hand-off sends the delivery and payment steps');
 
 const pay = await http('POST', '/checkout/pay', { quoteId });
-// The local test ERPNext's stand-in payment page (infra/erpnext): the site redirects the shopper there.
-const STANDIN = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/api\/method\/surge_site_connector\.standin\.pay\?ref=[0-9a-f]{20}$/;
-let paid;
-if (pay.status === 303 && pay.location && !pay.location.startsWith('/')) {
-  ok(STANDIN.test(pay.location), `payment uses the local ERP's stand-in (${pay.location})`, 'refusing: this looks like a real payment gateway');
-  const hosted = await http('GET', pay.location);
-  ok(hosted.status === 200 && hosted.text.includes('standin-pay'), 'the stand-in shows its pay page');
-  paid = await http('POST', pay.location.split('?')[0], { ref: new URL(pay.location).searchParams.get('ref'), outcome: 'paid' });
-} else {
-  const payload = pay.text.match(/data-payload="([^"]+)"/)?.[1]?.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-  ok(pay.status === 200 && !!payload, 'payment page carries the gateway payload', String(pay.status));
-  const p = JSON.parse(payload);
-
-  // The gateway's SDK script (other scripts, such as an analytics tag, are not the gateway).
-  const scripts = [...pay.text.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-  const sdk = scripts.find((s) => /sdk/i.test(s)) ?? scripts[0] ?? '';
-  const harness = sdk.endsWith('/_harness/sdk.js') ? new URL(sdk).origin : null;
-  ok(sdk === '/mock-gateway/sdk.js' || !!harness, `payment uses a test gateway (${sdk})`, 'refusing: this looks like a real payment gateway');
-  const hosted = harness
-    ? await http('GET', `${harness}/_harness/pay?ref=${p.invoiceId}`)
-    : await http('GET', `/mock-gateway/pay?ref=${p.invoiceId}&cv=${p.checkValue}`);
-  ok(hosted.status === 200 && /mock-pay|harness-pay/.test(hosted.text), 'the test gateway shows its pay page');
-
-  const before = await http('GET', p.returnUrl.replace(/^https?:\/\/[^/]+/, ''));
-  ok(before.text.includes('data-status="awaiting_payment"'), 'before paying, the order is only awaiting payment');
-
-  paid = harness
-    ? await http('POST', `${harness}/_harness/pay`, { ref: p.invoiceId, outcome: 'paid' })
-    : await http('POST', '/mock-gateway/pay', { ref: p.invoiceId, cv: p.checkValue, outcome: 'paid' });
-}
+// Only the mock adapter's stand-in for payments.lk's hosted page: anything else is a real gateway, and refused.
+ok(pay.status === 303 && !!pay.location?.startsWith('/mock-gateway/pay?'), `payment uses the mock payments.lk page (${pay.location ?? pay.status})`, 'refusing: this looks like a real payment gateway');
+const q = new URL(pay.location, 'http://shop.test').searchParams;
+const hosted = await http('GET', pay.location);
+ok(hosted.status === 200 && hosted.text.includes('mock-pay'), 'the mock payments.lk page shows its pay button');
+const returnTo = hosted.text.match(/data-return="([^"]+)"/)?.[1]?.replace(/&amp;/g, '&') ?? '';
+const before = await http('GET', returnTo.replace(/^https?:\/\/[^/]+/, ''));
+ok(before.text.includes('data-status="awaiting_payment"'), 'before paying, the order is only awaiting payment');
+const paid = await http('POST', '/mock-gateway/pay', { ref: q.get('ref'), cv: q.get('cv'), outcome: 'paid' });
 ok(paid.status === 303 && !!paid.location, 'paying sends the shopper back to the shop');
 
 let result = await http('GET', paid.location.replace(/^https?:\/\/[^/]+/, ''));

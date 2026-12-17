@@ -1,6 +1,6 @@
 // Server side of add-to-cart: the site's same-origin route calls this with its ports and the shopper's session.
 // Replaces the original add-to-cart.server.api.ts, which forwarded to Dose's commerce API with the cart credential: here
-// the ports layer (mock or connector adapter) does the work, and no credential or token ever reaches the browser.
+// the ports layer (mock or storefront adapter) does the work, and no credential or token ever reaches the browser.
 import { isRecord } from './add-to-cart.api.ts';
 import { validateCartLine } from './add-to-cart.service.ts';
 import type { AddToCartPorts, CartRouteResult } from './add-to-cart.types.ts';

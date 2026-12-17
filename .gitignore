@@ -43,9 +43,6 @@ tools/video/**/.hyperframes/
 __pycache__/
 *.pyc
 
-# Local connector harness keys (public halves; private halves are in .env)
-.connector-harness/
-
 # QA reports (made by scripts/qa.mjs)
 qa-reports/
 

@@ -20,13 +20,12 @@ Commands (run in this folder): `pnpm dev`, `pnpm build`, `pnpm start` (runs `dis
 | `/cart` | The basket. Change quantity or remove lines. |
 | `/checkout` | Step 1. Contact details and a delivery or pickup choice. |
 | `/checkout/review` | Step 2. Holds the stock, prices the order, shows the Pay button. |
-| `/checkout/pay` | Starts the payment (POST only). Loads the gateway script, or redirects. |
+| `/checkout/pay` | Starts the payment (POST only) and redirects to the payments.lk payment page. |
 | `/checkout/return` | Where the shopper lands after paying. Asks the ports for the real order state and refreshes every 2 seconds, up to 30 times. |
 | `/orders/[id]` | An order page. Opens with the secret link (`?t=...`) or from the same browser session. |
 | `/account` | Sign in with a 6-digit emailed code. Hidden (404) when `commerce.signIn` is `none`. |
 | `/policies/[slug]` | Delivery, returns, privacy and similar pages, from the CMS. |
-| `/mock-gateway/sdk.js` | The fake payment script. Only exists in mock mode. |
-| `/mock-gateway/pay` | The fake hosted pay page with Pay and Decline buttons. Only in mock mode. |
+| `/mock-gateway/pay` | The fake payments.lk pay page with Pay and Decline buttons. Only in mock mode. |
 | `/api/cart` | POST only. Basket changes from plain HTML forms (add, update, remove). |
 | `/api/cms/refresh` | POST only. The CMS calls it after a publish to clear the content cache. Needs the shared secret. |
 | `/livez` | "Is the process up?" Answers `ok`. Docker uses it as a health check. |
@@ -44,7 +43,7 @@ All are read in `src/lib/env.ts`. A missing required one stops the site with a c
 | Variable | Needed? | What it is |
 |---|---|---|
 | `APP_ENV` | default `local` | `local`, `demo`, `staging` or `live`. The mock adapter refuses `live`. |
-| `PORTS_ADAPTER` | default `mock` | `mock` or `connector`. |
+| `PORTS_ADAPTER` | default `mock` | `mock` or `storefront`. Any other value is refused when the ports start (`createPorts`). |
 | `SESSION_SECRET` | yes | Secret that signs the shopper's session cookie. |
 | `PORTS_SECRET` | yes | Secret for order links and sign-in codes. At least 32 characters. |
 | `CMS_URL` | default `http://127.0.0.1:4337` | Where the server reads Strapi. In Docker: `http://cms:1337`. |

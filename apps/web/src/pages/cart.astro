@@ -9,11 +9,13 @@
  * - Empty state with "Shop" button
  */
 import Shop from '../layouts/Shop.astro';
+import Icon from '../components/Icon.astro';
 import CartLineItem from '../components/cart/CartLineItem.astro';
 import Notice from '../components/Notice.astro';
 import { shop } from '../lib/shop.ts';
 import { shopper } from '../lib/session.ts';
 import { money } from '../lib/site.ts';
+import { nudgeHref, nudgeText } from '../content/cart.ts';
 import { messageFor } from '../lib/messages.ts';
 import { tagger } from '../lib/dev-tags.ts';
 import GaEvent from '../components/GaEvent.astro';
@@ -29,6 +31,7 @@ const continueHref = shopHref(w.continueHref, null);
 const error = messageFor(Astro.url.searchParams.get('error'));
 const tag = tagger(Astro.cookies, Astro.url.pathname) ?? (() => undefined);
 const discounts = cart.discounts ?? [];
+const nudges = cart.nudges ?? [];
 const total = cart.totalMinor ?? cart.subtotalMinor;
 
 const FREE_SHIPPING_THRESHOLD = 1_000_000; // Rs 10,000 in minor units
@@ -73,6 +76,22 @@ Astro.response.headers.set('Cache-Control', 'no-store');
               <span style={`width: ${freeShipPct}%;`} />
             </div>
           </div>
+
+          {nudges.length > 0 && (
+            <ul class="nudges" aria-live="polite">
+              {nudges.map((n, i) => {
+                const t = nudgeText(n, money);
+                return (
+                  <li>
+                    <a class="nudge" href={nudgeHref(n)} data-sc-id={tag(`deal-nudge-${i + 1}`)}>
+                      <span><span class="nudge-lead">{t.lead}</span> <span class="nudge-deal">{t.deal}</span></span>
+                      <Icon name="arrow-right" size={14} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
           <ul class="lines" data-testid="cart-table">
             {cart.lines.map((l, i) => (
@@ -144,6 +163,11 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 
   /* Summary */
   .co-summary { background: var(--alt, #f5f3f6); padding: 24px; border-radius: 8px; position: sticky; top: calc(var(--top, 60px) + 20px); display: grid; gap: 20px; }
+  .nudges { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .nudge { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--line, #e7e2ea); border-radius: 8px; background: var(--alt, #f5f3f6); font-size: 13px; color: var(--ink, #121014); text-decoration: none; font-family: var(--f-body, sans-serif); transition: border-color .15s; }
+  .nudge:hover { border-color: var(--brand, #55066b); }
+  .nudge-lead { color: var(--muted, #6e6873); }
+  .nudge-deal { font-weight: 600; color: var(--brand, #55066b); }
   .summary-title { font: 600 20px/1 var(--f-display, Oswald, sans-serif); text-transform: uppercase; margin: 0; color: var(--ink, #121014); letter-spacing: .02em; }
   
   .totals { display: grid; gap: 10px; font-size: 14px; font-family: var(--f-body, sans-serif); }

@@ -2,14 +2,12 @@
 
 "Ports" is the one place in the repo that knows about the ERP (the system that holds products, stock and orders). The website calls ports functions. It never talks to the ERP any other way.
 
-There is one **contract** (a fixed list of functions) and three **adapters** (ways to fill it):
+There is one **contract** (a fixed list of functions) and two **adapters** (ways to fill it):
 
-- **mock**: everything in memory, plus a fake PAYable payment gateway. For local work, demos and QA. Built and working.
-- **connector**: the site's commerce core plus signed server-to-server calls to a new, minimal Surge Cloud ERP connector (see `connector/README.md`). Built in `src/connector`: `envelope.ts` signs requests and can generate a key set, and `backend.ts` calls the connector. It is set up with `ERP_BASE_URL`, `ERP_SITE`, `ERP_API_KEY`, `ERP_API_SECRET` and `ERP_SIGNING_KEYS` (the private keys, as JSON or base64 JSON). `createPorts` throws if these are missing. It runs today against the local harness; the real ERPNext side is not finished yet.
+- **mock**: everything in memory, plus a fake payments.lk payment page. For local work, demos and QA. Built and working.
+- **storefront**: the commerce core plus the ERP team's `storefront_connector` (connector-repo), chosen on 3 Nov 2026 (decisions.md). Built in `src/storefront`: `envelope.ts` and `packing.ts` are Dose's envelope package (requests AND replies are signed, ES256), and `backend.ts` is the adapter. Set `PORTS_ADAPTER=storefront` with `ERP_BASE_URL`, `ERP_SITE`, `ERP_API_KEY`, `ERP_API_SECRET` and `ERP_STOREFRONT_KEYS`; the merchant and channel come from `site.config.json` `erp`. See "The storefront adapter" below.
 
-- **storefront**: the commerce core plus the ERP team's `storefront_connector` (connector-repo), chosen on 3 Nov 2026 in place of our own connector (decisions.md). Built in `src/storefront`: `envelope.ts` and `packing.ts` are Dose's envelope package (requests AND replies are signed, ES256), and `backend.ts` is the adapter. Set `PORTS_ADAPTER=storefront` with `ERP_BASE_URL`, `ERP_SITE`, `ERP_API_KEY`, `ERP_API_SECRET` and `ERP_STOREFRONT_KEYS`; the merchant and channel come from `site.config.json` `erp`. See "The storefront adapter" below.
-
-For the connector, shopper state (baskets, orders, sign-in codes) still lives in memory (`MemoryStore`) until a Postgres store is added. Emails are only logged, because no email library is approved yet.
+Our own first ERP connector (the `connector` adapter, its harness and its local test ERPNext) was removed on 14 Dec 2026: nothing deployed used it since the storefront adapter (3 Nov).
 
 Test it: `pnpm test` in this folder (Node's built-in test runner).
 
@@ -203,7 +201,6 @@ contract.ts            the functions and rules above
   -> src/core/commerce.ts   the commerce core: baskets, holds, quotes, orders, sign-in. Shared by both adapters.
        -> src/core/backend.ts   ErpBackend: the short list the core needs from "the ERP side"
             -> src/mock/backend.ts   the mock implementation (catalogue in mock/catalog.ts)
-            -> src/connector/backend.ts   the connector implementation (signing in connector/envelope.ts)
             -> src/storefront/backend.ts  the ERP team's storefront_connector (signing in storefront/envelope.ts)
 ```
 
@@ -215,10 +212,10 @@ The core keeps the catalogue for 30 seconds, and keeps serving the last good cop
 
 ## The mock gateway flow
 
-The mock acts like PAYable (the payment gateway used in Sri Lanka):
+The mock acts like payments.lk (the shop's payment gateway):
 
-1. `startPayment` makes a payment reference and a signed payload. The checkout page loads `/mock-gateway/sdk.js` and calls `window.payablePayment(payload)`.
-2. That sends the browser to the hosted pay page `/mock-gateway/pay`. A tester clicks Pay or Decline. No card is asked for.
+1. `startPayment` makes a payment reference and answers a hosted page address, as payments.lk's checkout does.
+2. The browser goes to that page, `/mock-gateway/pay` (with a signed check value). A tester clicks Pay or Decline. No card is asked for.
 3. The page makes a signed **notice** (a message saying "paid" or "declined") and hands it to the gateway. Signatures use SHA-512 with a local secret. A notice with a bad signature, or the wrong amount or currency, is ignored. "Paid" is final.
 4. The shopper goes back to `/checkout/return`. That page asks `getOrderStatus` for the truth and refreshes until the order is confirmed.
 5. When a verified paid notice matches the order total, the order becomes `paid`, then is placed in the mock ERP and becomes `confirmed`. A paid notice for the wrong amount makes the order `needs_review`.
@@ -226,6 +223,14 @@ The mock acts like PAYable (the payment gateway used in Sri Lanka):
 If the ERP is down at that moment, the order stays `paid` and is placed on a later status check.
 
 Order states: `awaiting_payment`, `paid`, `confirmed`, `declined`, `expired`, `needs_review`.
+
+## payments.lk
+
+With a real ERP the shop pays through payments.lk, run by the ERP like PAYable was: the connector holds payments.lk's
+keys, makes the hosted checkout (`payment_initiate` answers `{kind: 'redirect', url}`), receives payments.lk's webhook,
+answers `payment_status` by asking payments.lk itself, and refuses `place_order` for a payment payments.lk has not
+confirmed. The storefront adapter only sends the shopper to the page, and only to a payments.lk https address. See
+`docs/payments-lk.md`.
 
 ## The mock cannot run in live
 
@@ -283,8 +288,75 @@ What it calls on the connector, and with which key (each request is signed with 
 - **Order ids** are UUIDv7 (`core/uuid7.ts`), because the connector's order ledger refuses any other kind.
 - **Customer sync** sends the customer as an account (name, email, mobile). The connector keeps no address book;
   each order carries its own delivery address.
-- **Payments** need the merchant's PAYable set up in the ERP (`os_ipg`); there is no stand-in payment on this path.
+- **Payments** go through payments.lk, run by the ERP's connector (see "payments.lk" above). There is no stand-in payment on this path.
 
 Tests: `test/storefront.test.ts` (a fake connector that checks our envelopes and signs its replies) and
 `test/storefront-live.test.ts` (a real local ERPNext; skipped unless `STOREFRONT_LIVE_KEYS` and `STOREFRONT_LIVE_API`
 name the local key and credential files).
+
+## Push queue (off by default)
+
+The pull above is the default and stays the fallback. The push queue is an extra: the sync worker
+(`COMMERCE_ROLE=sync`) also takes the ERP's changes from an AWS SQS FIFO queue (one queue per shop, kept in order) as
+they happen, so a change reaches the shop in seconds rather than at the next pull. It works as Dose's does
+(`storefront/push-queue.ts`, `seal.ts`, `push-hmac.ts`, `sqs.ts`).
+
+**Switch.** `erp.push.enabled` in `site.config.json` (default `false`). Off: the worker makes no queue call at all.
+On: it needs `erp.feedSync.enabled` too, and the pull timer keeps running beside it. The keys are read in the sync
+worker only, never in the web app.
+
+**What a message is.** The connector packs its signed events (ES256 JWS, `typ: surge/event`) into one batch,
+`{"batch_id", "events": [...]}`, SEALS the batch, then signs the sealed text with the push key:
+
+- **Sealing** (JWE: ECDH-ES key agreement + AES-256-GCM) means only the holder of the seal key's private half can read
+  the batch. The ERP site holds only the public half (scope `platform-seal`), so it can seal and never open. A queue
+  keeps messages at rest, readable by anything with queue access; the batch carries prices, item codes and stock.
+- **The push HMAC** (a keyed SHA-256 checksum with a secret both sides hold) is over
+  `v1 \n <timestamp> \n <merchant> \n QUEUE \n /queue/v1/<merchant>/<schema> \n <sha256 of the sealed body>`, sent in
+  the message attributes `schema`, `X-Surge-Merchant`, `X-Surge-Key-Id`, `X-Surge-Timestamp`, `X-Surge-Signature`.
+
+**What the worker checks, in order.** Schema and merchant, then the HMAC (before anything is opened; the timestamp may
+be up to 15 days old, as a queue keeps messages 14 days, and never in the future). Then the seal: an unsealed body is
+refused while `PUSH_QUEUE_REQUIRE_SEALED` is on (the default); a sealed one opens with the key its own `kid` names.
+Then every event's signature, with the site's connector public key from `ERP_STOREFRONT_KEYS`, and its merchant and
+site. Any failure refuses the whole message: it is left on the queue (SQS moves it to the dead-letter queue after the
+queue's receive limit) and logged by message id and reason only.
+
+**How it is applied.** Under the feed store's lock, so the push and the pull never run together. Events are the feed's
+own rows, so they go through the same `opsFor` and `applyPage` as a pull. A seq at or below the cursor is a duplicate
+and changes nothing. A gap (the first new seq is past cursor + 1) runs the normal pull first, which fills it from
+`feed_changes`; then the run from cursor + 1 is applied. A change the push cannot apply on its own (content not
+`full`, or a kind only the sweeps carry, such as a price) also runs the pull. The SQS message is deleted only after the
+store has committed. A message the worker could not get the lock for within 10 seconds is left for the queue to offer
+again.
+
+**SQS without an AWS package.** `sqs.ts` calls `ReceiveMessage` and `DeleteMessage` in SQS's JSON protocol over
+`fetch`, signed with AWS Signature Version 4, from an access key pair. No role assumption (STS): give the worker an
+IAM user that can only receive from and delete on this shop's queue.
+
+**Environment (sync service only; see `.env.example`).**
+
+| Variable | |
+|---|---|
+| `PUSH_QUEUE_URL` | the shop's FIFO queue URL |
+| `PUSH_QUEUE_REGION` | its AWS region, e.g. `ap-southeast-1` |
+| `PUSH_QUEUE_ACCESS_KEY_ID`, `PUSH_QUEUE_SECRET_ACCESS_KEY` | secret: the IAM user's key pair. `PUSH_QUEUE_SESSION_TOKEN` optional |
+| `PUSH_QUEUE_REQUIRE_SEALED` | `1` (default): refuse an unsealed body. `0` only while a sender cannot seal yet |
+| `PUSH_HMAC_KEYS` | secret: `{"merchant", "keys": [{"id", "secret_b64u", "created_at", "retired_at"}]}` |
+| `ERP_SEAL_KEYS` | secret: `{kid: {merchant, scope: "platform-seal", alg: "ECDH-ES", publicJwk, privateJwk}}` |
+| `PUSH_HMAC_KEYS_G<n>`, `ERP_SEAL_KEYS_G<n>` | rotation slots, same shape: the old key stays in a slot while messages made with it may still be queued |
+
+**The key tool.** `node scripts/queue-keys.mjs --merchant <id> --out <folder outside the repo> [--handover <file>]`
+makes both keys into files (mode 0600 where the OS allows) and refuses a folder inside the repo. It prints only the
+seal key's PUBLIC half and the ERP team's install step. The push key is a shared secret and is never printed: with
+`--handover <Surge's handover public JWK>` it is sealed to that key (`push-key.sealed.txt`, the same format Dose's
+`handover-key.mjs open` reads); without, the tool names the file that must go to the ERP team by a secure channel.
+
+**What the ERP side does.** Install the seal public key (`bench --site <site> execute
+storefront_connector.keys.install --kwargs '{"blob": {"<kid>": {"merchant", "scope": "platform-seal", "publicJwk"}}}'`),
+set the push key entry as site config `storefront_push_hmac_key`, and turn the connector's queue sending on
+(`storefront_push_enabled`, `storefront_outbox_backend: sqs`, `storefront_sqs_queue_url`, `storefront_sqs_region`,
+and its own sender role). Surge makes the queue and its dead-letter queue.
+
+Tests: `test/storefront-push.test.ts` (generated keys, a fake SQS behind `fetch`, Dose's sealed vectors from the
+connector, AWS's published SigV4 example) and `test/queue-keys.test.ts`.

@@ -52,7 +52,7 @@ Open http://127.0.0.1:4351. Payments use the mock gateway (no real money).
 
 | Command | What it checks |
 |---|---|
-| `cd packages/ports && node --test test/*.test.ts` | Commerce rules: variants, filters, deals (the design's test carts), checkout, sign-in. `connector.test.ts` needs the connector harness running. |
+| `cd packages/ports && node --test test/*.test.ts` | Commerce rules: variants, filters, deals (the design's test carts), checkout, sign-in. |
 | `cd apps/web && node --env-file=../../.env ../../node_modules/astro/bin/astro.mjs check` | Types in the website. |
 | `node --env-file=.env scripts/qa-dev-tags.mjs http://127.0.0.1:4351 [--write]` | Dev tags (debug attributes) on every page, on and off; `--write` updates `docs/dev-tags.md`. |
 | `node scripts/smoke-checkout.mjs http://127.0.0.1:4351` | A full mock checkout over HTTP. |

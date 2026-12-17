@@ -3,7 +3,7 @@ import type { Address, Collection, Deal, DeliveryOption, OrderProgress, PaymentS
 /*
  * What the commerce core needs from "the ERP side". Two implementations:
  *   - mock/backend.ts      in memory, for local work, demos and QA
- *   - connector/backend.ts signed calls to the Surge Cloud ERP connector (built after the mock)
+ *   - storefront/backend.ts signed calls to the ERP team's storefront_connector
  * Keep this list short: every function here is one the ERP connector must offer.
  */
 
@@ -24,6 +24,7 @@ export interface Sellable {
   product: CatalogueItem;
   variant: CatalogueVariant | null;
   priceMinor: number;
+  compareAtMinor: number | null;
   purchasable: boolean;
   availability: Product['availability'];
   sellableQty: number;
@@ -36,14 +37,14 @@ export function sellables(products: CatalogueItem[]): Map<string, Sellable> {
   const out = new Map<string, Sellable>();
   for (const p of products) {
     if (!p.variants?.length) {
-      out.set(p.uid, { uid: p.uid, product: p, variant: null, priceMinor: p.priceMinor, purchasable: p.purchasable, availability: p.availability, sellableQty: p.sellableQty, options: [] });
+      out.set(p.uid, { uid: p.uid, product: p, variant: null, priceMinor: p.priceMinor, compareAtMinor: p.compareAtMinor ?? null, purchasable: p.purchasable, availability: p.availability, sellableQty: p.sellableQty, options: [] });
       continue;
     }
     const order = (p.options ?? []).map((o) => o.name);
     for (const v of p.variants) {
       const names = [...order, ...Object.keys(v.options).filter((n) => !order.includes(n))];
       const options = names.filter((n) => v.options[n] !== undefined).map((name) => ({ name, value: v.options[name] }));
-      out.set(v.uid, { uid: v.uid, product: p, variant: v, priceMinor: v.priceMinor, purchasable: v.purchasable, availability: v.availability, sellableQty: v.sellableQty, options });
+      out.set(v.uid, { uid: v.uid, product: p, variant: v, priceMinor: v.priceMinor, compareAtMinor: v.compareAtMinor ?? null, purchasable: v.purchasable, availability: v.availability, sellableQty: v.sellableQty, options });
     }
   }
   return out;
@@ -87,6 +88,8 @@ export interface PaymentRequest {
   billing: { street: string; city: string; postcode: string; country: string };
   returnUrl: string;
   description: string;
+  /** When the order gives its basket back (ISO): the gateway's checkout should end by then. */
+  expiresAt?: string;
 }
 
 export interface PaymentState {
@@ -143,7 +146,7 @@ export interface CustomerUpsert {
 }
 
 export interface ErpBackend {
-  readonly name: 'mock' | 'connector';
+  readonly name: 'mock' | 'storefront';
   catalogue(): Promise<Catalogue>;
   deliveryOptions(): Promise<DeliveryOption[]>;
   quoteCart(req: QuoteRequest): Promise<PricedCart>;

@@ -20,8 +20,8 @@ export const env = {
   commerceSecret: commerceUrl || commerceRole === 'api' ? read('COMMERCE_SECRET') : '',
   /** demo | staging | live | local | test */
   appEnv: read('APP_ENV', 'local') as 'demo' | 'staging' | 'live' | 'local' | 'test',
-  /** mock | storefront (the ERP team's storefront_connector) | connector (our own, until it is retired) */
-  portsAdapter: read('PORTS_ADAPTER', 'mock') as 'mock' | 'connector' | 'storefront',
+  /** mock | storefront (the ERP team's storefront_connector) */
+  portsAdapter: read('PORTS_ADAPTER', 'mock') as 'mock' | 'storefront',
   /** Signs the shopper's session cookie. 32+ characters. */
   sessionSecret: commerceRole ? '' : read('SESSION_SECRET'),
   /** Signs order links and sign-in codes inside the ports. 32+ characters. */
@@ -42,14 +42,6 @@ export const env = {
    */
   trustedProxyHops: Math.max(0, Math.min(5, Number(process.env.TRUSTED_PROXY_HOPS ?? 0) || 0)),
   siteOrigin: read('SITE_ORIGIN', 'http://127.0.0.1:4321').replace(/\/+$/, ''),
-  /** Connector adapter only: the ERP and this site's signing keys (secrets). */
-  erp: () => ({
-    baseUrl: read('ERP_BASE_URL'),
-    site: read('ERP_SITE'),
-    apiKey: read('ERP_API_KEY'),
-    apiSecret: read('ERP_API_SECRET'),
-    signingKeys: read('ERP_SIGNING_KEYS'),
-  }),
   /** Storefront adapter only: the ERP and this site's key blob (platform private keys + the connector's public key). */
   storefront: () => ({
     baseUrl: read('ERP_BASE_URL'),
@@ -59,10 +51,10 @@ export const env = {
     keys: read('ERP_STOREFRONT_KEYS'),
   }),
   /**
-   * Where the ERP may send the shopper's browser for payment (PAYable's SDK hosts). Comma separated.
-   * Outside live, a local test ERP (the connector harness) is allowed too.
+   * Sync worker only (COMMERCE_ROLE=sync, site.config.json erp.push.enabled): the push queue's settings and keys,
+   * PUSH_QUEUE_*, PUSH_HMAC_KEYS(_G<n>) and ERP_SEAL_KEYS(_G<n>). Parsed and checked in packages/ports (push-queue.ts).
    */
-  paymentOrigins: (process.env.PAYMENT_ORIGINS ?? 'https://ipgsdk.payable.lk,https://sandboxipgsdk.payable.lk').split(',').map((s) => s.trim()).filter(Boolean),
+  pushQueueEnv: () => Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(PUSH_QUEUE_|PUSH_HMAC_KEYS|ERP_SEAL_KEYS)/.test(k))),
   /** Postgres for shopper state (schema "shop"). Empty = in memory (fine for the mock, lost on restart). */
   shopDatabaseUrl: process.env.SHOP_DATABASE_URL ?? '',
   shopDatabaseSsl: process.env.SHOP_DATABASE_SSL === 'true',

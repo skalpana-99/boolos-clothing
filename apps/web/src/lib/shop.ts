@@ -14,7 +14,7 @@ let instance: BuiltPorts | null = null;
 export function shop(): BuiltPorts {
   if (instance) return instance;
   const ports = env.commerceUrl
-    ? remotePorts(env.commerceUrl, env.commerceSecret, env.portsAdapter === 'mock' ? 'mock' : 'connector')
+    ? remotePorts(env.commerceUrl, env.commerceSecret, env.portsAdapter === 'mock' ? 'mock' : 'storefront')
     : buildPorts();
   instance = withContentImages(ports);
   return instance;

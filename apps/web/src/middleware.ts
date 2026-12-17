@@ -43,6 +43,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   if (ctx.url.pathname !== '/healthz/stats' && ctx.url.pathname !== '/livez') count(res.status);
   const h = res.headers;
   if (PRIVATE.test(ctx.url.pathname) || ctx.cookies.has('sc_dev')) h.set('cache-control', 'no-store'); // tagged pages never reach a cache
+  else if (!h.has('cache-control') && (h.get('content-type') ?? '').startsWith('text/html')) {
+    // Public storefront pages reflect live ERP prices and stock; stop browsers and proxies serving stale HTML.
+    h.set('cache-control', 'no-store');
+  }
   h.append('vary', 'Cookie');
   h.set('x-content-type-options', 'nosniff');
   // Order pages carry a secret link: never pass it on to other sites.

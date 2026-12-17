@@ -7,8 +7,8 @@ It holds data files only. There is no code here.
 
 - **Environment**: one running copy of a shop. There are three kinds: `demo`, `staging` and `live`.
 - **Service**: one running part of a shop, like the website or the database.
-- **Adapter**: how the shop talks to its ERP (the business system with products and orders). `mock` is fake data. `connector` is the real ERP.
-- **Gateway**: the payment provider. `mock` is fake. `payable-sandbox` is PAYable's test mode. `payable-live` takes real money.
+- **Adapter**: how the shop talks to its ERP (the business system with products and orders). `mock` is fake data. `storefront` is the real ERP (the ERP team's storefront_connector).
+- **Gateway**: the payment provider. `mock` is fake. `payments-lk-sandbox` is payments.lk's test mode. `payments-lk-live` takes real money.
 - **noindex**: a tag that asks Google not to list the pages.
 
 ## The service catalogue: `services.json`
@@ -41,8 +41,8 @@ A preset is the starting setup for one kind of environment.
 | | demo | staging | live |
 |---|---|---|---|
 | Services | web, cms, db | web, cms, db | web, cms, db |
-| Adapter | mock | connector | connector |
-| Gateway | mock | payable-sandbox | payable-live |
+| Adapter | mock | storefront | storefront |
+| Gateway | mock | payments-lk-sandbox | payments-lk-live |
 | Domain pattern | `{site}-demo.{stagingDomain}` | `{site}.{stagingDomain}` | `{customDomain}` |
 | noindex | yes | yes | no |
 | Who may deploy | any dev | any dev | only after sign-off |

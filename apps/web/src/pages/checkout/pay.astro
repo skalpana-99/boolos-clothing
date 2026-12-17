@@ -1,15 +1,12 @@
 ---
-import Shop from '../../layouts/Shop.astro';
 import { shop } from '../../lib/shop.ts';
 import { shopper } from '../../lib/session.ts';
 import { env } from '../../lib/env.ts';
 import { backWithError } from '../../lib/messages.ts';
 
 /*
- * Starts the payment. The ports create the order (awaiting payment) and say how to pay:
- *   sdk      -> load the gateway's script, then call window[fn](payload)  (PAYable, and the mock)
- *   redirect -> go to the address
- * The return page never trusts the gateway's redirect; it asks the ports for the order's real state.
+ * Starts the payment. The ports create the order (awaiting payment) and answer the gateway's hosted page; the shopper
+ * is sent there. The return page never trusts the gateway's redirect; it asks the ports for the order's real state.
  */
 if (Astro.request.method !== 'POST') return Astro.redirect('/checkout');
 const form = await Astro.request.formData();
@@ -22,27 +19,5 @@ try {
 } catch (err) {
   return backWithError('/checkout', err);
 }
-if (started.payment.kind === 'redirect') return Astro.redirect(started.payment.url, 303);
-const { sdkUrl, fn, payload } = started.payment;
+return Astro.redirect(started.payment.url, 303);
 ---
-<Shop title="Payment">
-  <section class="sc-section">
-    <div class="sc-container" style="max-width:36rem;text-align:center">
-      <h1>Opening the secure payment page…</h1>
-      <p class="sc-muted">Order {started.order.number}. If nothing happens, press the button.</p>
-      <button class="sc-button" id="sc-pay" type="button" data-testid="open-gateway">Open payment page</button>
-      <div id="sc-pay-data" hidden data-fn={fn} data-payload={JSON.stringify(payload)}></div>
-    </div>
-  </section>
-  <script is:inline src={sdkUrl}></script>
-  <script is:inline>
-    (function () {
-      var el = document.getElementById('sc-pay-data');
-      var fn = el.getAttribute('data-fn');
-      var payload = JSON.parse(el.getAttribute('data-payload'));
-      function go() { if (typeof window[fn] === 'function') window[fn](payload); }
-      document.getElementById('sc-pay').addEventListener('click', go);
-      go();
-    })();
-  </script>
-</Shop>

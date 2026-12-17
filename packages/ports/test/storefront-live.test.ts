@@ -29,7 +29,6 @@ function backend() {
     apiKey: api.api_key,
     apiSecret: api.api_secret,
     keys: readFileSync(env.STOREFRONT_LIVE_KEYS!, 'utf8'),
-    allowedPaymentOrigins: ['https://ipgsandbox.payable.lk'],
     timeoutMs: 60_000,
   });
 }

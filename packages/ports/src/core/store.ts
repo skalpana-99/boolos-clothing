@@ -3,7 +3,7 @@ import type { Address, Contact, DeliveryOption, OrderStatus, QuoteLine } from '.
 /*
  * Where the commerce core keeps shopper state (sessions, carts, holds, quotes, orders, customers).
  * The ERP never holds any of this. `MemoryStore` is used by the mock and tests;
- * a Postgres store (the site's own database) comes with the real connector adapter.
+ * a Postgres store (the site's own database, PgStore) is used with the real ERP.
  * Every method is async so the Postgres store can drop in without changing the core.
  */
 

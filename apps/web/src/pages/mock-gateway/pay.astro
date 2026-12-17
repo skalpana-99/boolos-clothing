@@ -3,7 +3,7 @@ import { shop } from '../../lib/shop.ts';
 
 /*
  * The fake "hosted payment page" (mock adapter only). A tester chooses Pay or Decline. The page then
- * sends a signed notice to the mock gateway, as PAYable does to the ERP, and returns the shopper to
+ * sends a signed notice to the mock gateway, as payments.lk does to the ERP, and returns the shopper to
  * the shop. No card details are asked for.
  */
 const dev = shop().dev;
@@ -42,12 +42,12 @@ const info = await dev.describe(ref, cv);
   </head>
   <body>
     <main class="box">
-      <p class="warn">Mock payment gateway (PAYable stand-in). Test use only. No real money moves.</p>
+      <p class="warn">Mock payment gateway (payments.lk stand-in). Test use only. No real money moves.</p>
       {info ? (
         <>
           <p>{info.description}</p>
           <p class="amount">{info.currency} {info.amount}</p>
-          <form method="post">
+          <form method="post" data-return={info.returnUrl}>
             <input type="hidden" name="ref" value={ref} />
             <input type="hidden" name="cv" value={cv} />
             <button class="pay" name="outcome" value="paid" data-testid="mock-pay">Pay</button>

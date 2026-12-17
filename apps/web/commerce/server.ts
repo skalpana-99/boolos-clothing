@@ -8,8 +8,9 @@ import { handleRpc, SECRET_HEADER } from '../src/lib/ports-remote.ts';
  * The private commerce service: cart, checkout, orders, accounts and the ERP keys live here, never on the public web
  * server. Two Railway services run this same file, with no public domain:
  *   COMMERCE_ROLE=api   answers the web server's ports calls (POST /rpc/<call>, with the shared secret).
- *   COMMERCE_ROLE=sync  runs the ERP feed sync into the shop's Postgres every few seconds, and settles paid orders in
- *                       the background (a shopper who pays and never comes back still gets their order).
+ *   COMMERCE_ROLE=sync  runs the ERP feed sync into the shop's Postgres every few seconds (and, with erp.push on, takes
+ *                       the ERP's changes from its SQS queue as they happen), and settles paid orders in the background
+ *                       (a shopper who pays and never comes back still gets their order).
  * Both answer GET /health for Railway's health check.
  */
 const role = env.commerceRole;
@@ -21,6 +22,8 @@ if (role === 'sync') {
   // On the mock there is no ERP feed: the worker just stays up (health only) so the service is ready for the connector.
   if (ports.feedSync) ports.feedSync.start();
   else if (!mock) throw new Error('COMMERCE_ROLE=sync needs PORTS_ADAPTER=storefront with erp.feedSync enabled');
+  // The push queue (site.config.json erp.push, off by default): changes as they happen; the feed sync stays the fallback.
+  ports.pushQueue?.start();
 }
 
 // Settle orders whose shopper never came back: every 30 s, in ONE service only. The mock's payments live in the api

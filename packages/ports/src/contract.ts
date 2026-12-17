@@ -5,8 +5,8 @@ import { z } from 'zod';
  *
  * These are the only shop functions the website may use. Nothing else in the site talks to the ERP.
  * The same contract is filled by two adapters:
- *   - mock:      everything in memory, a fake PAYable SDK. For local work, demos and QA.
- *   - connector: the site's own commerce core plus signed calls to the Surge Cloud ERP connector.
+ *   - mock:      everything in memory, a fake payments.lk checkout page. For local work, demos and QA.
+ *   - storefront: the site's own commerce core plus signed calls to the ERP's storefront_connector.
  *
  * Rules every adapter keeps (taken from Dose of Island's working shop):
  *   - Money is whole minor units (cents) plus a currency code. Never floats.
@@ -228,6 +228,7 @@ export interface CartLine {
   vendor?: string | null;
   qty: number;
   unitMinor: number;
+  compareAtMinor?: number | null;
   lineMinor: number;
   image: ProductImage | null;
 }
@@ -316,6 +317,7 @@ export interface QuoteLine {
   /** The product's display name from the shop (a CMS title), only when it differs from the ERP's: sent to the ERP. */
   displayTitle?: string;
   qty: number;
+  compareAtMinor?: number | null;
   lineMinor: number;
 }
 
@@ -335,12 +337,8 @@ export interface Quote {
   holdExpiresAt: string;
 }
 
-/** How the checkout page starts the payment. */
-export type PaymentStart =
-  /** Load the gateway's script, then call window[fn](payload). PAYable works this way. */
-  | { kind: 'sdk'; sdkUrl: string; fn: string; payload: Record<string, string> }
-  /** Send the browser to this address. */
-  | { kind: 'redirect'; url: string };
+/** How the checkout page starts the payment: send the browser to the gateway's hosted page (payments.lk's, or the mock's). */
+export type PaymentStart = { kind: 'redirect'; url: string };
 
 export type OrderStatus =
   | 'awaiting_payment'
@@ -636,7 +634,7 @@ export function normalizeMobile(raw: string, country = 'LKA'): string | null {
 // ---------------------------------------------------------------------------------------------
 
 export interface Ports {
-  readonly adapter: 'mock' | 'connector';
+  readonly adapter: 'mock' | 'storefront';
 
   // Catalogue
   getProducts(opts?: { collection?: string; limit?: number }): Promise<Product[]>;

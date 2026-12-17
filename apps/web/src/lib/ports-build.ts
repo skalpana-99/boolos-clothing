@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createPorts, type FeedSync, type MockTools, type Ports } from '@surge/ports';
+import { createPorts, type FeedSync, type MockTools, type Ports, type PushQueue } from '@surge/ports';
 import { PgStore } from '@surge/ports/pg-store';
 import { PgFeedStore } from '@surge/ports/pg-feed-store';
 import { env } from './env.ts';
@@ -24,23 +24,11 @@ export interface DevTools {
   settle(ref: string, cv: string, outcome: 'paid' | 'declined'): Promise<string | null>;
 }
 
-export type BuiltPorts = Ports & { dev?: DevTools; feedSync?: FeedSync };
-
-function paymentOriginsFor(baseUrl: string) {
-  const origin = new URL(baseUrl).origin;
-  const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
-  // A local test ERP (the connector harness) serves its own stand-in payment page; never allowed in live.
-  return [...env.paymentOrigins, ...(local && env.appEnv !== 'live' ? [origin] : [])];
-}
-
-function connectorSettings(cfg: ReturnType<typeof site>) {
-  const erp = env.erp();
-  return { ...erp, merchant: cfg.erp!.merchant, channel: cfg.erp!.channel, allowedPaymentOrigins: paymentOriginsFor(erp.baseUrl) };
-}
+export type BuiltPorts = Ports & { dev?: DevTools; feedSync?: FeedSync; pushQueue?: PushQueue };
 
 function storefrontSettings(cfg: ReturnType<typeof site>) {
   const erp = env.storefront();
-  return { ...erp, merchant: cfg.erp!.merchant, channel: cfg.erp!.channel, dealLabels: cfg.erp!.dealLabels, allowedPaymentOrigins: paymentOriginsFor(erp.baseUrl) };
+  return { ...erp, merchant: cfg.erp!.merchant, channel: cfg.erp!.channel, dealLabels: cfg.erp!.dealLabels };
 }
 
 /** The site's sample catalogue for the mock adapter (MOCK_CATALOGUE), read once. */
@@ -58,6 +46,12 @@ function feedSyncSettings(cfg: ReturnType<typeof site>) {
   // One JSON line per failed or slow run, in the server log. Never a key, a body or a shopper's data.
   const log = (line: Record<string, unknown>) => console.warn(JSON.stringify(line));
   return { enabled: fs.enabled, intervalSeconds: fs.intervalSeconds, ...(store ? { store } : {}), log };
+}
+
+/** The push queue intake (site.config.json erp.push): its keys are read in the sync worker only, never the web app. */
+function pushSettings(cfg: ReturnType<typeof site>) {
+  if (env.commerceRole !== 'sync' || !cfg.erp!.push.enabled) return undefined;
+  return { enabled: true, env: env.pushQueueEnv(), log: (line: Record<string, unknown>) => console.warn(JSON.stringify(line)) };
 }
 
 function devTools(mock: MockTools): DevTools {
@@ -94,15 +88,14 @@ export function buildPorts(): BuiltPorts {
     signIn: cfg.commerce.signIn,
     fulfilmentKinds: cfg.commerce.fulfilment,
     secret: env.portsSecret,
-    // Shopper state in the site's Postgres when SHOP_DATABASE_URL is set (required for connector mode), else in memory.
+    // Shopper state in the site's Postgres when SHOP_DATABASE_URL is set (required with a real ERP), else in memory.
     ...(env.shopDatabaseUrl ? { store: new PgStore({ connectionString: env.shopDatabaseUrl, ssl: env.shopDatabaseSsl }) } : {}),
     staffEmail: cfg.contact.supportEmail,
     // Shoppers only ever see a product's Product story title (when set): order lines and stock messages use it too.
     displayNames: storyTitles,
     ...(mailer ? { mailer } : {}),
-    ...(env.portsAdapter === 'connector' ? { erp: connectorSettings(cfg) } : {}),
     ...(env.portsAdapter === 'mock' ? { mockCatalogue: mockCatalogue() } : {}),
-    ...(env.portsAdapter === 'storefront' ? { storefront: storefrontSettings(cfg), feedSync: feedSyncSettings(cfg) } : {}),
-  }) as Ports & { mock?: MockTools; feedSync?: FeedSync };
+    ...(env.portsAdapter === 'storefront' ? { storefront: storefrontSettings(cfg), feedSync: feedSyncSettings(cfg), push: pushSettings(cfg) } : {}),
+  }) as Ports & { mock?: MockTools; feedSync?: FeedSync; pushQueue?: PushQueue };
   return Object.assign(ports, ports.mock ? { dev: devTools(ports.mock) } : {});
 }

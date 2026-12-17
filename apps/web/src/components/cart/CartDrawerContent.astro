@@ -12,8 +12,10 @@
  * - "VIEW CART" centered underlined link
  */
 import type { Cart } from '@surge/ports';
+import Icon from '../Icon.astro';
 import CartLineItem from './CartLineItem.astro';
 import { money } from '../../lib/site.ts';
+import { nudgeHref, nudgeText } from '../../content/cart.ts';
 import { BASKET_FALLBACK, shopHref, type BasketWords } from '../../lib/shared-content.ts';
 
 interface Props {
@@ -28,6 +30,7 @@ const emptyLinks = (w.emptyButtons ?? []).flatMap((b) => { const href = shopHref
 const count = cart?.itemCount ?? 0;
 const lines = cart?.lines ?? [];
 const discounts = cart?.discounts ?? [];
+const nudges = cart?.nudges ?? [];
 const total = cart ? cart.totalMinor ?? cart.subtotalMinor : 0;
 const subtotalMinor = cart?.subtotalMinor ?? 0;
 
@@ -35,18 +38,8 @@ const FREE_SHIPPING_THRESHOLD = 1_000_000; // Rs 10,000 in minor units
 const freeShipShort = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
 const freeShipPct = Math.min(100, Math.round((total / FREE_SHIPPING_THRESHOLD) * 100));
 
-const DELIVERY_FEE = 45_000; // Rs 450 standard courier fee
-const isFreeDelivery = total >= FREE_SHIPPING_THRESHOLD;
-const deliveryMinor = lines.length === 0 ? 0 : (isFreeDelivery ? 0 : DELIVERY_FEE);
-const grandTotalMinor = total + deliveryMinor;
-
-// Catalog was/compare-at prices from Boolos
-const WAS_PRICES: Record<string, number> = {
-  'boyfriend-pants': 400_000, // Rs 4,000 was
-  'loyalty-t': 200_000,       // Rs 2,000 was
-};
 const totalWasMinor = lines.reduce((acc, l) => {
-  const wasUnit = WAS_PRICES[l.handle] ?? l.unitMinor;
+  const wasUnit = l.compareAtMinor && l.compareAtMinor > l.unitMinor ? l.compareAtMinor : l.unitMinor;
   return acc + wasUnit * l.qty;
 }, 0);
 const rawSavedMinor = Math.max(0, totalWasMinor - subtotalMinor);
@@ -86,11 +79,28 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
         ))}
       </div>
     ) : (
-      <ul class="lines">
-        {lines.map((l, i) => (
-          <CartLineItem line={l} name={`cart-drawer__item-${i + 1}`} tag={tag} editable={cart!.editable} back={back} words={w} />
-        ))}
-      </ul>
+      <>
+        {nudges.length > 0 && (
+          <ul class="nudges" aria-live="polite">
+            {nudges.map((n, i) => {
+              const t = nudgeText(n, money);
+              return (
+                <li>
+                  <a class="nudge" href={nudgeHref(n)} data-sc-id={tag(`deal-nudge-${i + 1}`)}>
+                    <span><span class="nudge-lead">{t.lead}</span> <span class="nudge-deal">{t.deal}</span></span>
+                    <Icon name="arrow-right" size={14} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <ul class="lines">
+          {lines.map((l, i) => (
+            <CartLineItem line={l} name={`cart-drawer__item-${i + 1}`} tag={tag} editable={cart!.editable} back={back} words={w} />
+          ))}
+        </ul>
+      </>
     )}
   </div>
 
@@ -115,7 +125,7 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
         </div>
         <div class="total-row">
           <span>{w.deliveryLabel}</span>
-          <span class="tabular">{freeShipShort === 0 ? 'Free' : money(deliveryMinor)}</span>
+          <span class="tabular">{freeShipShort === 0 ? 'Free' : w.deliveryValue}</span>
         </div>
         {discounts.map((d) => (
           <div class="total-row disc" data-sc-id={tag(`cart-drawer__discount-${d.dealId}`)}>
@@ -126,7 +136,7 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
         <div class="divider"></div>
         <div class="total-row grand">
           <span>{w.totalLabel}</span>
-          <span class="tabular" data-sc-id={tag('cart-drawer__subtotal')}>{money(grandTotalMinor)}</span>
+          <span class="tabular" data-sc-id={tag('cart-drawer__subtotal')}>{money(total)}</span>
         </div>
         {totalSavedMinor > 0 && (
           <div class="total-row saving">
@@ -157,6 +167,11 @@ const totalSavedMinor = rawSavedMinor + discountSavedMinor;
   .free-track span { display: block; height: 100%; background: var(--brand, #55066b); border-radius: 999px; transition: width .4s ease; }
 
   .drawer-body { flex: 1; overflow-y: auto; padding: 0 24px; overscroll-behavior: contain; }
+  .nudges { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .nudge { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1px solid #e7e2ea; border-radius: 10px; background: var(--alt, #f5f3f6); font-size: 12px; color: var(--ink, #121014); text-decoration: none; font-family: var(--f-body, sans-serif); transition: border-color .15s; }
+  .nudge:hover { border-color: var(--brand, #55066b); }
+  .nudge-lead { color: var(--muted, #6e6873); }
+  .nudge-deal { font-weight: 600; color: var(--brand, #55066b); }
   .lines { list-style: none; margin: 0; padding: 0; }
 
   /* Drawer footer matching reference */

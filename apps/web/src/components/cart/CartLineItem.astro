@@ -11,7 +11,7 @@
 import { gaCartItem, gaId } from '../../lib/ga.ts';
 import type { CartLine } from '@surge/ports';
 import Icon from '../Icon.astro';
-import { money } from '../../lib/site.ts';
+import LinePrice from '../LinePrice.astro';
 import { MAX_LINE_QTY, lineMeta } from '../../content/cart.ts';
 import type { BasketWords } from '../../lib/shared-content.ts';
 
@@ -29,14 +29,6 @@ const { line: l, name, tag = () => undefined, editable = true, back, size = 'dra
 const meta = lineMeta(l);
 const atMax = l.qty >= MAX_LINE_QTY;
 const ga = gaId() ? JSON.stringify(gaCartItem(l)) : undefined;
-
-// Catalog was/compare-at prices from Boolos
-const WAS_PRICES: Record<string, number> = {
-  'boyfriend-pants': 400_000, // Rs 4,000 was
-  'loyalty-t': 200_000,       // Rs 2,000 was
-};
-const wasUnitPrice = WAS_PRICES[l.handle] ?? null;
-const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
 ---
 <li class:list={['line-item', size]} data-line-id={l.lineId} data-ga-line={ga} data-sc-id={tag(name)}>
   <a class="line-thumb" href={`/products/${l.handle}`} tabindex="-1" aria-hidden="true">
@@ -88,10 +80,7 @@ const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
       </form>
     </div>
   </div>
-  <div class="line-pricing">
-    <span class="line-price tabular">{money(l.lineMinor)}</span>
-    {showWas && <span class="line-was tabular">{money(wasUnitPrice * l.qty)}</span>}
-  </div>
+  <LinePrice lineMinor={l.lineMinor} qty={l.qty} compareAtUnit={l.compareAtMinor} />
 </li>
 
 <style>
@@ -112,9 +101,6 @@ const showWas = wasUnitPrice && wasUnitPrice > l.unitMinor;
   .line-rm { padding: 0; margin-top: 6px; border: 0; background: none; cursor: pointer; font-size: 12px; color: var(--muted, #6e6873); text-decoration: underline; text-underline-offset: 3px; font-family: var(--f-body, sans-serif); }
   .line-rm:hover:not(:disabled) { color: var(--ink, #121014); }
   .line-rm:disabled { opacity: 0.4; cursor: default; }
-  .line-pricing { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; flex-wrap: wrap; text-align: right; }
-  .line-price { font-size: 15px; font-weight: 700; color: var(--brand, #55066b); font-family: var(--f-body, sans-serif); }
-  .line-was { font-size: 13px; font-weight: 400; color: #8e8994; text-decoration: line-through; font-family: var(--f-body, sans-serif); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :global([data-busy]) .line-item { opacity: 0.6; }
 </style>

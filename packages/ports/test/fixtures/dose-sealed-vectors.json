@@ -1,0 +1,38 @@
+{
+  "note": "Sealed-event vectors (JWE compact, alg ECDH-ES, enc A256GCM, RFC 7518 4.6 Concat KDF). The recipient private key is a FIXED THROWAWAY and protects nothing. The TypeScript sync worker must open every `token` to exactly its `plaintext`.",
+  "recipient": {
+    "kid": "vectors.sync.00000001",
+    "publicJwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "8jVeQdDBqpgdzg6BqNHvL-fdpXDFH11KvdbLSS2HhU0",
+      "y": "ZVIs4vy4HXZ8LsZ4tDnYXMKAo4rJI6apCaqgOvT__Bs"
+    },
+    "privateJwk": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "8jVeQdDBqpgdzg6BqNHvL-fdpXDFH11KvdbLSS2HhU0",
+      "y": "ZVIs4vy4HXZ8LsZ4tDnYXMKAo4rJI6apCaqgOvT__Bs",
+      "d": "Xx0sO0pZaHcG9eTTwrGgn459bFtKOSgXJjVEU2JxgJo"
+    }
+  },
+  "alg": "ECDH-ES",
+  "enc": "A256GCM",
+  "cases": [
+    {
+      "name": "sealed/event-identity",
+      "plaintext": "eyJhbGciOiJFUzI1NiJ9.eyJzZXEiOjEsImtpbmQiOiJpdGVtIn0.SIG",
+      "token": "eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTI1NkdDTSIsInR5cCI6InN1cmdlL3NlYWxlZCIsInYiOjEsImVwayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IlQzNWQyQVFBNjJQZXVZdlh3TDkxSG91NnpVd1F2S1BIWl9pY1JEZE50R1UiLCJ5IjoiS2tJWWItM0QwbjBXRzRsQnFpMXN2TzlDYmtXZ0pXNDFTVGhUSWFsclhFRSJ9LCJraWQiOiJ2ZWN0b3JzLnN5bmMuMDAwMDAwMDEiLCJ0ZW5hbnQiOiJkb3NlIiwic2VxIjoxfQ..QuFEmjM1Hp7sBFpo.GnRMIOsybWi5OiRxE-1xNtDIbnZd9Kg7McJRWFdddrkoHSMQnpp1q8SvdRVmb72bjizbc5MLhxg.7RzDIYTQq55hK2Xr1doyQQ"
+    },
+    {
+      "name": "sealed/event-price",
+      "plaintext": "eyJhbGciOiJFUzI1NiJ9.eyJzZXEiOjIsImtpbmQiOiJwcmljZSJ9.SIG",
+      "token": "eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTI1NkdDTSIsInR5cCI6InN1cmdlL3NlYWxlZCIsInYiOjEsImVwayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6Im9pQlBIcVFLYnR1VzYtOXdsVlIyS3J6c3JlMDBiZlE3c2ZfT2l4cVF1TEUiLCJ5IjoibXpLVFMzUEVid0EydTNvdVB3NHBKeERvekRvUlJvUkZESkpQbkdSV0lPNCJ9LCJraWQiOiJ2ZWN0b3JzLnN5bmMuMDAwMDAwMDEiLCJ0ZW5hbnQiOiJkb3NlIiwic2VxIjoyfQ..Q1Sng8IH0EC3odBn.oQh8qCesZRYVLrgOmsLfDrh5_9pHyE1cFPoZXI4thzMKvpjXJA2kvQr1r46LUOLcl1YleXomc-8W.1FffLiW-ghZ1A9ICyQgRig"
+    },
+    {
+      "name": "sealed/unicode-body",
+      "plaintext": "eyJhbGciOiJFUzI1NiJ9.eyJ0aXRsZSI6IkxpbbWUgw5cgMyJ9.SIG",
+      "token": "eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTI1NkdDTSIsInR5cCI6InN1cmdlL3NlYWxlZCIsInYiOjEsImVwayI6eyJrdHkiOiJFQyIsImNydiI6IlAtMjU2IiwieCI6IjNzMFJyeEpuclhyMUVpejduZGo1NUZ3V2dsdXlsQXA3bk1YWklCb1JZa00iLCJ5IjoiOUVwaThtNHhDS0lXdmc2cEtnV3k3NXBmWXkxV25fLUZfcjg2bmktOV9sZyJ9LCJraWQiOiJ2ZWN0b3JzLnN5bmMuMDAwMDAwMDEiLCJ0ZW5hbnQiOiJkb3NlIiwic2VxIjozfQ..Spz-C7H383djC9R2.GjgIeZKuzrf8gj6884gf92q7tzQhRcnZM8SUgHiHOjeES7XMXc3nHjm4o16tUPAIrG-Nede0.0_k4OsaJDh73qh6V3ZBCaQ"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { PgStore } from '../src/core/pg-store.ts';
 import { PgFeedStore } from '../src/storefront/pg-feed-store.ts';
 import { createCommerce, PortsError } from '../src/index.ts';
 import { createMockBackend } from '../src/mock/backend.ts';
-import { CONTACT, ctx, SECRET, signUp, tokenOf, signedUp } from './helpers.ts';
+import { CONTACT, ctx, refOf, SECRET, signUp, tokenOf, signedUp } from './helpers.ts';
 
 /*
  * The Postgres store against a real Postgres. Runs only when TEST_DATABASE_URL is set, e.g. the local Docker one:
@@ -77,7 +77,7 @@ test('checkout state survives in Postgres and orders confirm once', { skip: !url
   const q = await p.quoteCheckout(ctx(1));
   const s = await p.startPayment(ctx(1), { quoteId: q.quoteId, returnUrl: 'http://127.0.0.1:4321/checkout/return' });
   assert.match(s.order.number, /^TST-1\d{4}$/);
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   // A second commerce instance on the same database (another server) sees the same order.
   const other = ports(store).ports;
   assert.equal((await other.getOrderStatus(s.order.orderId, { accessToken: s.accessToken })).status, 'awaiting_payment'); // its mock gateway has not seen the payment...
@@ -93,7 +93,7 @@ test('the background check finds unfinished orders in Postgres and settles them'
   await p.setFulfilment(ctx(81), { optionId: 'pickup-main' });
   const s = await p.startPayment(ctx(81), { quoteId: (await p.quoteCheckout(ctx(81))).quoteId, returnUrl: 'http://127.0.0.1:4321/checkout/return' });
   assert.ok((await store.ordersToSettle(new Date(0), 500)).some((o) => o.orderId === s.order.orderId));
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   await p.settlePending();
   assert.equal((await store.getOrder(s.order.orderId))!.status, 'confirmed');
   assert.ok(!(await store.ordersToSettle(new Date(0), 500)).some((o) => o.orderId === s.order.orderId));
@@ -216,7 +216,7 @@ test('account setup links (account_setups): a guest order makes the account, the
   await p.setFulfilment(ctx(61), { optionId: 'delivery-colombo' });
   const q = await p.quoteCheckout(ctx(61));
   const s = await p.startPayment(ctx(61), { quoteId: q.quoteId, returnUrl: 'http://127.0.0.1:4321/checkout/return' });
-  mock.gateway.receive(mock.gateway.makeNotice((s.payment as { payload: Record<string, string> }).payload.invoiceId, 'paid')!);
+  mock.gateway.receive(mock.gateway.makeNotice(refOf(s.payment), 'paid')!);
   const order = await p.getOrderStatus(s.order.orderId, { accessToken: s.accessToken });
   assert.equal(order.accountSetupPending, true);
   const c = (await store.getCustomerByEmail('guest.pg@example.com'))!;

@@ -36,7 +36,7 @@
     "worker": {
       "class": "optional",
       "label": "Background jobs (product cache refresh, emails)",
-      "when": "The connector adapter keeps a product cache, or the site sends its own emails.",
+      "when": "The storefront adapter keeps a product cache, or the site sends its own emails.",
       "dependsOn": ["db"],
       "public": false,
       "secrets": ["PORTS_SECRET"],

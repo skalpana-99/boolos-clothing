@@ -35,6 +35,9 @@
     "feedSync": {
       "enabled": true,
       "intervalSeconds": 15
+    },
+    "push": {
+      "enabled": false
     }
   },
   "environments": {
@@ -53,7 +56,7 @@
       "preset": "staging",
       "webOrigin": "",
       "adapter": "storefront",
-      "presetVersion": 2,
+      "presetVersion": 3,
       "services": [
         "web",
         "cms",
@@ -64,7 +67,7 @@
       "preset": "live",
       "webOrigin": "",
       "adapter": "storefront",
-      "presetVersion": 2,
+      "presetVersion": 3,
       "services": [
         "web",
         "cms",

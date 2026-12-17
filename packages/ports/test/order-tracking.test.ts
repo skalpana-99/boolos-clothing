@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONTACT, ctx, readyToPay, setup, MEMBER_CONTACT, verifiedMember } from './helpers.ts';
+import { CONTACT, ctx, readyToPay, refOf, setup, MEMBER_CONTACT, verifiedMember } from './helpers.ts';
 
 /*
  * Order tracking: once an order is placed in the ERP, the order page, the customer's order list and the track-order
@@ -14,7 +14,7 @@ async function placedOrder(over: Parameters<typeof setup>[0] = {}) {
   const t = setup(over);
   const q = await readyToPay(t.ports);
   const started = await t.ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (started.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(started.payment);
   assert.ok(t.mock.gateway.receive(t.mock.gateway.makeNotice(ref, 'paid')!));
   const order = await t.ports.getOrderStatus(started.order.orderId, { accessToken: started.accessToken });
   assert.equal(order.status, 'confirmed');
@@ -53,7 +53,7 @@ test("a signed-in customer's order list carries each order's progress", async ()
   await verifiedMember(t.ports, ctx(), { email: CONTACT.email, mobile: '0771234567' });
   const q = await readyToPay(t.ports, ctx(), MEMBER_CONTACT);
   const started = await t.ports.startPayment(ctx(), { quoteId: q.quoteId, returnUrl: RETURN });
-  const ref = (started.payment as { payload: Record<string, string> }).payload.invoiceId;
+  const ref = refOf(started.payment);
   assert.ok(t.mock.gateway.receive(t.mock.gateway.makeNotice(ref, 'paid')!));
   await t.ports.getOrderStatus(started.order.orderId, { accessToken: started.accessToken });
   t.mock.progress.set(started.order.orderId, { ...shipped, state: 'delivered', deliveredAt: '2026-11-05T10:00:00Z' });

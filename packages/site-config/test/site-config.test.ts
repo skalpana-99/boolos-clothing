@@ -42,9 +42,9 @@ test('live may not use the mock adapter', () => {
   assert.throws(() => parseSiteConfig(raw), /live environment cannot use the mock adapter/);
 });
 
-test('the connector adapter needs erp details', () => {
+test('the old connector adapter is gone: only mock and storefront', () => {
   const raw = { ...base(), environments: { staging: { preset: 'staging', adapter: 'connector' } } };
-  assert.throws(() => parseSiteConfig(raw), /"erp" must be filled in/);
+  assert.throws(() => parseSiteConfig(raw), /adapter/);
 });
 
 test("the storefront adapter (the ERP team's connector) needs erp details too", () => {
@@ -59,6 +59,8 @@ test('the feed sync runs every 60 seconds unless the site turns it off', () => {
   assert.deepEqual(parseSiteConfig({ ...base(), erp }).erp?.feedSync, { enabled: true, intervalSeconds: 60 });
   assert.deepEqual(parseSiteConfig({ ...base(), erp: { ...erp, feedSync: { enabled: false } } }).erp?.feedSync, { enabled: false, intervalSeconds: 60 });
   assert.throws(() => parseSiteConfig({ ...base(), erp: { ...erp, feedSync: { intervalSeconds: 5 } } }), SiteConfigError);
+  assert.deepEqual(parseSiteConfig({ ...base(), erp }).erp?.push, { enabled: false }, 'the push queue is off unless turned on');
+  assert.throws(() => parseSiteConfig({ ...base(), erp: { ...erp, push: { enabled: true, queueUrl: 'x' } } }), SiteConfigError, 'queue settings are env, never the site file');
 });
 
 test('an environment must use its own preset', () => {

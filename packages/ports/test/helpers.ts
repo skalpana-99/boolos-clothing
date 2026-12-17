@@ -95,3 +95,6 @@ export const MEMBER_CONTACT = {
   address: { line1: '1 Galle Road', city: 'Colombo', postcode: '00300' },
   billingAddress: { line1: '1 Galle Road', city: 'Colombo', postcode: '00300' },
 };
+
+/** The mock payment's reference, from the hosted page address startPayment answers (like payments.lk's checkout url). */
+export const refOf = (payment: unknown) => new URL((payment as { url: string }).url, 'http://shop.test').searchParams.get('ref')!;

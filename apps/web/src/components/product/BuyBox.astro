@@ -11,6 +11,7 @@
 import type { Deal, Product } from '@surge/ports';
 import Price from '../Price.astro';
 import DealBox from './DealBox.astro';
+import Instalments from './Instalments.astro';
 import StockLine from './StockLine.astro';
 import OptionPicker, { type PickerItem } from './OptionPicker.astro';
 import { available, matching, resolve, selectionFor, sellable, stockView, type PageVariant, type Selection } from './selection.ts';
@@ -97,6 +98,7 @@ const sizeMissing = notice?.sizeMissing ?? false;
     {[...slots.entries()].map(([key, s]) => (
       <div class="price-slot" data-price-key={key} hidden={key !== currentKey} data-sc-id={key === currentKey ? tag('price') : undefined}>
         <Price minor={s.minor} compareAt={s.compare} size="lg" />
+        <Instalments minor={s.minor} currency={p.currency} tag={key === currentKey ? tag : undefined} />
       </div>
     ))}
   </div>

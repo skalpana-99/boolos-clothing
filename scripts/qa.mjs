@@ -78,7 +78,7 @@ for (const p of keyPages) {
 record('pages', keyFails.length === 0, `${keyPages.length - keyFails.length}/${keyPages.length} key pages answer 200`, keyFails);
 
 // 4 + 5. crawl
-const SKIP = /^\/(api|checkout|account|orders|mock-gateway|_astro|_harness)(\/|$)|\.(svg|png|jpe?g|webp|css|js|ico|xml|txt)$/;
+const SKIP = /^\/(api|checkout|account|orders|mock-gateway|_astro)(\/|$)|\.(svg|png|jpe?g|webp|css|js|ico|xml|txt)$/;
 const seen = new Set();
 const queue = ['/'];
 const broken = [];

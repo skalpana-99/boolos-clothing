@@ -2,5 +2,5 @@
   "forTeam": "ERP (Lakindu)",
   "merchant": "comfort-outlet",
   "channel": "comfort-outlet-web",
-  "publicKeys": "made when the connector adapter is set up; private halves go only to Railway"
+  "publicKeys": "made when the storefront adapter is set up (ERP_STOREFRONT_KEYS); private halves go only to Railway"
 }

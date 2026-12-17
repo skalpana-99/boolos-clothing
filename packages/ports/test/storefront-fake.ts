@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { createPrivateKey, createSign, generateKeyPairSync } from 'node:crypto';
 import { createStorefrontBackend, type StorefrontOptions } from '../src/storefront/backend.ts';
 import { MemoryNonceStore, signResponse, verify, type KeyService } from '../src/storefront/envelope.ts';
 
@@ -38,6 +38,14 @@ export const blob = (extra: Record<string, unknown> = {}) =>
     'dose.connector.t1': { merchant: MERCHANT, scope: 'connector', publicJwk: connector.publicJwk },
     ...extra,
   });
+
+/** A pushed event (typ surge/event) as the connector signs it, by default with the site's own connector key. */
+export function signEvent(claims: Record<string, unknown>, privateJwk: unknown = connector.privateJwk): string {
+  const h = Buffer.from(JSON.stringify({ alg: 'ES256', typ: 'surge/event', v: 1, kid: 'dose.connector.t1' })).toString('base64url');
+  const p = Buffer.from(JSON.stringify(claims)).toString('base64url');
+  const sig = createSign('SHA256').update(`${h}.${p}`).sign({ key: createPrivateKey({ key: privateJwk as never, format: 'jwk' }), dsaEncoding: 'ieee-p1363' });
+  return `${h}.${p}.${sig.toString('base64url')}`;
+}
 
 const placed = new Set<string>();
 export const LISTING = '01a0954d-b472-7def-98ca-d13e00e6cc4c';
@@ -143,5 +151,5 @@ function answer(method: string, body: any, pageSize?: number, feed: any[] = FEED
 }
 
 export const make = (fetchFn: typeof fetch, keys = blob(), extra: Partial<StorefrontOptions> = {}) =>
-  createStorefrontBackend({ baseUrl: 'http://127.0.0.1:8090', site: SITE, merchant: MERCHANT, channel: 'dose-web', apiKey: 'k', apiSecret: 's', keys, allowedPaymentOrigins: ['https://ipgsandbox.payable.lk'], fetch: fetchFn, ...extra });
+  createStorefrontBackend({ baseUrl: 'http://127.0.0.1:8090', site: SITE, merchant: MERCHANT, channel: 'dose-web', apiKey: 'k', apiSecret: 's', keys, fetch: fetchFn, ...extra });
 

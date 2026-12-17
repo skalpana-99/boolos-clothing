@@ -45,6 +45,13 @@ test('the mock adapter refuses to run in live', () => {
   assert.ok(createPorts({ ...base, environment: 'demo' }).mock);
 });
 
+test('an unknown adapter stops at start, by name', () => {
+  const base = { shopName: 'T', siteOrigin: 'http://127.0.0.1:4321', currency: 'LKR', country: 'LKA', orderPrefix: 'TST', signIn: 'none' as const, fulfilmentKinds: ['delivery' as const], secret: SECRET, environment: 'staging' as const };
+  for (const adapter of ['connector', '', 'Storefront']) {
+    assert.throws(() => createPorts({ ...base, adapter: adapter as 'mock' }), new RegExp(`unknown adapter ${JSON.stringify(adapter)}`));
+  }
+});
+
 test('the secret must be long enough', () => {
   assert.throws(
     () => createPorts({ adapter: 'mock', environment: 'test', shopName: 'T', siteOrigin: 'http://127.0.0.1:4321', currency: 'LKR', country: 'LKA', orderPrefix: 'TST', signIn: 'none', fulfilmentKinds: ['delivery'], secret: 'short' }),

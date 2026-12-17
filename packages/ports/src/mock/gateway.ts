@@ -3,16 +3,15 @@ import type { PaymentStart } from '../contract.ts';
 import type { PaymentRequest, PaymentState } from '../core/backend.ts';
 
 /*
- * A stand-in for the PAYable gateway, for local work, demos and QA only. It behaves like PAYable in the
- * ways that matter to the site:
- *   - the checkout page loads a script and calls window.payablePayment(payload);
- *   - the "hosted page" (served by the website under /mock-gateway/) lets you pay or decline;
- *   - the result arrives as a signed notice (like PAYable's notify call to the ERP), and only a verified
- *     notice counts. The return URL carries no result.
- * The signature uses SHA-512 over pipe-joined fields, like PAYable's checkValue, but with a local secret.
+ * A stand-in for payments.lk, for local work, demos and QA only. It behaves like payments.lk in the ways that matter to
+ * the site:
+ *   - starting a payment answers a hosted checkout page to send the shopper to (served by the website under
+ *     /mock-gateway/), where a tester pays or declines;
+ *   - the result arrives as a signed notice (like payments.lk's webhook to the ERP), and only a verified notice counts.
+ *     The return URL carries no result.
+ * The signature is SHA-512 over pipe-joined fields with a local secret.
  */
 
-export const MOCK_SDK_PATH = '/mock-gateway/sdk.js';
 export const MOCK_PAY_PATH = '/mock-gateway/pay';
 
 interface Attempt {
@@ -25,7 +24,7 @@ export interface MockNotice {
   reference: string;
   amount: string;
   currency: string;
-  statusCode: string; // "1" paid, "0" pending, anything else declined (PAYable's codes)
+  statusCode: string; // "1" paid, "0" pending, anything else declined
   transactionId: string;
   checkValue: string;
 }
@@ -51,20 +50,9 @@ export class MockGateway {
       amount,
       state: { status: 'none', verified: false, amountMinor: null, currency: null, transactionId: null },
     });
-    return {
-      kind: 'sdk',
-      sdkUrl: MOCK_SDK_PATH,
-      fn: 'payablePayment',
-      payload: {
-        invoiceId: req.reference,
-        amount,
-        currencyCode: req.currency,
-        returnUrl: req.returnUrl,
-        orderDescription: req.description,
-        customerEmail: req.customer.email,
-        checkValue: this.check([req.reference, amount, req.currency]),
-      },
-    };
+    // The hosted page's address, like payments.lk's checkout url; the check value stops a tampered amount.
+    const q = new URLSearchParams({ ref: req.reference, cv: this.check([req.reference, amount, req.currency]) });
+    return { kind: 'redirect', url: `${MOCK_PAY_PATH}?${q}` };
   }
 
   /** What the hosted page needs to show. Null if the reference is unknown or the payload was tampered with. */
@@ -84,7 +72,7 @@ export class MockGateway {
     return { reference, amount: a.amount, currency: a.req.currency, statusCode, transactionId, checkValue: this.check(fields) };
   }
 
-  /** Receive a notice (like os_ipg's ipg_notify). Unverified notices are recorded as nothing. */
+  /** Receive a notice (like payments.lk's webhook to the ERP). Unverified notices are recorded as nothing. */
   receive(n: MockNotice): boolean {
     const a = this.attempts.get(n.reference);
     if (!a) return false;
@@ -111,12 +99,3 @@ function safeEqual(a: string, b: string) {
   const y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
 }
-
-/** The script the checkout page loads. It opens the mock hosted page, like PAYable's SDK opens PAYable's. */
-export const MOCK_SDK_SOURCE = `/* Mock PAYable SDK: local and demo use only. */
-window.payablePayment = function (payload) {
-  var q = new URLSearchParams({ ref: payload.invoiceId, cv: payload.checkValue });
-  window.location.assign(${JSON.stringify(MOCK_PAY_PATH)} + '?' + q.toString());
-  return Promise.resolve({ status: 'opened' });
-};
-`;

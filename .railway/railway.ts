@@ -2,6 +2,10 @@
 // change site.config.json or infra/, then run `node tools/factory/bin/factory.mjs iac <site>`.
 // Holds no secret values: secrets are preserve(), set in Railway by the spin-up script / dashboard.
 // Check with `railway config plan` before any `railway config apply` (cloud steps are not allowed yet).
+// HAND-EDITED 16 Dec 2026: the generator is behind Comfort Outlet (it still knows only the PAYable gateway names and
+// the removed connector adapter). Changed by hand: PORTS_ADAPTER connector -> storefront, ERP_SIGNING_KEYS ->
+// ERP_STOREFRONT_KEYS, PAYMENT_ORIGINS removed (payments.lk: the shop only sends shoppers to payments.lk, no list needed).
+// The next regenerate must carry these: update tools/factory (gateway payments-lk-sandbox / payments-lk-live) first.
 import { defineRailway, project, service, postgres, redis, github, preserve } from "railway/iac";
 
 const REPO = "<github-org>/comfort-outlet";
@@ -98,12 +102,11 @@ export default defineRailway((ctx) => {
         HOST: "::",
         PORT: "4321",
         APP_ENV: "staging",
-        PORTS_ADAPTER: "connector",
+        PORTS_ADAPTER: "storefront",
         SITE_ORIGIN: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
         SITE_CONFIG: "/app/site.config.json",
         TRUSTED_PROXY_HOPS: "1",
         ASTRO_TELEMETRY_DISABLED: "1",
-        PAYMENT_ORIGINS: "https://sandboxipgsdk.payable.lk",
         SMTP_HOST: "smtp.resend.com",
         SMTP_PORT: "465",
         SMTP_SECURE: "true",
@@ -122,7 +125,7 @@ export default defineRailway((ctx) => {
         ERP_SITE: preserve(),
         ERP_API_KEY: preserve(),
         ERP_API_SECRET: preserve(),
-        ERP_SIGNING_KEYS: preserve(),
+        ERP_STOREFRONT_KEYS: preserve(),
       },
     }));
   }
@@ -161,12 +164,11 @@ export default defineRailway((ctx) => {
         HOST: "::",
         PORT: "4321",
         APP_ENV: "live",
-        PORTS_ADAPTER: "connector",
+        PORTS_ADAPTER: "storefront",
         SITE_ORIGIN: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
         SITE_CONFIG: "/app/site.config.json",
         TRUSTED_PROXY_HOPS: "1",
         ASTRO_TELEMETRY_DISABLED: "1",
-        PAYMENT_ORIGINS: "https://ipgsdk.payable.lk",
         SMTP_HOST: "smtp.resend.com",
         SMTP_PORT: "465",
         SMTP_SECURE: "true",
@@ -185,7 +187,7 @@ export default defineRailway((ctx) => {
         ERP_SITE: preserve(),
         ERP_API_KEY: preserve(),
         ERP_API_SECRET: preserve(),
-        ERP_SIGNING_KEYS: preserve(),
+        ERP_STOREFRONT_KEYS: preserve(),
       },
     }));
   }

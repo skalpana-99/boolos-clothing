@@ -46,7 +46,7 @@ export interface Mailer {
 }
 
 export interface CommerceOptions {
-  adapter: 'mock' | 'connector';
+  adapter: 'mock' | 'storefront';
   backend: ErpBackend;
   store: Store;
   mailer: Mailer;
@@ -216,7 +216,7 @@ export function createCommerce(opts: CommerceOptions): Ports {
       const s = byUid.get(l.uid);
       if (!s) return []; // no longer listed: drop it from the view
       const p = s.product;
-      return [{ lineId: l.lineId, uid: l.uid, productUid: p.uid, handle: p.handle, title: p.title, options: s.options, vendor: p.vendor ?? null, qty: l.qty, unitMinor: s.priceMinor, lineMinor: s.priceMinor * l.qty, image: p.images[0] ?? null }];
+      return [{ lineId: l.lineId, uid: l.uid, productUid: p.uid, handle: p.handle, title: p.title, options: s.options, vendor: p.vendor ?? null, qty: l.qty, unitMinor: s.priceMinor, compareAtMinor: s.compareAtMinor, lineMinor: s.priceMinor * l.qty, image: p.images[0] ?? null }];
     });
     const subtotalMinor = lines.reduce((n, l) => n + l.lineMinor, 0);
     // Multi-buy deals, worked out here on the server. At checkout the backend prices the basket itself (the mock with
@@ -1178,8 +1178,10 @@ export function createCommerce(opts: CommerceOptions): Ports {
         quoteId: randomUUID(),
         cartId: c.id,
         lines: priced.lines.map((l) => {
-          const displayTitle = shown.get(byUid.get(l.uid)?.product.uid ?? '');
-          return { uid: l.uid, qty: l.qty, lineMinor: l.lineMinor, title: nameOf(l.uid), ...(displayTitle ? { displayTitle } : {}) };
+          const s = byUid.get(l.uid);
+          const displayTitle = shown.get(s?.product.uid ?? '');
+          const compareAtMinor = s?.compareAtMinor && s.compareAtMinor * l.qty > l.lineMinor ? s.compareAtMinor : null;
+          return { uid: l.uid, qty: l.qty, ...(compareAtMinor ? { compareAtMinor } : {}), lineMinor: l.lineMinor, title: nameOf(l.uid), ...(displayTitle ? { displayTitle } : {}) };
         }),
         subtotalMinor: priced.subtotalMinor,
         deliveryMinor: priced.deliveryMinor,
@@ -1262,6 +1264,7 @@ export function createCommerce(opts: CommerceOptions): Ports {
           billing: (({ line1, city, postcode }) => ({ street: line1, city, postcode, country: opts.country }))(q.contact.billingAddress ?? q.contact.address),
           returnUrl: `${returnUrl}${returnUrl.includes('?') ? '&' : '?'}order=${order.orderId}`,
           description: `${opts.shopName} order ${order.number}`,
+          expiresAt: new Date(orderExpiry(q.holdExpiresAt)).toISOString(),
         });
       } catch (err) {
         flipped.status = 'open'; // the gateway did not start: give the basket back
